@@ -197,7 +197,7 @@ private fun Player(state: PlaybackState, modifier: Modifier) {
             }
             Spacer(Modifier.height(20.dp))
         } else if (current != null) {
-            Progress(current, state.isPlaying)
+            Progress(current, state.isAdvancing)
             Spacer(Modifier.height(16.dp))
         }
 
@@ -401,7 +401,7 @@ fun repeatLabel(mode: RepeatMode): String = when (mode) {
 }
 
 @Composable
-private fun Progress(current: Playable, isPlaying: Boolean) {
+private fun Progress(current: Playable, isAdvancing: Boolean) {
     val app = LocalAppModel.current
     val position by app.core.player.position.collectAsStateWithLifecycle()
     var scrubbing by remember { mutableStateOf<Double?>(null) }
@@ -417,7 +417,7 @@ private fun Progress(current: Playable, isPlaying: Boolean) {
             position = shown.coerceAtMost(length),
             length = length,
             waveform = waveform,
-            isPlaying = isPlaying,
+            isAdvancing = isAdvancing,
             accent = LocalBrandColor.current,
             onScrub = { scrubbing = it },
             onCommit = {

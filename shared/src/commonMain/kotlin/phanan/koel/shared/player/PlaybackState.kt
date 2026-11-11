@@ -17,4 +17,7 @@ data class PlaybackState(
     val radioStreamTitle: String? = null,
 ) {
     val isRadioMode: Boolean get() = radioStation != null
+
+    /** Whether the position is moving: not while paused, nor while waiting on a slow or lost connection. */
+    val isAdvancing: Boolean get() = isPlaying && !isBuffering
 }

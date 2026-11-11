@@ -239,7 +239,7 @@ private struct PlaybackProgress: View {
         let length = max(current.length, 1)
 
         VStack(spacing: 4) {
-            PlaybackScrubber(position: min(position, length), length: length, waveform: waveform, isPlaying: app.player.state.isPlaying) { target in
+            PlaybackScrubber(position: min(position, length), length: length, waveform: waveform, isAdvancing: app.player.state.isAdvancing) { target in
                 scrubPosition = target
             } onCommit: { target in
                 app.player.seek(to: target)

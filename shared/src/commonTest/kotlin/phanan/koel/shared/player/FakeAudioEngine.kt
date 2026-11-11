@@ -106,4 +106,6 @@ class FakeAudioEngine : AudioEngine {
     fun failMidStream() = listener?.onFailed("decoding failure")
 
     fun reportPlaying(playing: Boolean) = listener?.onPlayingChanged(playing)
+
+    fun reportBuffering(buffering: Boolean) = listener?.onBufferingChanged(buffering)
 }

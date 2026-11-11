@@ -45,7 +45,7 @@ fun PlaybackScrubber(
     position: Double,
     length: Double,
     waveform: List<Double>,
-    isPlaying: Boolean,
+    isAdvancing: Boolean,
     accent: Color,
     onScrub: (Double) -> Unit,
     onCommit: (Double) -> Unit,
@@ -56,22 +56,22 @@ fun PlaybackScrubber(
     val currentOnCommit by rememberUpdatedState(onCommit)
     var dragStart by remember { mutableStateOf<Double?>(null) }
     val isDragging = dragStart != null
-    val isAdvancing = isPlaying && !isDragging
+    val isCarriedForward = isAdvancing && !isDragging
     var positionUpdatedAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val growth = remember { Animatable(0f) }
     val barHeight by animateDpAsState(if (isDragging) 12.dp else 7.dp, tween(250), label = "barHeight")
 
-    LaunchedEffect(position, isAdvancing) { positionUpdatedAt = System.currentTimeMillis() }
-    LaunchedEffect(isAdvancing) {
-        while (isAdvancing) withInfiniteAnimationFrameMillis { now = System.currentTimeMillis() }
+    LaunchedEffect(position, isCarriedForward) { positionUpdatedAt = System.currentTimeMillis() }
+    LaunchedEffect(isCarriedForward) {
+        while (isCarriedForward) withInfiniteAnimationFrameMillis { now = System.currentTimeMillis() }
     }
     LaunchedEffect(waveform) {
         growth.snapTo(0f)
         if (waveform.isNotEmpty()) growth.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
     }
 
-    val elapsed = if (isAdvancing) max(now - positionUpdatedAt, 0L) / 1000.0 else 0.0
+    val elapsed = if (isCarriedForward) max(now - positionUpdatedAt, 0L) / 1000.0 else 0.0
     val fraction = if (length > 0) ((position + elapsed) / length).coerceIn(0.0, 1.0).toFloat() else 0f
 
     Canvas(

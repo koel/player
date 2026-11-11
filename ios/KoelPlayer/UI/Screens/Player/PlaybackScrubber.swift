@@ -6,7 +6,7 @@ struct PlaybackScrubber: View {
     let position: Double
     let length: Double
     var waveform: [Double] = []
-    var isPlaying = false
+    var isAdvancing = false
     let onScrub: (Double) -> Void
     let onCommit: (Double) -> Void
 
@@ -17,19 +17,19 @@ struct PlaybackScrubber: View {
     private static let tapTolerance: CGFloat = 4
 
     private var isDragging: Bool { dragStartPosition != nil }
-    private var isAdvancing: Bool { isPlaying && !isDragging }
+    private var isCarriedForward: Bool { isAdvancing && !isDragging }
 
     /// The position only arrives a couple of times a second, so it is carried forward between updates to keep the progress moving smoothly.
     private func fraction(at date: Date) -> Double {
         guard length > 0 else { return 0 }
-        let elapsed = isAdvancing ? max(date.timeIntervalSince(positionUpdatedAt), 0) : 0
+        let elapsed = isCarriedForward ? max(date.timeIntervalSince(positionUpdatedAt), 0) : 0
         return min(max((position + elapsed) / length, 0), 1)
     }
     private var barHeight: CGFloat { isDragging ? 12 : 7 }
 
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(paused: !isAdvancing)) { timeline in
+            TimelineView(.animation(paused: !isCarriedForward)) { timeline in
                 let fraction = fraction(at: timeline.date)
                 if waveform.isEmpty {
                     bar(width: proxy.size.width, fraction: fraction)
@@ -42,7 +42,7 @@ struct PlaybackScrubber: View {
             .highPriorityGesture(drag(width: proxy.size.width))
         }
         .onChange(of: position) { positionUpdatedAt = .now }
-        .onChange(of: isAdvancing) { positionUpdatedAt = .now }
+        .onChange(of: isCarriedForward) { positionUpdatedAt = .now }
         .onChange(of: waveform, initial: true) { growWaveform() }
         .frame(height: 44)
         .animation(.spring(duration: 0.25), value: isDragging)

@@ -121,6 +121,21 @@ class PlayerControllerTest {
     }
 
     @Test
+    fun thePositionStopsAdvancingWhilePlaybackWaitsForTheConnection() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.replaceQueue(songs("s1"), shuffle = false, autoPlay = true)
+        engine.reportBuffering(false)
+        assertTrue(player.state.value.isAdvancing)
+
+        engine.reportBuffering(true)
+        assertTrue(player.state.value.isPlaying)
+        assertFalse(player.state.value.isAdvancing)
+
+        engine.reportBuffering(false)
+        assertTrue(player.state.value.isAdvancing)
+    }
+
+    @Test
     fun reportsASourceThatFailsOutright() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         engine.failEveryLoad = true
