@@ -80,6 +80,7 @@ import phanan.koel.app.ui.library.PodcastUnsubscribe
 import phanan.koel.app.ui.library.AlbumMenuSheet
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Song
@@ -447,7 +448,7 @@ private fun PodcastDescription(text: String) {
     var isExpanded by remember { mutableStateOf(false) }
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+        style = MaterialTheme.typography.bodySmall.merge(KoelType.footnote),
         color = KoelColors.secondaryText,
         textAlign = TextAlign.Center,
         maxLines = if (isExpanded) Int.MAX_VALUE else 3,
@@ -472,14 +473,14 @@ private fun About(load: suspend () -> String) {
             SelectionContainer {
                 Text(
                     text,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 24.sp),
+                    style = MaterialTheme.typography.bodyLarge.merge(KoelType.body).copy(lineHeight = 24.sp),
                     maxLines = if (isExpanded) Int.MAX_VALUE else 4,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
                 if (isExpanded) "Less" else "More",
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.SemiBold),
                 color = KoelColors.highlight,
                 modifier = Modifier.clickable { isExpanded = !isExpanded },
             )

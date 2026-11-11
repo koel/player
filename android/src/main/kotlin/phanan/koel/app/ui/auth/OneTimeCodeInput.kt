@@ -24,19 +24,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 
 private val boxShape = RoundedCornerShape(8.dp)
 private val boxFill = Color.White.copy(alpha = 0.1f)
 private val boxBorder = Color.White.copy(alpha = 0.24f)
-private val digitStyle = TextStyle(color = Color.White, fontSize = 20.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+private val digitStyle = KoelType.title3.copy(color = Color.White, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
 
 /**
  * Flutter's segmented code input: one box per digit, filled from a single field so pasting a code

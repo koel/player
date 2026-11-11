@@ -24,9 +24,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 
 private val LetterHeight = 15.dp
 
@@ -81,7 +81,7 @@ fun AlphabetIndexBar(letters: List<String>, modifier: Modifier = Modifier, onSel
             Text(
                 letter,
                 color = LocalBrandColor.current,
-                fontSize = 11.sp,
+                fontSize = KoelType.caption2.fontSize,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.size(width = AlphabetIndexBarWidth, height = LetterHeight),

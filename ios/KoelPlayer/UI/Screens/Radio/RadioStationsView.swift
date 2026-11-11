@@ -42,7 +42,6 @@ struct RadioStationsView: View {
                 }
                 .brandListRow()
         }
-        .listStyle(.plain)
         .overlay {
             ListStateOverlay(isEmpty: stations.isEmpty, loadState: loadState, retry: { Task { await load() } }) {
                 ContentUnavailableView {
@@ -58,7 +57,7 @@ struct RadioStationsView: View {
             }
         }
         .navigationTitle("Radio")
-        .brandMeshBackground()
+        .brandList()
         .toolbar {
             if canAddStations {
                 ToolbarItem(placement: .primaryAction) {
@@ -103,8 +102,8 @@ private struct RadioStationRow: View {
         } label: {
             HStack(spacing: 12) {
                 MediaRow(title: station.name, subtitle: station.description_.flatMap { $0.isEmpty ? nil : $0 }) {
-                    RadioStationLogo(station: station, size: 44)
-                        .nowPlayingOverlay(isCurrent: actions.isCurrent(station), isPlaying: actions.isLive(station), size: 44)
+                    RadioStationLogo(station: station, size: RowLayout.artworkSize)
+                        .nowPlayingOverlay(isCurrent: actions.isCurrent(station), isPlaying: actions.isLive(station), size: RowLayout.artworkSize)
                 }
 
                 Spacer(minLength: 0)
@@ -161,7 +160,7 @@ struct RadioStationMenu: View {
 struct RadioStationLogo: View {
     let station: RadioStation
     let size: CGFloat
-    var cornerRadius: CGFloat = 6
+    var cornerRadius = RowLayout.artworkCornerRadius
 
     var body: some View {
         Artwork(url: station.logo, size: size, cornerRadius: cornerRadius, fallbackSymbol: "antenna.radiowaves.left.and.right")

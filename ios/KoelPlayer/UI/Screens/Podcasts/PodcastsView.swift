@@ -22,14 +22,14 @@ struct PodcastsView: View {
         List {
             if !newEpisodes.isEmpty {
                 SectionHeader(title: "New Episodes")
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: SectionHeader.contentGap - PlayableRow.verticalInset, trailing: 0))
+                    .listRowInsets(SectionHeader.listRowInsets(top: 8))
                     .brandListRow()
                     .listRowSeparator(.hidden)
                 PlayableListContent(playables: newEpisodes)
                     .brandListRow()
                 if !sortedPodcasts.isEmpty {
                     SectionHeader(title: "All Podcasts")
-                        .listRowInsets(EdgeInsets(top: SectionHeader.sectionGap, leading: 0, bottom: SectionHeader.contentGap - PlayableRow.verticalInset, trailing: 0))
+                        .listRowInsets(SectionHeader.listRowInsets(top: SectionHeader.sectionGap))
                         .brandListRow()
                         .listRowSeparator(.hidden)
                 }
@@ -47,11 +47,10 @@ struct PodcastsView: View {
                 .swipeActions(edge: .trailing) {
                     ConfirmedRemovalSwipeButton(title: "Unsubscribe", systemImage: "minus.circle") { podcastPendingUnsubscribe = podcast }
                 }
-                .listRowInsets(EdgeInsets(top: PlayableRow.verticalInset, leading: 16, bottom: PlayableRow.verticalInset, trailing: 16))
+                .listRowInsets(RowLayout.insets)
                 .brandListRow()
             }
         }
-        .listStyle(.plain)
         .overlay {
             ListStateOverlay(isEmpty: podcasts.isEmpty, loadState: loadState, retry: { Task { await load() } }) {
                 ContentUnavailableView {
@@ -65,7 +64,7 @@ struct PodcastsView: View {
             }
         }
         .navigationTitle("Podcasts")
-        .brandMeshBackground()
+        .brandList()
         .toolbar {
             SortToolbarItem(options: SortOptions.podcasts, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
             ToolbarItem(placement: .primaryAction) {
@@ -104,7 +103,7 @@ private struct PodcastRow: View {
 
     var body: some View {
         MediaRow(title: podcast.title, subtitle: podcast.author, titleLineLimit: 2) {
-            Artwork(url: podcast.imageUrl, size: PlayableRow.artworkSize, cornerRadius: PlayableRow.artworkCornerRadius)
+            Artwork(url: podcast.imageUrl, size: RowLayout.artworkSize, cornerRadius: RowLayout.artworkCornerRadius)
         }
     }
 }

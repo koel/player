@@ -2,13 +2,6 @@
 import SwiftUI
 
 struct PlayableRow: View {
-    /// The space above and below a row's content, as compact as Apple Music's song rows.
-    static let verticalInset: CGFloat = 8
-    /// Where a divider under a row starts: past the artwork, in line with the title.
-    static let dividerInset: CGFloat = 72
-    static let artworkSize: CGFloat = 44
-    static let artworkCornerRadius: CGFloat = 6
-
     enum Style {
         /// Artwork, title, artist (or podcast).
         case standard
@@ -87,7 +80,7 @@ struct PlayableRow: View {
                 }
             }
         }
-        .listRowInsets(EdgeInsets(top: Self.verticalInset, leading: 16, bottom: Self.verticalInset, trailing: 16))
+        .listRowInsets(RowLayout.insets)
     }
 
     private var subtitle: String {
@@ -112,8 +105,8 @@ private struct PlayableRowLeading: View {
     var body: some View {
         switch style {
         case .standard, .artist, .queue:
-            Artwork(url: playable.artworkUrl, size: PlayableRow.artworkSize, cornerRadius: PlayableRow.artworkCornerRadius)
-                .nowPlayingOverlay(isCurrent: app.player.isCurrent(playable), isPlaying: app.player.isPlaying(playable), size: PlayableRow.artworkSize)
+            Artwork(url: playable.artworkUrl, size: RowLayout.artworkSize, cornerRadius: RowLayout.artworkCornerRadius)
+                .nowPlayingOverlay(isCurrent: app.player.isCurrent(playable), isPlaying: app.player.isPlaying(playable), size: RowLayout.artworkSize)
         case .album:
             Group {
                 if app.player.isCurrent(playable) {
@@ -200,7 +193,7 @@ struct PlayableSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeader(title: title, destination: destination)
-                .padding(.bottom, SectionHeader.contentGap - PlayableRow.verticalInset)
+                .padding(.bottom, SectionHeader.contentGap - RowLayout.verticalInset)
 
             if isLoading {
                 LoadingRowStack(count: placeholderCount)
@@ -219,7 +212,7 @@ struct LoadingRowStack: View {
         LazyVStack(spacing: 0) {
             LoadingRows(count: count)
                 .padding(.horizontal)
-                .padding(.vertical, PlayableRow.verticalInset)
+                .padding(.vertical, RowLayout.verticalInset)
         }
     }
 }
@@ -234,8 +227,8 @@ struct PlayableRowStack: View {
             ForEach(playables, id: \.id) { playable in
                 PlayableRow(playable: playable, style: style)
                     .padding(.horizontal)
-                    .padding(.vertical, PlayableRow.verticalInset)
-                Hairline().padding(.leading, PlayableRow.dividerInset)
+                    .padding(.vertical, RowLayout.verticalInset)
+                Hairline().padding(.leading, RowLayout.dividerInset)
             }
         }
     }

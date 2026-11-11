@@ -39,9 +39,8 @@ struct ArtistsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .navigationTitle("Artists")
-        .brandMeshBackground()
+        .brandList()
         .refreshable { await refresh() }
         .toolbar {
             SortToolbarItem(options: SortOptions.artists, sort: currentSort, rememberKey: Self.sortKey) { setting in
@@ -92,7 +91,7 @@ private struct ArtistRow: View {
     var body: some View {
         NavigationLink(value: Route.artist(id: artist.id)) {
             MediaRow(title: artist.name) {
-                Artwork(url: artist.imageUrl, size: 44, isCircle: true)
+                Artwork(url: artist.imageUrl, size: RowLayout.artworkSize, isCircle: true)
             }
         }
         .contextMenu {

@@ -72,6 +72,10 @@ extension View {
     func brandMeshBackground() -> some View {
         modifier(BrandMeshScrollBackground())
     }
+
+    func brandList() -> some View {
+        listStyle(.plain).brandMeshBackground()
+    }
 }
 
 private struct BrandMeshScrollBackground: ViewModifier {

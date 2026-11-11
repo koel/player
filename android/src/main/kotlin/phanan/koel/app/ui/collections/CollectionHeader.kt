@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
@@ -70,6 +69,7 @@ import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.library.SectionIndex
 import phanan.koel.app.ui.library.SideIndex
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Playlist
@@ -110,20 +110,20 @@ fun CollectionHeader(
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleLarge.merge(KoelType.title2),
                 textAlign = TextAlign.Center,
             )
             subtitle?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
+                    style = MaterialTheme.typography.titleMedium.merge(KoelType.title3),
                     color = tint?.copy(alpha = 1f) ?: KoelColors.secondaryText,
                     textAlign = TextAlign.Center,
                     modifier = if (onSubtitleClick != null) Modifier.clickable(onClick = onSubtitleClick) else Modifier,
                 )
             }
             detail?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = KoelColors.secondaryText, textAlign = TextAlign.Center)
+                Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.footnote), color = KoelColors.secondaryText, textAlign = TextAlign.Center)
             }
         }
         accessory()
@@ -153,7 +153,7 @@ fun CollectionActions(favorite: FavoriteToggle?, canPlay: Boolean, onPlay: () ->
             modifier = Modifier.height(48.dp),
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Text("Play", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+            Text("Play", fontWeight = FontWeight.SemiBold, fontSize = KoelType.callout.fontSize, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
         }
         GlassCircle(48.dp, onClick = onShuffle, Modifier.semantics { contentDescription = "Shuffle" }, enabled = canPlay) {
             Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(22.dp))

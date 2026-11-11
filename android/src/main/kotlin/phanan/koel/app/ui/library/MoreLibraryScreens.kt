@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -43,9 +44,8 @@ import phanan.koel.app.ui.components.LoadMore
 import phanan.koel.app.ui.components.NowPlayingIndicator
 import phanan.koel.app.ui.components.PlaceholderAction
 import phanan.koel.app.ui.components.PlayableRow
-import phanan.koel.app.ui.components.PlayableRowArtworkCornerRadius
-import phanan.koel.app.ui.components.PlayableRowArtworkSize
 import phanan.koel.app.ui.components.RefreshableListScaffold
+import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SectionGapAboveRows
 import phanan.koel.app.ui.components.SectionSpacing
@@ -215,7 +215,7 @@ fun PodcastsScreen() {
                         title = podcast.title,
                         subtitle = podcast.author,
                         titleLines = 2,
-                        artwork = { Artwork(podcast.imageUrl, size = PlayableRowArtworkSize, cornerRadius = PlayableRowArtworkCornerRadius) },
+                        artwork = { Artwork(podcast.imageUrl, size = RowLayout.artworkSize, cornerRadius = RowLayout.artworkCornerRadius) },
                         onLongClick = { menuFor = podcast },
                     ) { app.navigator.push(Route.Podcast(podcast.id)) }
                 }
@@ -273,7 +273,7 @@ fun RadioStationsScreen() {
                         title = station.name,
                         subtitle = station.description,
                         artwork = {
-                            ArtworkWithOverlay(size = 44.dp, isOverlaid = state.radioStation?.id == station.id, artwork = { StationLogo(station, 44) }) {
+                            ArtworkWithOverlay(size = RowLayout.artworkSize, isOverlaid = state.radioStation?.id == station.id, artwork = { StationLogo(station, RowLayout.artworkSize) }) {
                                 NowPlayingIndicator(isPlaying = state.isPlaying || state.isBuffering)
                             }
                         },
@@ -293,12 +293,12 @@ fun RadioStationsScreen() {
 
 /** The station's logo, or an antenna on the placeholder fill when it has none. */
 @Composable
-fun StationLogo(station: RadioStation, size: Int) {
+fun StationLogo(station: RadioStation, size: Dp) {
     val logo = station.logo
     if (logo.isNullOrBlank()) {
-        PlaceholderArtwork(Icons.Outlined.CellTower, size.dp)
+        PlaceholderArtwork(Icons.Outlined.CellTower, size)
     } else {
-        Artwork(logo, size = size.dp, cornerRadius = 6.dp)
+        Artwork(logo, size = size, cornerRadius = RowLayout.artworkCornerRadius)
     }
 }
 

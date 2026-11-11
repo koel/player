@@ -51,6 +51,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,7 @@ import kotlinx.coroutines.launch
 import phanan.koel.app.ui.theme.BrandMesh
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelInputs
+import phanan.koel.app.ui.theme.KoelType
 
 /** What kind of input a [FormField] is. Every kind hands back its value as a string. */
 sealed interface FormFieldKind {
@@ -80,6 +82,8 @@ class FormField(
     val kind: FormFieldKind = FormFieldKind.Text,
     val sanitize: (String) -> String = { it },
 )
+
+private val FormSheetTitleStyle = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)
 
 /**
  * A form in a bottom sheet over the brand backdrop, like the Flutter app's form sheets. It stays
@@ -132,7 +136,7 @@ fun FormSheet(
             ) {
                 SheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(20.dp))
-                Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold))
+                Text(title, style = MaterialTheme.typography.headlineSmall.merge(FormSheetTitleStyle))
                 Spacer(Modifier.height(28.dp))
                 Column(
                     Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
@@ -163,13 +167,13 @@ fun FormSheet(
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onDismiss, enabled = !isSubmitting, modifier = Modifier.weight(1f)) {
-                        Text("Cancel", color = if (isSubmitting) KoelColors.hairline else Color.White.copy(alpha = 0.54f), fontSize = 16.sp)
+                        Text("Cancel", color = if (isSubmitting) KoelColors.hairline else Color.White.copy(alpha = 0.54f), fontSize = KoelType.callout.fontSize)
                     }
                     Button(onClick = ::submit, enabled = canSubmit, shape = KoelInputs.shape, modifier = Modifier.weight(1f).height(48.dp)) {
                         if (isSubmitting) {
                             CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                         } else {
-                            Text(submitLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(submitLabel, fontSize = KoelType.callout.fontSize, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -284,10 +288,10 @@ fun ConfirmDialog(title: String, message: String? = null, confirmLabel: String, 
                 shape = KoelInputs.shape,
                 colors = ButtonDefaults.buttonColors(containerColor = KoelColors.destructiveSwipe, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text(confirmLabel, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
+            ) { Text(confirmLabel, fontWeight = FontWeight.SemiBold, fontSize = KoelType.callout.fontSize) }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text("Cancel", color = KoelColors.text, fontSize = 16.sp)
+                Text("Cancel", color = KoelColors.text, fontSize = KoelType.callout.fontSize)
             }
         }
     }

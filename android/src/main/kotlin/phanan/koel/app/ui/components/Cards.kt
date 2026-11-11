@@ -30,12 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 
 /**
  * Square artwork with two lines below, for album, artist and podcast grids and carousels.
@@ -67,12 +66,12 @@ fun ArtworkCard(
             modifier = if (size == null) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier,
         )
         Spacer(Modifier.height(6.dp))
-        Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline), maxLines = 1, overflow = TextOverflow.Ellipsis)
         subtitle?.let {
             Spacer(Modifier.height(1.dp))
             Text(
                 it,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                style = MaterialTheme.typography.bodySmall.merge(KoelType.footnote),
                 color = KoelColors.secondaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -121,7 +120,7 @@ val SectionContentGap = 16.dp
 val SectionSpacing = 32.dp
 
 /** Space to leave under a heading when rows follow, since rows already pad their own top. */
-val SectionGapAboveRows = SectionContentGap - PlayableRowVerticalPadding
+val SectionGapAboveRows = SectionContentGap - RowLayout.verticalPadding
 
 /**
  * The one section heading used across the app. The screen decides the gaps around it.
@@ -141,7 +140,7 @@ fun SectionTitle(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold))
+            Text(title, style = MaterialTheme.typography.titleLarge.merge(KoelType.title3Bold))
             if (onShowAll != null) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForwardIos,
@@ -162,6 +161,6 @@ fun SectionTitle(
 @Composable
 fun SectionClearButton(onClick: () -> Unit) {
     TextButton(onClick = onClick) {
-        Text("Clear", color = KoelColors.destructiveSwipe, fontSize = 17.sp)
+        Text("Clear", color = KoelColors.destructiveSwipe, fontSize = KoelType.body.fontSize)
     }
 }

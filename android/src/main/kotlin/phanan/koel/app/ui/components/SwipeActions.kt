@@ -41,9 +41,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -163,7 +163,7 @@ private fun BoxScope.ActionStrip(
                 Text(
                     action.label,
                     color = Color.White,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    style = MaterialTheme.typography.labelSmall.merge(KoelType.caption),
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                 )

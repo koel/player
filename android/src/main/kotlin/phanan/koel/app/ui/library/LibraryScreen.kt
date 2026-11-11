@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ArtworkCard
 import phanan.koel.app.ui.components.PlayableRow
@@ -49,6 +48,7 @@ import phanan.koel.app.ui.components.rowDivider
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.session.Feature
 
@@ -106,7 +106,7 @@ fun LibraryScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(destination.icon, contentDescription = null, tint = LocalBrandColor.current, modifier = Modifier.size(24.dp))
-                    Text(destination.title, fontSize = 20.sp, modifier = Modifier.weight(1f))
+                    Text(destination.title, fontSize = KoelType.title3.fontSize, modifier = Modifier.weight(1f))
                     Chevron()
                 }
             }

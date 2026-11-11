@@ -206,7 +206,7 @@ struct PlayShuffleRow: View {
         .controlSize(.large)
         .disabled(isDisabled)
         .padding(.horizontal)
-        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: SectionHeader.contentGap - PlayableRow.verticalInset, trailing: 0))
+        .listRowInsets(SectionHeader.listRowInsets(top: 8))
         .listRowSeparator(.hidden)
     }
 }

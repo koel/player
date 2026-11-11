@@ -20,10 +20,9 @@ struct SearchSongsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .overlay { placeholder }
         .navigationTitle(keywords)
-        .brandMeshBackground()
+        .brandList()
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .collect(app.core.playables.live(playables: playables), id: playables.map(\.id)) { playables = $0 }

@@ -51,9 +51,8 @@ struct FavoritesView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .navigationTitle("Favorites")
-        .brandMeshBackground()
+        .brandList()
         .filterable(text: $query, matchesNothing: !favorites.isEmpty && displayedSongs.isEmpty, isShown: !favorites.isEmpty || loadState.isPending)
         .refreshable { await fetch(forceRefresh: true) }
         .toolbar {

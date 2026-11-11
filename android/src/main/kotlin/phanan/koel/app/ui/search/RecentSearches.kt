@@ -20,7 +20,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.components.SectionClearButton
 import phanan.koel.app.ui.components.SectionContentGap
@@ -28,6 +27,7 @@ import phanan.koel.app.ui.components.SectionTitle
 import phanan.koel.app.ui.components.SwipeAction
 import phanan.koel.app.ui.components.SwipeActions
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.stores.SearchStore
 
 /** What Search shows before anything is typed: the latest searches to run again. */
@@ -57,7 +57,7 @@ private fun RecentSearchRow(keywords: String, run: () -> Unit, remove: () -> Uni
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.History, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(18.dp))
-                Text(keywords, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
+                Text(keywords, style = MaterialTheme.typography.bodyLarge.merge(KoelType.body), modifier = Modifier.weight(1f))
             }
         }
         HorizontalDivider(Modifier.padding(start = 16.dp), color = KoelColors.hairline)

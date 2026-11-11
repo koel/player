@@ -43,7 +43,6 @@ private struct DownloadsList: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .overlay {
             if playables.value.isEmpty {
                 NoDownloadsView()
@@ -51,7 +50,7 @@ private struct DownloadsList: View {
         }
         .filterable(text: $filter, matchesNothing: !playables.value.isEmpty && displayed.isEmpty, isShown: !playables.value.isEmpty)
         .navigationTitle("Downloaded")
-        .brandMeshBackground()
+        .brandList()
         .toolbar {
             if !playables.value.isEmpty {
                 SortToolbarItem(options: SortOptions.songs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }

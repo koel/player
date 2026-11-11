@@ -15,10 +15,10 @@ fun Modifier.rowDivider(startInset: Dp) = drawBehind {
 }
 
 object RowInsets {
-    val plain = 16.dp
+    val plain = RowLayout.horizontalPadding
     val icon = 56.dp
     val trackNumber = 52.dp
-    val song = 72.dp
+    val song = RowLayout.horizontalPadding + RowLayout.artworkSize + RowLayout.artworkTextGap
     val artwork = 80.dp
     val largeArtwork = 88.dp
 }

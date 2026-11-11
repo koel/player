@@ -50,7 +50,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.LocalAppModel
@@ -74,6 +73,7 @@ import phanan.koel.app.ui.components.SwipeActions
 import phanan.koel.app.ui.components.rememberLoading
 import phanan.koel.app.ui.components.rowDivider
 import phanan.koel.app.ui.components.RefreshableListScaffold
+import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.rememberCollectionLayout
 import phanan.koel.app.ui.components.rememberSortSetting
@@ -81,6 +81,7 @@ import phanan.koel.app.ui.collections.kindLabel
 import phanan.koel.app.ui.collections.pluralized
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.Artist
@@ -187,7 +188,7 @@ private fun BoxScope.AlbumListContent(
                     artwork = { Artwork(album.cover, size = 40.dp) },
                     artworkWidth = 40.dp,
                     trailing = if (isSortedByYear && year != null) {
-                        { Text(year.toString(), fontSize = 13.sp, color = KoelColors.secondaryText) }
+                        { Text(year.toString(), fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText) }
                     } else {
                         null
                     },
@@ -238,7 +239,7 @@ fun ArtistsScreen() {
                 SwipeActions(trailing = listOf(SwipeAction.playLast { actions.playLast(artist) })) {
                     LibraryRow(
                         title = artist.name,
-                        artwork = { Artwork(artist.imageUrl, size = 44.dp, isCircle = true) },
+                        artwork = { Artwork(artist.imageUrl, size = RowLayout.artworkSize, isCircle = true) },
                         onLongClick = { menuFor = artist },
                         modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp),
                     ) { app.navigator.push(Route.Artist(artist.id)) }
@@ -264,27 +265,27 @@ fun LibraryRow(
     subtitle: String? = null,
     titleLines: Int = 1,
     artwork: (@Composable () -> Unit)? = null,
-    artworkWidth: Dp = 44.dp,
+    artworkWidth: Dp = RowLayout.artworkSize,
     trailing: (@Composable () -> Unit)? = null,
     showsChevron: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val textStart = if (artwork != null) 16.dp + artworkWidth + 12.dp else 16.dp
+    val textStart = if (artwork != null) RowLayout.horizontalPadding + artworkWidth + RowLayout.artworkTextGap else RowLayout.horizontalPadding
     Row(
         modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .rowDivider(textStart)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = RowLayout.horizontalPadding, vertical = RowLayout.verticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         artwork?.invoke()
         Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 16.sp, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = KoelType.callout.fontSize, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
             subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, fontSize = 14.sp, color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         trailing?.invoke()
@@ -299,7 +300,7 @@ fun Chevron() {
 
 /** A symbol on the faint placeholder fill, standing in for missing artwork. */
 @Composable
-fun PlaceholderArtwork(icon: ImageVector, size: Dp, cornerRadius: Dp = 6.dp) {
+fun PlaceholderArtwork(icon: ImageVector, size: Dp, cornerRadius: Dp = RowLayout.artworkCornerRadius) {
     Box(Modifier.size(size).background(KoelColors.placeholder, RoundedCornerShape(cornerRadius)), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(size * 0.4f))
     }
@@ -438,7 +439,7 @@ private fun FolderRow(
                 title = folder.name,
                 subtitle = pluralized(playlistCount, "playlist"),
                 artwork = {
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(RowLayout.artworkSize), contentAlignment = Alignment.Center) {
                         Icon(Icons.Outlined.Folder, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(26.dp))
                     }
                 },
@@ -471,7 +472,7 @@ fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onLongClick: 
     LibraryRow(
         title = playlist.name,
         subtitle = playlist.kindLabel,
-        artwork = { PlaylistArtwork(playlist, size = 44) },
+        artwork = { PlaylistArtwork(playlist, size = RowLayout.artworkSize) },
         onLongClick = onLongClick,
         modifier = modifier,
         onClick = onClick,
@@ -480,11 +481,11 @@ fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onLongClick: 
 
 /** The playlist's cover, or a symbol telling smart and standard playlists apart. */
 @Composable
-fun PlaylistArtwork(playlist: Playlist, size: Int) {
+fun PlaylistArtwork(playlist: Playlist, size: Dp) {
     val cover = playlist.cover
     if (!cover.isNullOrBlank()) {
-        Artwork(cover, size = size.dp, cornerRadius = 6.dp)
+        Artwork(cover, size = size, cornerRadius = RowLayout.artworkCornerRadius)
     } else {
-        PlaceholderArtwork(if (playlist.isSmart) Icons.Outlined.AutoFixHigh else Icons.AutoMirrored.Filled.QueueMusic, size.dp)
+        PlaceholderArtwork(if (playlist.isSmart) Icons.Outlined.AutoFixHigh else Icons.AutoMirrored.Filled.QueueMusic, size)
     }
 }

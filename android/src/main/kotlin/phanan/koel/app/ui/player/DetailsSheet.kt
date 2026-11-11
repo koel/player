@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,7 @@ import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ContentUnavailable
 import phanan.koel.app.ui.components.LoadingSpinner
 import phanan.koel.app.ui.components.Artwork
+import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.SegmentedTabs
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.models.Episode
@@ -63,6 +65,7 @@ import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.stores.AlbumInfo
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.util.LyricLine
 import phanan.koel.shared.util.Lyrics
 
@@ -96,14 +99,14 @@ private val Panes = listOf("Lyrics", "Artist", "Album")
 private fun DetailsHeader(playable: Playable) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(playable.artworkUrl, size = 56.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 playable.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.merge(KoelType.headline),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -165,7 +168,7 @@ private fun SyncedLyrics(song: Song, lines: List<LyricLine>) {
             val color by animateColorAsState(if (index == currentIndex) brandColor else Color.White, tween(450), label = "lyricColor")
             Text(
                 line.text,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleLarge.merge(SyncedLyricStyle),
                 color = color,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -182,6 +185,7 @@ private fun SyncedLyrics(song: Song, lines: List<LyricLine>) {
     }
 }
 
+private val SyncedLyricStyle = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)
 private val LyricTransition = tween<Float>(durationMillis = 450, easing = FastOutSlowInEasing)
 
 @Composable
@@ -204,8 +208,8 @@ private fun AlbumPane(song: Song) {
             if (album.information.isNotBlank()) HtmlText(album.information)
             if (album.tracks.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tracks", style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
-                    val trackStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontFeatureSettings = "tnum")
+                    Text("Tracks", style = MaterialTheme.typography.titleMedium.merge(KoelType.headline))
+                    val trackStyle = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontFeatureSettings = "tnum")
                     album.tracks.forEachIndexed { index, track ->
                         Row {
                             Text("${index + 1}", style = trackStyle, color = KoelColors.secondaryText, modifier = Modifier.width(28.dp))

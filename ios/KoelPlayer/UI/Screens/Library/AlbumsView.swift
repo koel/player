@@ -67,7 +67,6 @@ struct AlbumsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
     }
 
     private func rows(_ albums: [Album]) -> some View {
@@ -85,7 +84,7 @@ struct AlbumsView: View {
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { containerWidth = $0 }
         .navigationTitle("Albums")
-        .brandMeshBackground()
+        .brandList()
         .refreshable { await refresh() }
         .toolbar {
             SortToolbarItem(options: SortOptions.albums, sort: currentSort, rememberKey: Self.sortKey, layout: $layout) { setting in

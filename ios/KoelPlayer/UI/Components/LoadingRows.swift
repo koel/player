@@ -7,10 +7,10 @@ struct LoadingRows: View {
 
     var body: some View {
         ForEach(0..<count, id: \.self) { _ in
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+            HStack(spacing: RowLayout.artworkTextGap) {
+                RoundedRectangle(cornerRadius: RowLayout.artworkCornerRadius, style: .continuous)
                     .fill(.fill.tertiary)
-                    .frame(width: 44, height: 44)
+                    .frame(width: RowLayout.artworkSize, height: RowLayout.artworkSize)
                 VStack(alignment: .leading, spacing: 8) {
                     PlaceholderBar(height: 14)
                     PlaceholderBar(height: 11)

@@ -46,7 +46,7 @@ fun AddToPlaylistSheet(playables: List<Playable>, onDismiss: () -> Unit) {
             SheetTitle("Add to a Playlist", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             LibraryRow(
                 title = "New Playlist…",
-                artwork = { PlaceholderArtwork(Icons.Default.Add, 44.dp) },
+                artwork = { PlaceholderArtwork(Icons.Default.Add, RowLayout.artworkSize) },
                 showsChevron = false,
             ) { isNaming = true }
             LazyColumn {

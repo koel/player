@@ -33,9 +33,8 @@ struct ArtistSongsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .navigationTitle(artist?.name ?? "Songs")
-        .brandMeshBackground()
+        .brandList()
         .navigationBarTitleDisplayMode(.inline)
         .filterable(text: $query, matchesNothing: !songs.isEmpty && displayedSongs.isEmpty, isShown: !songs.isEmpty || loadState.isPending)
         .refreshable { await load(forceRefresh: true) }

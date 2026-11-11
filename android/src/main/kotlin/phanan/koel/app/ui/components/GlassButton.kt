@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelGlass
+import phanan.koel.app.ui.theme.KoelType
 
 /** iOS's glass capsule button. The large size is for Play and Shuffle. */
 @Composable
@@ -44,7 +44,7 @@ fun GlassButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) }
-            Text(label, fontSize = if (isLarge) 16.sp else 15.sp, maxLines = 1)
+            Text(label, fontSize = (if (isLarge) KoelType.callout else KoelType.subheadline).fontSize, maxLines = 1)
         }
     }
 }

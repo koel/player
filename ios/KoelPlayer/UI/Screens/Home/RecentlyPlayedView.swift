@@ -43,7 +43,6 @@ private struct RecentlyPlayedList: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .overlay {
             ListStateOverlay(
                 isEmpty: playables.value.isEmpty,
@@ -61,7 +60,7 @@ private struct RecentlyPlayedList: View {
         }
         .filterable(text: $filter, matchesNothing: !playables.value.isEmpty && displayed.isEmpty, isShown: !playables.value.isEmpty || isPending)
         .navigationTitle("Recently Played")
-        .brandMeshBackground()
+        .brandList()
         .task {
             if !store.loaded.value.boolValue { await fetch() }
         }

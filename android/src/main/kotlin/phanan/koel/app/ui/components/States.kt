@@ -43,8 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 
 class PlaceholderAction(val label: String, val onClick: () -> Unit)
 
@@ -69,7 +69,7 @@ fun ContentUnavailable(
     hint: IconHint? = null,
     action: PlaceholderAction? = null,
 ) {
-    val descriptionStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp)
+    val descriptionStyle = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline)
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -185,11 +185,11 @@ fun LoadingRows(count: Int = 8) {
     Column(Modifier.clearAndSetSemantics {}) {
         repeat(count) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = RowLayout.horizontalPadding, vertical = RowLayout.verticalPadding),
+                horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(44.dp).background(KoelColors.placeholder, RoundedCornerShape(6.dp)))
+                Box(Modifier.size(RowLayout.artworkSize).background(KoelColors.placeholder, RoundedCornerShape(RowLayout.artworkCornerRadius)))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.fillMaxWidth().height(14.dp).background(KoelColors.placeholder, CircleShape))
                     Box(Modifier.fillMaxWidth().padding(end = 96.dp).height(11.dp).background(KoelColors.placeholder, CircleShape))

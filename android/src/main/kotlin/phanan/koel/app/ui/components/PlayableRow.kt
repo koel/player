@@ -43,6 +43,7 @@ import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.theme.DownloadedColor
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
 import java.time.Instant
@@ -60,11 +61,7 @@ enum class PlayableRowStyle {
     Queue,
 }
 
-val PlayableRowArtworkSize = 44.dp
-val PlayableRowArtworkCornerRadius = 6.dp
-
-/** The space above and below a row's content. */
-val PlayableRowVerticalPadding = 8.dp
+private val TrackNumberFontSize = 14.sp
 
 /**
  * A song or episode in a list, sized like the iOS app's rows. Swipe right to play it next, left to
@@ -122,8 +119,8 @@ private fun PlayableRowContent(
                 onLongClick = { app.sheet = AppSheet.Actions(playable) },
                 onLongClickLabel = "More",
             )
-            .padding(start = 16.dp, end = 8.dp, top = PlayableRowVerticalPadding, bottom = PlayableRowVerticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = RowLayout.horizontalPadding, end = 8.dp, top = RowLayout.verticalPadding, bottom = RowLayout.verticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (style) {
@@ -133,13 +130,13 @@ private fun PlayableRowContent(
                 } else {
                     Text(
                         (playable as? Song)?.track?.takeIf { it > 0 }?.toString().orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = TrackNumberFontSize, fontFeatureSettings = "tnum"),
                         color = KoelColors.secondaryText,
                     )
                 }
             }
             PlayableRowStyle.Episode -> Unit
-            else -> ArtworkWithOverlay(PlayableRowArtworkSize, isOverlaid = isCurrent, artwork = { Artwork(playable.artworkUrl, size = PlayableRowArtworkSize, cornerRadius = PlayableRowArtworkCornerRadius) }) {
+            else -> ArtworkWithOverlay(RowLayout.artworkSize, isOverlaid = isCurrent, artwork = { Artwork(playable.artworkUrl, size = RowLayout.artworkSize, cornerRadius = RowLayout.artworkCornerRadius) }) {
                 NowPlayingIndicator(isPlaying)
             }
         }
@@ -147,13 +144,13 @@ private fun PlayableRowContent(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 playable.title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                style = MaterialTheme.typography.bodyLarge.merge(KoelType.callout),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 subtitle(playable, style),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
                 color = KoelColors.secondaryText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

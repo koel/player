@@ -72,7 +72,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -95,6 +94,7 @@ import phanan.koel.app.ui.components.ToastHost
 import phanan.koel.app.ui.components.ToastSpacing
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.player.PlaybackState
@@ -220,14 +220,14 @@ private fun TitleRow(state: PlaybackState) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             MarqueeText(
                 station?.let { state.radioStreamTitle ?: it.name } ?: current?.title.orEmpty(),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleLarge.merge(KoelType.title3Bold),
                 color = Color.White,
             )
             val subtitle = station?.let { if (state.radioStreamTitle == null) null else it.name } ?: current?.subtitle
             subtitle?.let {
                 MarqueeText(
                     it,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
+                    style = MaterialTheme.typography.bodyLarge.merge(KoelType.body),
                     color = KoelColors.secondaryText,
                     modifier = Modifier.clickable(enabled = current != null && station == null && !app.isOffline) {
                         current?.let { playable ->
@@ -426,7 +426,7 @@ private fun Progress(current: Playable, isAdvancing: Boolean) {
             },
         )
         Row(Modifier.fillMaxWidth()) {
-            val timeStyle = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontFeatureSettings = "tnum")
+            val timeStyle = MaterialTheme.typography.labelMedium.merge(KoelType.caption).copy(fontFeatureSettings = "tnum")
             Text(shown.playbackTime, style = timeStyle, color = KoelColors.secondaryText)
             Spacer(Modifier.weight(1f))
             Text("-" + (length - shown).coerceAtLeast(0.0).playbackTime, style = timeStyle, color = KoelColors.secondaryText)

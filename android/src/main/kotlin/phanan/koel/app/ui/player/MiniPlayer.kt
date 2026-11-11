@@ -28,15 +28,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkWithOverlay
 import phanan.koel.app.ui.components.PlayPauseIcon
+import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.theme.BrandMesh
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelPills
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.player.PlaybackState
 
 private val ArtworkSize = 30.dp
@@ -76,12 +77,12 @@ fun MiniPlayer(onOpen: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
@@ -101,7 +102,7 @@ private fun MiniArtwork(url: String?, state: PlaybackState) {
         size = ArtworkSize,
         isOverlaid = state.hasFailed || state.isBuffering,
         scrimAlpha = 0.55f,
-        artwork = { Artwork(url, size = ArtworkSize, cornerRadius = 6.dp) },
+        artwork = { Artwork(url, size = ArtworkSize, cornerRadius = RowLayout.artworkCornerRadius) },
     ) {
         if (state.hasFailed) {
             Icon(

@@ -42,14 +42,13 @@ struct PlaylistsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .overlay {
             if playlists.isEmpty {
                 NoPlaylistsView { sheet = .newPlaylist }
             }
         }
         .navigationTitle("Playlists")
-        .brandMeshBackground()
+        .brandList()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {

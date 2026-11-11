@@ -37,10 +37,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import phanan.koel.app.AppSheet
@@ -61,6 +59,7 @@ import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelInputs
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.session.Feature
@@ -143,7 +142,7 @@ fun SearchScreen() {
             item(key = "title") {
                 Text(
                     "Search",
-                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.headlineLarge.merge(KoelType.largeTitle),
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 56.dp),
                 )
             }

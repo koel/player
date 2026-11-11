@@ -8,6 +8,11 @@ struct SectionHeader: View {
     /// Between one section's content and the next section's heading.
     static let sectionGap: CGFloat = 32
 
+    /// For a heading row in a `List`: the next row's own inset makes up the rest of `contentGap`.
+    static func listRowInsets(top: CGFloat) -> EdgeInsets {
+        EdgeInsets(top: top, leading: 0, bottom: contentGap - RowLayout.verticalInset, trailing: 0)
+    }
+
     struct Action {
         let title: String
         var role: ButtonRole?

@@ -13,9 +13,8 @@ struct GenresView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .navigationTitle("Genres")
-        .brandMeshBackground()
+        .brandList()
         .refreshable { await fetch() }
         .overlay {
             ListStateOverlay(isEmpty: genres.isEmpty, loadState: loadState, retry: { Task { await fetch() } }) {

@@ -57,17 +57,16 @@ private struct LibraryScreen: View {
 
             if !songs.isEmpty {
                 SectionHeader(title: "Most played")
-                    .listRowInsets(EdgeInsets(top: SectionHeader.sectionGap, leading: 0, bottom: SectionHeader.contentGap - PlayableRow.verticalInset, trailing: 0))
+                    .listRowInsets(SectionHeader.listRowInsets(top: SectionHeader.sectionGap))
                     .brandListRow()
                     .listRowSeparator(.hidden)
                 PlayableListContent(playables: songs)
                     .brandListRow()
             }
         }
-        .listStyle(.plain)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { containerWidth = $0 }
         .navigationTitle("Library")
-        .brandMeshBackground()
+        .brandList()
         .albumEditSheet($editingAlbum)
         .task {
             guard albums.isEmpty else { return }

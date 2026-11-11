@@ -52,7 +52,7 @@ struct MiniPlayer: View {
     }
 
     private func artwork(_ state: PlaybackState) -> some View {
-        Artwork(url: state.radioStation?.logo ?? state.current?.artworkUrl, size: 30, cornerRadius: 6)
+        Artwork(url: state.radioStation?.logo ?? state.current?.artworkUrl, size: 30, cornerRadius: RowLayout.artworkCornerRadius)
             .artworkOverlay(isShown: state.hasFailed || state.isBuffering, size: 30, dimming: 0.55) {
                 if state.hasFailed {
                     Image(systemName: "exclamationmark.triangle.fill")

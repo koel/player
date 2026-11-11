@@ -20,9 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelType
 
 /** Koel's segmented control, as on iOS: rounded corners, the selected segment in the cover's color. */
 @Composable
@@ -50,7 +50,7 @@ fun SegmentedTabs(titles: List<String>, selectedIndex: Int, onSelect: (Int) -> U
                 Text(
                     title,
                     color = if (isSelected) Color.White else KoelColors.text,
-                    fontSize = 15.sp,
+                    fontSize = KoelType.subheadline.fontSize,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 )
             }

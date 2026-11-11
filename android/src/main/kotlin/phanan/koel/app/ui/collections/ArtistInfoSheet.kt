@@ -32,6 +32,7 @@ import phanan.koel.app.ui.components.ContentUnavailable
 import phanan.koel.app.ui.components.LoadingSpinner
 import phanan.koel.app.ui.components.SheetTitle
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Artist
 
 /** The artist's biography, opened from Info in the artist's menu, as on iOS. */
@@ -58,7 +59,7 @@ fun ArtistInfoSheet(artist: Artist, onDismiss: () -> Unit) {
                 else -> SelectionContainer {
                     Text(
                         text,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 24.sp),
+                        style = MaterialTheme.typography.bodyLarge.merge(KoelType.body).copy(lineHeight = 24.sp),
                         modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                     )
                 }

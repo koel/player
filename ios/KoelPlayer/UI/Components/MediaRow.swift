@@ -8,7 +8,7 @@ struct MediaRow<Leading: View>: View {
     @ViewBuilder var leading: () -> Leading
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: RowLayout.artworkTextGap) {
             leading()
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -35,7 +35,7 @@ extension View {
     func artworkOverlay<Status: View>(
         isShown: Bool,
         size: CGFloat,
-        cornerRadius: CGFloat = 6,
+        cornerRadius: CGFloat = RowLayout.artworkCornerRadius,
         dimming: Double = 0.45,
         @ViewBuilder status: () -> Status
     ) -> some View {

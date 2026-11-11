@@ -6,7 +6,7 @@ struct PlaylistRow: View {
 
     var body: some View {
         MediaRow(title: playlist.name, subtitle: playlist.kindLabel) {
-            PlaylistArtwork(playlist: playlist, size: 44)
+            PlaylistArtwork(playlist: playlist, size: RowLayout.artworkSize)
         }
     }
 }
@@ -17,7 +17,7 @@ struct PlaylistArtwork: View {
     let size: CGFloat
 
     var body: some View {
-        Artwork(url: playlist.cover, size: size, cornerRadius: 6, fallbackSymbol: playlist.isSmart ? "wand.and.sparkles" : "music.note.list")
+        Artwork(url: playlist.cover, size: size, cornerRadius: RowLayout.artworkCornerRadius, fallbackSymbol: playlist.isSmart ? "wand.and.sparkles" : "music.note.list")
     }
 }
 
@@ -38,7 +38,7 @@ struct PlaylistFolderLabel: View {
             Image(systemName: "folder")
                 .font(.title3)
                 .foregroundStyle(.secondary)
-                .frame(width: 44, height: 44)
+                .frame(width: RowLayout.artworkSize, height: RowLayout.artworkSize)
         }
     }
 }

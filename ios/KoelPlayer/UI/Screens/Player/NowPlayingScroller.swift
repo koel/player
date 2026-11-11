@@ -55,7 +55,7 @@ struct NowPlayingScroller<Player: View, Heading: View>: UIViewRepresentable {
                 let isPlayable = self?.isPlayable(at: indexPath) ?? false
                 separator.topSeparatorVisibility = .hidden
                 separator.bottomSeparatorVisibility = isPlayable ? .visible : .hidden
-                separator.bottomSeparatorInsets.leading = PlayableRow.dividerInset
+                separator.bottomSeparatorInsets.leading = RowLayout.dividerInset
                 return separator
             }
             configuration.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
@@ -122,7 +122,7 @@ struct NowPlayingScroller<Player: View, Heading: View>: UIViewRepresentable {
                     PlayableRow(playable: playable, style: .queue).modifier(parent.environment)
                 }
                 .margins(.horizontal, 16)
-                .margins(.vertical, PlayableRow.verticalInset)
+                .margins(.vertical, RowLayout.verticalInset)
             }
         }
 

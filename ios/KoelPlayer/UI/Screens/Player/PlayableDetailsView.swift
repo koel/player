@@ -45,7 +45,7 @@ private struct PlayableDetailsHeader: View {
     let playable: any Playable
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: RowLayout.artworkTextGap) {
             Artwork(url: playable.artworkUrl, size: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(playable.title)

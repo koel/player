@@ -50,9 +50,8 @@ struct SongsView: View {
             }
             .brandListRow()
         }
-        .listStyle(.plain)
         .navigationTitle("All songs")
-        .brandMeshBackground()
+        .brandList()
         .filterable(text: $query, matchesNothing: isSearching && searchResults?.isEmpty == true, isShown: isSearching || !songs.isEmpty || loadState.isPending, prompt: "Search Songs")
         .refreshable { await refresh() }
         .toolbar {
