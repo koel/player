@@ -11,6 +11,8 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.ByteWriteChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -60,6 +62,7 @@ class Harness {
     val requests = mutableListOf<RecordedRequest>()
 
     private val routes = mutableMapOf<Pair<HttpMethod, String>, suspend (RecordedRequest) -> Reply>()
+    private val streams = mutableMapOf<Pair<HttpMethod, String>, Pair<ByteChannel, Long>>()
 
     /** Unconfined so a request fired and forgotten has been answered by the time the call returns. */
     val engine = MockEngine(
@@ -67,6 +70,9 @@ class Harness {
             dispatcher = Dispatchers.Unconfined
             addHandler { request ->
                 val recorded = record(request)
+                streams[request.method to recorded.path.substringBefore('?')]?.let { (body, contentLength) ->
+                    return@addHandler respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentLength, contentLength.toString()))
+                }
                 val route = routes[request.method to recorded.path]
                     ?: routes[request.method to recorded.path.substringBefore('?')]
                     ?: error("No fake route for ${request.method.value} ${recorded.path}")
@@ -85,6 +91,10 @@ class Harness {
     fun on(method: HttpMethod, path: String, status: Int = 200, body: () -> String) {
         routes[method to path] = { Reply(status, body()) }
     }
+
+    /** A body that arrives only as the test writes it, sized up front like a file download. */
+    fun onStream(method: HttpMethod, path: String, contentLength: Long): ByteWriteChannel =
+        ByteChannel().also { streams[method to path] = it to contentLength }
 
     fun onRequest(method: HttpMethod, path: String, reply: suspend (RecordedRequest) -> Reply) {
         routes[method to path] = reply

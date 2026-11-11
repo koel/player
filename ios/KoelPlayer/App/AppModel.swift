@@ -31,6 +31,7 @@ final class AppModel {
     let connectivity = Connectivity()
     let downloadedIds: Live<Set<String>>
     let downloadingIds: Live<Set<String>>
+    let downloadProgress: Live<[String: KotlinDouble]>
     var sheet: AppSheet?
     var isNowPlayingPresented = false
     @ObservationIgnored private let mediaControls: SystemMediaControls
@@ -51,6 +52,7 @@ final class AppModel {
         widgets = WidgetPublisher(player: core.player, recentlyPlayed: core.recentlyPlayed)
         downloadedIds = Live(core.downloads.downloadedIds)
         downloadingIds = Live(core.downloads.downloading)
+        downloadProgress = Live(core.downloads.progress)
         Task { [downloads = core.downloads] in
             for await _ in downloads.downloadedIds { DownloadsBackupExclusion.apply(in: documents) }
         }

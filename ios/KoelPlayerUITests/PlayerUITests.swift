@@ -12,6 +12,7 @@ final class PlayerUITests: XCTestCase {
         if name.contains("SavedPresets") { server.keepsEqualizerPresets = true }
         if name.contains("NoFavorites") { server.hasFavorites = false }
         if name.contains("CannotManageRadio") { server.canManageRadioStations = false }
+        if name.contains("SlowDownload") { server.downloadsSlowly = true }
         try server.start()
         app = XCUIApplication()
         launchLoggedIn(app, to: server)
@@ -254,6 +255,35 @@ final class PlayerUITests: XCTestCase {
 
         let noResults = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No Results")).firstMatch
         XCTAssertTrue(noResults.waitForExistence(timeout: 5), "Filtering Favorites to nothing showed no No Results state")
+    }
+
+    func testASlowDownloadShowsItsProgressAndCanBeCancelled() {
+        openLibraryList(app, named: "Songs")
+        let download = app.collectionViews.buttons["Download"].firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 15), "Songs have no Download button")
+        let downloadCount = app.collectionViews.buttons.matching(identifier: "Download").count
+        download.tap()
+
+        let cancel = app.collectionViews.buttons["Cancel Download"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "The download showed no progress ring")
+        cancel.tap()
+
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5), "Cancelling left the progress ring up")
+        XCTAssertEqual(app.collectionViews.buttons.matching(identifier: "Download").count, downloadCount, "The cancelled song lost its Download button")
+        XCTAssertFalse(app.collectionViews.images["Downloaded"].exists, "The cancelled song still downloaded")
+    }
+
+    func testFinishingADownloadKeepsTheIconInPlace() {
+        openLibraryList(app, named: "Songs")
+        let download = app.collectionViews.buttons["Download"].firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 15), "Songs have no Download button")
+        let iconCenterX = download.frame.midX
+
+        download.tap()
+
+        let downloaded = app.collectionViews.images["Downloaded"].firstMatch
+        XCTAssertTrue(downloaded.waitForExistence(timeout: 15), "The first song never downloaded")
+        XCTAssertEqual(downloaded.frame.midX, iconCenterX, accuracy: 0.5, "The Downloaded check sits apart from where the Download button was")
     }
 
     func testDownloadsRememberTheirSort() {

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.outlined.ArrowCircleDown
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -224,22 +223,21 @@ fun DownloadButton(playable: Playable) {
     val app = LocalAppModel.current
     val downloaded by app.core.downloads.downloadedIds.collectAsStateWithLifecycle()
     val downloading by app.core.downloads.downloading.collectAsStateWithLifecycle()
+    val progress by app.core.downloads.progress.collectAsStateWithLifecycle()
 
     when {
-        playable.id in downloading -> Box(Modifier.size(width = 24.dp, height = 32.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 1.5.dp, color = KoelColors.secondaryText)
-        }
-        playable.id in downloaded -> Box(Modifier.size(width = 24.dp, height = 32.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.CheckCircle, contentDescription = "Downloaded", tint = DownloadedColor, modifier = Modifier.size(16.dp))
+        playable.id in downloading -> DownloadProgressRing(progress[playable.id]) { app.actions.removeDownload(playable) }
+        playable.id in downloaded -> Box(Modifier.size(width = DownloadSlotWidth, height = DownloadSlotHeight), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.CheckCircle, contentDescription = "Downloaded", tint = DownloadedColor, modifier = Modifier.size(DownloadIconSize))
         }
         !app.isOffline -> Box(
             Modifier
-                .size(width = 24.dp, height = 32.dp)
+                .size(width = DownloadSlotWidth, height = DownloadSlotHeight)
                 .clickable { app.actions.download(playable) }
                 .semantics { contentDescription = "Download" },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.ArrowCircleDown, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.ArrowCircleDown, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(DownloadIconSize))
         }
     }
 }

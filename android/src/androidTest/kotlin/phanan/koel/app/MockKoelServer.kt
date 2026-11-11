@@ -50,6 +50,9 @@ class MockKoelServer(private val audio: ByteArray) {
     @Volatile
     var logsOutSlowly = false
 
+    /** Holds back whole-file downloads (requests without a byte range), so they stay in progress. */
+    var downloadsSlowly = false
+
     @Volatile
     var verifiesTwoFactorSlowly = false
 
@@ -258,7 +261,12 @@ class MockKoelServer(private val audio: ByteArray) {
         val bounds = range?.removePrefix("bytes=")?.split("-")?.takeIf { range.startsWith("bytes=") }
         val start = bounds?.getOrNull(0)?.toIntOrNull()
         if (start == null || start >= audio.size) {
-            return MockResponse.Builder().addHeader("Content-Type", "audio/mpeg").addHeader("Accept-Ranges", "bytes").body(Buffer().write(audio)).build()
+            return MockResponse.Builder()
+                .headersDelay(if (downloadsSlowly && range == null) SLOW_DOWNLOAD_SECONDS else 0, TimeUnit.SECONDS)
+                .addHeader("Content-Type", "audio/mpeg")
+                .addHeader("Accept-Ranges", "bytes")
+                .body(Buffer().write(audio))
+                .build()
         }
         val end = (bounds.getOrNull(1)?.toIntOrNull() ?: (audio.size - 1)).coerceAtMost(audio.size - 1)
         return MockResponse.Builder()
@@ -288,6 +296,7 @@ class MockKoelServer(private val audio: ByteArray) {
         const val SLOW_LOGIN_CHECK_SECONDS = 3L
         const val SLOW_LOGIN_SECONDS = 3L
         const val SLOW_LOGOUT_SECONDS = 2L
+        const val SLOW_DOWNLOAD_SECONDS = 30L
         const val TOKEN = "api-token"
         const val EMAIL = "tester@koel.test"
         const val SAVED_PRESET_ID = "saved-preset-1"

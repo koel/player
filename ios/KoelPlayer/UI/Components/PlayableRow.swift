@@ -48,7 +48,7 @@ struct PlayableRow: View {
 
                 if style != .queue {
                     DownloadButton(playable: playable)
-                        .font(.caption)
+                        .font(.callout)
 
                     Menu {
                         PlayableMenu(playable: playable)
@@ -147,23 +147,30 @@ struct NowPlayingIndicator: View {
 
 /// Shows whether the playable is downloaded, and downloads it with a tap when it is not.
 struct DownloadButton: View {
+    /// Shared by every state of the button (and the progress ring) so the row doesn't shift as a download goes on.
+    static let width: CGFloat = 28
+    static let height: CGFloat = 32
+
     let playable: any Playable
 
     @Environment(AppModel.self) private var app
 
     var body: some View {
         if app.isDownloading(playable) {
-            ProgressView().controlSize(.mini)
+            DownloadProgressRing(progress: app.downloadProgress.value[playable.id]?.doubleValue) {
+                app.core.downloads.remove(playable: playable)
+            }
         } else if app.isDownloaded(playable) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.downloaded)
+                .frame(width: Self.width, height: Self.height)
                 .accessibilityLabel("Downloaded")
         } else if !app.isOffline {
             Button {
                 PlayableActions(app: app).download(playable)
             } label: {
                 Image(systemName: "arrow.down.circle")
-                    .frame(width: 24, height: 32)
+                    .frame(width: Self.width, height: Self.height)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)

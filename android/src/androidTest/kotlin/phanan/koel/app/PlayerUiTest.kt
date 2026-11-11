@@ -739,6 +739,22 @@ class PlayerUiTest {
     }
 
     @Test
+    fun aSlowDownloadShowsItsProgressAndCanBeCancelled() {
+        server.downloadsSlowly = true
+        openSongs()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Download"), 10_000)
+        val downloadCount = compose.onAllNodes(hasContentDescription("Download")).fetchSemanticsNodes().size
+        compose.onAllNodes(hasContentDescription("Download"))[0].performClick()
+
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Cancel Download"), 5_000)
+        compose.onNodeWithContentDescription("Cancel Download").performClick()
+
+        compose.waitUntilDoesNotExist(hasContentDescription("Cancel Download"), 5_000)
+        compose.onAllNodes(hasContentDescription("Download")).assertCountEquals(downloadCount)
+        compose.onAllNodes(hasContentDescription("Downloaded")).assertCountEquals(0)
+    }
+
+    @Test
     fun loggingOutDoesNotWaitForTheServer() {
         server.logsOutSlowly = true
         compose.onNodeWithContentDescription("Profile").performClick()

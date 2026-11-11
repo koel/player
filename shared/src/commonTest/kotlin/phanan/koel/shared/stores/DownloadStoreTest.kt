@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.yield
+import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.JsonArray
@@ -239,6 +240,45 @@ class DownloadStoreTest {
             Harness.Reply(200, "audio of $id")
         }
         return signal
+    }
+
+    @Test
+    fun aDownloadReportsHowMuchHasArrived() = runTest(UnconfinedTestDispatcher()) {
+        val store = backgroundScope.store()
+        val chunk = ByteArray(DownloadStore.CHUNK_SIZE.toInt())
+        val body = h.onStream(HttpMethod.Get, "/play/s1", contentLength = chunk.size * 4L)
+        val download = launch { store.download(song("s1")) }
+        assertEquals(null, store.progress.value["s1"])
+
+        val reported = (1..4).map {
+            body.writeFully(chunk)
+            body.flush()
+            store.progress.value["s1"]
+        }
+        body.flushAndClose()
+        download.join()
+
+        assertEquals(listOf(0.25, 0.5, 0.75, 1.0), reported)
+        assertTrue(store.isDownloaded(song("s1")))
+        assertEquals(emptyMap(), store.progress.value)
+    }
+
+    @Test
+    fun removingADownloadInProgressCancelsIt() = runTest(UnconfinedTestDispatcher()) {
+        val store = backgroundScope.store()
+        val finishDownload = serveAudioOnSignal("s1")
+        val download = launch { store.download(song("s1")) }
+        assertTrue(store.isDownloading(song("s1")))
+
+        store.remove(song("s1"))
+        assertFalse(store.isDownloading(song("s1")), "The download kept running until the server replied")
+        finishDownload.complete(Unit)
+        download.join()
+
+        assertFalse(store.isDownloaded(song("s1")))
+        assertFalse(Path(userDirectory, "CACHE_s1.mp3").exists())
+        assertFalse(Path(userDirectory, "CACHE_s1.mp3.part").exists())
+        assertEquals(emptyMap(), store.progress.value)
     }
 
     @Test

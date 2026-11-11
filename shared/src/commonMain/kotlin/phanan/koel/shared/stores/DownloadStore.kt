@@ -4,10 +4,13 @@ import phanan.koel.shared.onMain
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.contentLength
 import io.ktor.http.encodeURLPath
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,8 +59,14 @@ class DownloadStore internal constructor(
     private val downloadingState = MutableStateFlow<Set<String>>(emptySet())
     val downloading: StateFlow<Set<String>> = downloadingState.asStateFlow()
 
+    private val progressState = MutableStateFlow<Map<String, Double>>(emptyMap())
+
+    /** How much of each running download has arrived, from 0 to 1, in whole percents; missing while the size is unknown. */
+    val progress: StateFlow<Map<String, Double>> = progressState.asStateFlow()
+
     /** Downloads removed while still in progress, which must not be listed once they finish. */
     private val discardedDownloads = mutableSetOf<String>()
+    private val runningFetches = mutableMapOf<String, Job>()
 
     init {
         load()
@@ -94,28 +103,31 @@ class DownloadStore internal constructor(
 
         try {
             SystemFileSystem.createDirectories(owner.directory)
-            fetchTo(session.sourceUrl(playable), temporaryFile)
+            val fetch = coroutineScope {
+                launch { fetchTo(session.sourceUrl(playable), temporaryFile, playable.id) }.also { runningFetches[playable.id] = it }
+            }
+            if (discardedDownloads.remove(playable.id) || fetch.isCancelled) return@onMain
             SystemFileSystem.atomicMove(temporaryFile, file)
 
-            when {
-                discardedDownloads.remove(playable.id) -> deleteFile(file)
-                owner == this.owner -> addToLiveList(playable)
-                else -> addToStoredList(owner, playable)
-            }
+            if (owner == this.owner) addToLiveList(playable) else addToStoredList(owner, playable)
         } finally {
+            runningFetches -= playable.id
             deleteFile(temporaryFile)
             downloadingState.update { it - playable.id }
+            progressState.update { it - playable.id }
         }
     }
 
     fun remove(playable: Playable) {
         if (isDownloading(playable)) discardedDownloads += playable.id
+        runningFetches[playable.id]?.cancel()
         owner?.let { deleteFile(it.fileFor(playable)) }
         setIds(liveList.ids - playable.id)
     }
 
     fun clear() {
         discardedDownloads += downloadingState.value
+        runningFetches.values.forEach(Job::cancel)
         owner?.let { owner -> liveList.ids.forEach { id -> deleteFile(owner.fileFor(id)) } }
         setIds(emptyList())
     }
@@ -146,17 +158,27 @@ class DownloadStore internal constructor(
         setIds(emptyList())
     }
 
-    private suspend fun fetchTo(url: String, file: Path) {
+    private suspend fun fetchTo(url: String, file: Path, id: String) {
         api.http.prepareGet(url).execute { response ->
             if (!response.status.isSuccess()) throw HttpResponseException(response.status.value, response.bodyAsText())
 
+            val size = response.contentLength()?.takeIf { it > 0 }
+            var received = 0L
             val channel = response.bodyAsChannel()
             SystemFileSystem.sink(file).buffered().use { sink ->
                 while (!channel.isClosedForRead) {
-                    sink.transferFrom(channel.readBuffer(CHUNK_SIZE))
+                    val chunk = channel.readBuffer(CHUNK_SIZE)
+                    received += chunk.size
+                    sink.transferFrom(chunk)
+                    size?.let { reportProgress(id, received.toDouble() / it) }
                 }
             }
         }
+    }
+
+    private fun reportProgress(id: String, fraction: Double) {
+        val percent = (fraction.coerceIn(0.0, 1.0) * 100).toInt() / 100.0
+        if (progressState.value[id] != percent) progressState.update { it + (id to percent) }
     }
 
     private fun addToLiveList(playable: Playable) {
@@ -232,7 +254,7 @@ class DownloadStore internal constructor(
         fun fileFor(id: String) = Path(directory, "CACHE_$id.mp3")
     }
 
-    private companion object {
+    internal companion object {
         const val CHUNK_SIZE = 64L * 1024
 
         fun sha256Hex(input: String): String =

@@ -31,6 +31,9 @@ final class MockKoelServer: @unchecked Sendable {
 
     var checksLoginSlowly = false
 
+    /// Holds back whole-file downloads (requests without a byte range), so they stay in progress.
+    var downloadsSlowly = false
+
     var rejectsSession = false
 
     var failsWithServerError = false
@@ -93,9 +96,13 @@ final class MockKoelServer: @unchecked Sendable {
                 return
             }
 
-            connection.send(content: self.response(to: request), completion: .contentProcessed { _ in
-                connection.cancel()
-            })
+            let isDownload = request.path.hasPrefix("/play/") && request.headers["range"] == nil
+            let delay: TimeInterval = self.downloadsSlowly && isDownload ? 30 : 0
+            self.queue.asyncAfter(deadline: .now() + delay) {
+                connection.send(content: self.response(to: request), completion: .contentProcessed { _ in
+                    connection.cancel()
+                })
+            }
         }
     }
 
