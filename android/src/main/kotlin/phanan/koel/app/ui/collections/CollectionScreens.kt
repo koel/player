@@ -63,7 +63,6 @@ import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.SectionTitle
 import phanan.koel.app.ui.components.Shelf
 import phanan.koel.app.ui.components.SortMenu
-import phanan.koel.app.ui.components.SortOptions
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeToRemove
 import phanan.koel.app.ui.components.playableListStates
@@ -84,11 +83,13 @@ import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Song
+import phanan.koel.shared.models.SortOptions
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.models.filtered
 import phanan.koel.shared.models.sorted
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.session.Feature
+import phanan.koel.shared.util.pluralized
 
 @Composable
 fun AlbumScreen(albumId: String) {
@@ -347,7 +348,7 @@ fun PodcastScreen(podcastId: String) {
             current?.let { actions.checkForNewEpisodes(it) }
         },
         actions = {
-            SortMenu(SortOptions.episodes, sort) { sort = it }
+            SortMenu(SortOptions.podcastEpisodes, sort) { sort = it }
             if (current != null) {
                 OverflowMenu(actions.podcastMenu(current, onUnsubscribe = { isConfirmingUnsubscribe = true }, episodes = displayed))
             }

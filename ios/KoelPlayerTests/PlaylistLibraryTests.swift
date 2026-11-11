@@ -65,20 +65,13 @@ struct PlaylistLibraryTests {
         #expect(draft.folderId == "f1")
     }
 
-    @Test func customOrderIsTheDefaultSortOnlyWhenTheServerSupportsIt() {
-        let fields = PlayableSortField.shared
-
-        #expect(SortOptions.playlistSongs(supportsCustomOrder: true).first?.field == fields.POSITION)
-        #expect(SortOptions.playlistSongs(supportsCustomOrder: false).first?.field == fields.TITLE)
-    }
-
     @Test func aRememberedCustomOrderFallsBackWhereTheServerDoesNotOfferIt() {
         let fields = PlayableSortField.shared
         let key = "test.\(UUID().uuidString)"
         let fallback = SortSetting(field: fields.TITLE, order: .asc)
         SortSetting(field: fields.POSITION, order: .desc).remember(for: key)
 
-        #expect(SortSetting.remembered(for: key, among: SortOptions.playlistSongs(supportsCustomOrder: false), default: fallback) == fallback)
-        #expect(SortSetting.remembered(for: key, among: SortOptions.playlistSongs(supportsCustomOrder: true), default: fallback).field == fields.POSITION)
+        #expect(SortSetting.remembered(for: key, among: SortOptions.shared.playlistSongs(supportsCustomOrder: false), default: fallback) == fallback)
+        #expect(SortSetting.remembered(for: key, among: SortOptions.shared.playlistSongs(supportsCustomOrder: true), default: fallback).field == fields.POSITION)
     }
 }

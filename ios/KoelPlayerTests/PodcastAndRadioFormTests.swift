@@ -3,18 +3,6 @@
 import Testing
 
 struct PodcastAndRadioFormTests {
-    @Test(arguments: [
-        ("https://feeds.example.com/show.xml", true),
-        ("  http://radio.example.com:8000/stream ", true),
-        ("feeds.example.com/show.xml", false),
-        ("ftp://example.com/feed", false),
-        ("https://", false),
-        ("", false),
-    ])
-    func acceptsOnlyAbsoluteWebURLs(input: String, isValid: Bool) {
-        #expect(input.isWebURL == isValid)
-    }
-
     @Test func explainsADuplicateSubscription() {
         #expect(PodcastActions.addFailureMessage(httpStatus: 409) == "You are already subscribed to this podcast.")
         #expect(PodcastActions.addFailureMessage(httpStatus: 500) == "Something wrong happened. Please try again.")

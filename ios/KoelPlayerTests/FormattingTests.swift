@@ -16,12 +16,6 @@ struct FormattingTests {
         #expect("not a date".iso8601Date == nil)
     }
 
-    @Test func pluralizes() {
-        #expect(1.pluralized("song") == "1 song")
-        #expect(3.pluralized("song") == "3 songs")
-        #expect(2.pluralized("episode") == "2 episodes")
-    }
-
     @Test func showsOldEpisodeDatesInFull() {
         let old = Date.now.addingTimeInterval(-400 * 24 * 3600)
         let recent = Date.now.addingTimeInterval(-2 * 24 * 3600)

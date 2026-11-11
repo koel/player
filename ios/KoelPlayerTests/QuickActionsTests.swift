@@ -1,4 +1,5 @@
 @testable import KoelPlayer
+@preconcurrency import Shared
 import Testing
 
 @MainActor
@@ -22,14 +23,14 @@ struct QuickActionsTests {
     }
 
     @Test func playsDownloadsAndShowsNowPlayingWithoutAConnection() {
-        for phase in [AppModel.Phase.noConnection, .offline] {
+        for phase in [AppPhase.noConnection, .offline] {
             #expect(QuickActions.readiness(of: .shortcut(.playDownloaded), in: phase) == .now)
             #expect(QuickActions.readiness(of: .widget(.nowPlaying), in: phase) == .now)
         }
     }
 
     @Test func dropsWhatNeedsTheServerWhenItIsOutOfReach() {
-        for phase in [AppModel.Phase.noConnection, .offline, .login] {
+        for phase in [AppPhase.noConnection, .offline, .login] {
             #expect(QuickActions.readiness(of: .shortcut(.playFavorites), in: phase) == .never)
             #expect(QuickActions.readiness(of: .widget(.playRecent(id: "song")), in: phase) == .never)
         }

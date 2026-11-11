@@ -64,28 +64,7 @@ import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.session.Feature
 import phanan.koel.shared.stores.SearchResult
-
-/** The groups a search result is shown in, in Flutter's order. */
-enum class SearchSection(val title: String) {
-    Songs("Songs"),
-    Albums("Albums"),
-    Artists("Artists"),
-    Podcasts("Podcasts"),
-    RadioStations("Radio Stations");
-
-    companion object {
-        /** The sections with results, leaving out features the server doesn't support. */
-        fun visible(result: SearchResult, supports: (Feature) -> Boolean): List<SearchSection> = entries.filter {
-            when (it) {
-                Songs -> result.playables.isNotEmpty()
-                Albums -> result.albums.isNotEmpty()
-                Artists -> result.artists.isNotEmpty()
-                Podcasts -> supports(Feature.PODCASTS) && result.podcasts.isNotEmpty()
-                RadioStations -> supports(Feature.RADIO_STATIONS) && result.radioStations.isNotEmpty()
-            }
-        }
-    }
-}
+import phanan.koel.shared.ui.SearchSection
 
 const val SEARCH_SKELETON_TAG = "search-skeleton"
 
@@ -128,7 +107,7 @@ fun SearchScreen() {
     artistMenu?.let { ArtistMenuSheet(it) { artistMenu = null } }
 
     val found = result
-    val sections = found?.let { SearchSection.visible(it, app.core.session::supports) }.orEmpty()
+    val sections = found?.let { SearchSection.visible(it, app.core.session.supports(Feature.PODCASTS), app.core.session.supports(Feature.RADIO_STATIONS)) }.orEmpty()
 
     Box(Modifier.fillMaxSize()) {
         BrandMeshHeaderBackground(scrolledDistance = {
@@ -169,19 +148,19 @@ fun SearchScreen() {
                 item(key = section.name) {
                     Box(Modifier.padding(top = if (section == sections.first()) 8.dp else SectionSpacing).onAnyTap { app.core.search.rememberSearch(searchedKeywords) }) {
                         when (section) {
-                            SearchSection.Songs -> SongResults(found!!, searchedKeywords)
-                            SearchSection.Albums -> Shelf(section.title, found!!.albums, key = { it.id }) { album ->
+                            SearchSection.SONGS -> SongResults(found!!, searchedKeywords)
+                            SearchSection.ALBUMS -> Shelf(section.title, found!!.albums, key = { it.id }) { album ->
                                 ArtworkCard(album.cover, album.name, subtitle = album.artistName, onLongClick = { albumMenu = album }) {
                                     app.navigator.push(Route.Album(album.id))
                                 }
                             }
-                            SearchSection.Artists -> Shelf(section.title, found!!.artists, key = { it.id }) { artist ->
+                            SearchSection.ARTISTS -> Shelf(section.title, found!!.artists, key = { it.id }) { artist ->
                                 ArtworkCard(artist.imageUrl, artist.name, isCircular = true, onLongClick = { artistMenu = artist }) {
                                     app.navigator.push(Route.Artist(artist.id))
                                 }
                             }
-                            SearchSection.Podcasts -> Shelf(section.title, found!!.podcasts, key = { it.id }) { PodcastCard(it) }
-                            SearchSection.RadioStations -> Shelf(section.title, found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
+                            SearchSection.PODCASTS -> Shelf(section.title, found!!.podcasts, key = { it.id }) { PodcastCard(it) }
+                            SearchSection.RADIO_STATIONS -> Shelf(section.title, found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
                         }
                     }
                 }
@@ -229,7 +208,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, onSubmit: () 
 @Composable
 private fun SongResults(result: SearchResult, keywords: String) {
     val app = LocalAppModel.current
-    PlayableSection(SearchSection.Songs.title, result.playables) { app.navigator.push(Route.SearchSongs(keywords)) }
+    PlayableSection(SearchSection.SONGS.title, result.playables) { app.navigator.push(Route.SearchSongs(keywords)) }
 }
 
 /** Notices a tap anywhere inside without taking it from the buttons and cards there. */

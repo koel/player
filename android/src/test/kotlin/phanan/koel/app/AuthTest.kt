@@ -46,14 +46,3 @@ class AuthErrorMessageTest {
         assertEquals("other", authErrorMessage(IllegalStateException(), "wrong", "other"))
     }
 }
-
-class ReconnectTest {
-    @Test
-    fun reconnectsOnceOnlineFromNoConnectionAndFromOfflineWithoutAScreen() {
-        assertTrue(AppModel.reconnectsOnceOnline(AppModel.Phase.NoConnection, isScreenShown = true))
-        assertTrue(AppModel.reconnectsOnceOnline(AppModel.Phase.NoConnection, isScreenShown = false))
-        assertTrue(AppModel.reconnectsOnceOnline(AppModel.Phase.Offline, isScreenShown = false))
-        assertFalse(AppModel.reconnectsOnceOnline(AppModel.Phase.Offline, isScreenShown = true))
-        assertFalse(AppModel.reconnectsOnceOnline(AppModel.Phase.Main, isScreenShown = false))
-    }
-}

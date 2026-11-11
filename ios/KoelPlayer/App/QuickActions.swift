@@ -44,7 +44,7 @@ enum QuickActions {
         wake?.yield()
     }
 
-    static func readiness(of action: Action, in phase: AppModel.Phase) -> Readiness {
+    static func readiness(of action: Action, in phase: AppPhase) -> Readiness {
         switch phase {
         case .launching, .loading: .afterLaunch
         case .main: .now

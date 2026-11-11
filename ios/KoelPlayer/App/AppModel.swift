@@ -8,19 +8,7 @@ final class AppModel {
     /// One for the phone and CarPlay screens alike.
     static let shared = AppModel()
 
-    enum Phase: Equatable {
-        case launching
-        case noConnection
-        case login
-        case loading
-        case main
-        /// Only downloaded songs, after the user chose to keep listening without a connection.
-        case offline
-
-        var isWithoutServer: Bool { self == .offline || self == .noConnection }
-    }
-
-    private(set) var phase = Phase.launching {
+    private(set) var phase = AppPhase.launching {
         didSet { core.isOffline = phase.isWithoutServer }
     }
 
@@ -138,18 +126,13 @@ final class AppModel {
     }
 
     func reconnectIfStranded() async {
-        guard connectivity.isOnline, Self.reconnectsOnceOnline(from: phase, isScreenShown: isScreenShown) else { return }
+        guard connectivity.isOnline, phase.reconnectsOnceOnline(isScreenShown: isScreenShown) else { return }
         if isScreenShown {
             reconnect()
         } else {
             phase = .launching
             await launchWithoutScreen()
         }
-    }
-
-    /// The phone screen shows its own "Connection restored" prompt while offline.
-    static func reconnectsOnceOnline(from phase: Phase, isScreenShown: Bool) -> Bool {
-        phase == .noConnection || (phase == .offline && !isScreenShown)
     }
 
     var isScreenShown: Bool {

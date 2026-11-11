@@ -13,7 +13,7 @@ enum CollectionSummary {
 
     static func detail(label: String?, songCount: Int, totalLength: Double) -> String? {
         guard songCount > 0 else { return label }
-        return [label, songCount.pluralized("song"), totalLength.totalLength]
+        return [label, PluralizingKt.pluralized(count: Int32(songCount), singular: "song"), totalLength.totalLength]
             .compactMap { $0 }
             .joined(separator: " · ")
     }

@@ -8,12 +8,12 @@ struct PodcastsView: View {
     @State private var loadState = LoadState()
     @State private var isAddingPodcast = false
     @State private var podcastPendingUnsubscribe: Podcast?
-    @State private var sort = SortSetting.remembered(for: Self.sortKey, default: SortSetting(field: PodcastSortOption.lastPlayedAt.rawValue, order: .desc))
+    @State private var sort = SortSetting.remembered(for: Self.sortKey, default: SortSetting(field: PodcastSortOption.lastPlayed.id, order: .desc))
 
     private static let sortKey = "podcasts.sort"
 
     private var sortField: PodcastSortField {
-        (PodcastSortOption(rawValue: sort.field) ?? .lastPlayedAt).field
+        PodcastSortOption.companion.withId(id: sort.field).field
     }
 
     var body: some View {
@@ -66,7 +66,7 @@ struct PodcastsView: View {
         .navigationTitle("Podcasts")
         .brandList()
         .toolbar {
-            SortToolbarItem(options: SortOptions.podcasts, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+            SortToolbarItem(options: SortOptions.shared.podcasts, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
             ToolbarItem(placement: .primaryAction) {
                 Button("Add Podcast", systemImage: "plus") { isAddingPodcast = true }
             }

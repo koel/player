@@ -45,8 +45,6 @@ import phanan.koel.app.ui.components.LoadingRows
 import phanan.koel.app.ui.components.NoResults
 import phanan.koel.app.ui.components.PlayableRow
 import phanan.koel.app.ui.components.SortMenu
-import phanan.koel.app.ui.components.SortOption
-import phanan.koel.app.ui.components.SortOptions
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeToRemove
 import phanan.koel.app.ui.components.rememberLoading
@@ -54,10 +52,13 @@ import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
+import phanan.koel.shared.models.SortOption
+import phanan.koel.shared.models.SortOptions
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.models.filtered
 import phanan.koel.shared.models.sorted
 import phanan.koel.shared.session.Feature
+import phanan.koel.shared.ui.SectionIndex
 
 /**
  * How a list of songs can be sorted. [fetch] gets a list the server sorts in the given sort, in

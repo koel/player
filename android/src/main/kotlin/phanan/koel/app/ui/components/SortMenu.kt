@@ -22,12 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
-import phanan.koel.shared.models.AlbumSortField
-import phanan.koel.shared.models.PlayableSortField
+import phanan.koel.shared.models.SortOption
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.storage.KeyValueStore
-
-data class SortOption(val field: String, val label: String)
 
 data class SortSetting(val field: String, val order: SortOrder) {
     /** Picking a field sorts by it; picking the current field again flips the order. */
@@ -70,29 +67,6 @@ enum class CollectionLayout(val label: String, val icon: ImageVector) {
 
         private fun storageKey(key: String) = "layout.$key"
     }
-}
-
-object SortOptions {
-    private val title = SortOption(PlayableSortField.TITLE, "Title")
-    private val artist = SortOption(PlayableSortField.ARTIST_NAME, "Artist")
-    private val album = SortOption(PlayableSortField.ALBUM_NAME, "Album or podcast")
-    private val track = SortOption(PlayableSortField.TRACK, "Track number")
-    private val customOrder = SortOption(PlayableSortField.POSITION, "Custom order")
-    private val recentlyAdded = SortOption(PlayableSortField.CREATED_AT, "Recently added")
-    private val name = SortOption(AlbumSortField.NAME, "Name")
-    private val year = SortOption(AlbumSortField.YEAR, "Year")
-
-    val songs = listOf(title, artist, recentlyAdded)
-    val albums = listOf(name, artist, year, recentlyAdded)
-    val artists = listOf(name, recentlyAdded)
-    val genreSongs = listOf(title, artist, album)
-    val albumSongs = listOf(track, title, recentlyAdded)
-    val artistSongs = listOf(title, album, recentlyAdded)
-    val episodes = listOf(title, recentlyAdded)
-
-    fun playlistSongs(supportsCustomOrder: Boolean) = (if (supportsCustomOrder) listOf(customOrder) else emptyList()) + listOf(title, artist, recentlyAdded)
-
-    fun favorites(supportsCustomOrder: Boolean) = (if (supportsCustomOrder) listOf(customOrder) else emptyList()) + listOf(title, artist, recentlyAdded)
 }
 
 @Composable

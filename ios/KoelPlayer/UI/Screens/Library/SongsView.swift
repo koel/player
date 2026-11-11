@@ -55,7 +55,7 @@ struct SongsView: View {
         .filterable(text: $query, matchesNothing: isSearching && searchResults?.isEmpty == true, isShown: isSearching || !songs.isEmpty || loadState.isPending, prompt: "Search Songs")
         .refreshable { await refresh() }
         .toolbar {
-            SortToolbarItem(options: SortOptions.songs, sort: currentSort, rememberKey: Self.sortKey) { setting in
+            SortToolbarItem(options: SortOptions.shared.songs, sort: currentSort, rememberKey: Self.sortKey) { setting in
                 sort = setting
                 guard !isSearching else { return }
                 Task { await refresh() }

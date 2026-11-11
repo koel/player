@@ -1,3 +1,4 @@
+@preconcurrency import Shared
 import SwiftUI
 
 /// The Sort button of every sorted list, remembering the choice under `rememberKey` before passing it on.

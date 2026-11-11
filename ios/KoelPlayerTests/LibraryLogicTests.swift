@@ -4,42 +4,15 @@ import Foundation
 import Testing
 
 struct SectionIndexTests {
-    @Test func lettersFoldNonLatinNamesIntoHash() {
-        #expect(SectionIndex.letter(for: "abba") == "A")
-        #expect(SectionIndex.letter(for: "Zedd") == "Z")
-        #expect(SectionIndex.letter(for: "2Pac") == "#")
-        #expect(SectionIndex.letter(for: "Ólafur") == "#")
-        #expect(SectionIndex.letter(for: "") == "#")
-    }
-
     @Test func sectionsKeepTheListOrder() {
-        let sections = SectionIndex.sections(["Zoe", "Zara", "Bob", "!!!", "Ben"], name: { $0 })
+        let sections = SectionIndex.shared.sections(["Zoe", "Zara", "Bob", "!!!", "Ben"], name: { $0 })
 
         #expect(sections.map(\.letter) == ["Z", "B", "#"])
         #expect(sections.map(\.items) == [["Zoe", "Zara"], ["Bob", "Ben"], ["!!!"]])
     }
-
-    @Test func indexShowsOnlyForLongNameSortedLists() {
-        #expect(SectionIndex.isShown(itemCount: 100, isSortedByName: true))
-        #expect(!SectionIndex.isShown(itemCount: 99, isSortedByName: true))
-        #expect(!SectionIndex.isShown(itemCount: 500, isSortedByName: false))
-    }
 }
 
-struct SortOptionsTests {
-    @Test func favoritesOfferCustomOrderOnlyWhenSupported() {
-        #expect(SortOptions.favorites(supportsCustomOrder: true).map(\.field) == ["position", "title", "artist_name", "created_at"])
-        #expect(SortOptions.favorites(supportsCustomOrder: false).map(\.field) == ["title", "artist_name", "created_at"])
-    }
-
-    @Test func everySortedListOffersNamedFields() {
-        let fields = PlayableSortField.shared
-
-        #expect(SortOptions.podcastEpisodes.map(\.field) == [fields.TITLE, fields.CREATED_AT])
-        #expect(SortOptions.podcasts.map(\.field) == PodcastSortOption.allCases.map(\.rawValue))
-        #expect(SortOptions.songs.map(\.field) == [fields.TITLE, fields.ARTIST_NAME, fields.CREATED_AT])
-    }
-
+struct SortSettingTests {
     @Test func settingsAreRememberedPerList() {
         let fallback = SortSetting(field: "title", order: .asc)
         let key = "test.\(UUID().uuidString)"

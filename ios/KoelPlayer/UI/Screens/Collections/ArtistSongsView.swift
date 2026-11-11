@@ -39,7 +39,7 @@ struct ArtistSongsView: View {
         .filterable(text: $query, matchesNothing: !songs.isEmpty && displayedSongs.isEmpty, isShown: !songs.isEmpty || loadState.isPending)
         .refreshable { await load(forceRefresh: true) }
         .toolbar {
-            SortToolbarItem(options: SortOptions.artistSongs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+            SortToolbarItem(options: SortOptions.shared.artistSongs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
         }
         .overlay {
             ListStateOverlay(isEmpty: songs.isEmpty, loadState: loadState, showsSpinner: false, retry: { Task { await load() } }) {

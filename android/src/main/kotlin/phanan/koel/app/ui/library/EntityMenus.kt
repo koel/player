@@ -33,7 +33,6 @@ import phanan.koel.app.AppModel
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.collections.ArtistInfoSheet
 import phanan.koel.app.ui.collections.YearInput
-import phanan.koel.app.ui.collections.hasBrowsableArtist
 import phanan.koel.app.ui.collections.kindLabel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.ConfirmDialog
@@ -52,6 +51,7 @@ import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.Podcast
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.session.Feature
+import phanan.koel.shared.util.isWebUrl
 
 /** What the menus and swipes do with albums, artists, playlists, podcasts and stations, with iOS's toasts. */
 class EntityActions(private val app: AppModel) {

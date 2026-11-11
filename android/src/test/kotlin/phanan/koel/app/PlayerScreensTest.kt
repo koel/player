@@ -1,21 +1,16 @@
 package phanan.koel.app
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import phanan.koel.app.ui.collections.YearInput
-import phanan.koel.app.ui.collections.hasBrowsableArtist
 import phanan.koel.app.ui.collections.playlistDetail
 import phanan.koel.app.ui.collections.plainText
-import phanan.koel.app.ui.collections.pluralized
 import phanan.koel.app.ui.player.EqualizerGeometry
 import phanan.koel.app.ui.player.Marquee
 import phanan.koel.app.ui.player.PlaybackSettingsFormat
 import phanan.koel.app.ui.player.VolumeLevels
 import phanan.koel.app.ui.player.repeatLabel
-import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Equalizer
 import phanan.koel.shared.models.EqualizerPreset
 import phanan.koel.shared.models.Playlist
@@ -32,19 +27,6 @@ class CollectionTextTest {
     fun emptyPlaylistsShowOnlyTheirKind() {
         assertEquals("Standard playlist", playlistDetail(Playlist(id = "1", name = "Mix"), songCount = 0, totalSeconds = 0.0))
         assertEquals("Smart playlist", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 0, totalSeconds = 0.0))
-    }
-
-    @Test
-    fun pluralizesCounts() {
-        assertEquals("1 episode", pluralized(1, "episode"))
-        assertEquals("3 episodes", pluralized(3, "episode"))
-    }
-
-    @Test
-    fun unknownAndVariousArtistsCannotBeBrowsed() {
-        assertTrue(Album(id = "1", name = "Hunting High and Low", artistName = "a-ha").hasBrowsableArtist)
-        assertFalse(Album(id = "2", name = "Hits", artistName = "Various Artists").hasBrowsableArtist)
-        assertFalse(Album(id = "3", name = "Untitled", artistName = "Unknown Artist").hasBrowsableArtist)
     }
 
     @Test

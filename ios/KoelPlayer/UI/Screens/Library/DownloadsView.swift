@@ -53,7 +53,7 @@ private struct DownloadsList: View {
         .brandList()
         .toolbar {
             if !playables.value.isEmpty {
-                SortToolbarItem(options: SortOptions.songs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+                SortToolbarItem(options: SortOptions.shared.songs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Remove all", systemImage: "arrow.down.circle.dotted", role: .destructive) {
                         isConfirmingRemoveAll = true

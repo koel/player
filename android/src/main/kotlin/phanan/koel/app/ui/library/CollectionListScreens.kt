@@ -66,7 +66,6 @@ import phanan.koel.app.ui.components.MenuItems
 import phanan.koel.app.ui.components.OverflowMenu
 import phanan.koel.app.ui.components.PlaceholderAction
 import phanan.koel.app.ui.components.SortMenu
-import phanan.koel.app.ui.components.SortOptions
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeAction
 import phanan.koel.app.ui.components.SwipeActions
@@ -78,7 +77,6 @@ import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.rememberCollectionLayout
 import phanan.koel.app.ui.components.rememberSortSetting
 import phanan.koel.app.ui.collections.kindLabel
-import phanan.koel.app.ui.collections.pluralized
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
@@ -88,6 +86,9 @@ import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.ArtistSortField
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
+import phanan.koel.shared.models.SortOptions
+import phanan.koel.shared.ui.SectionIndex
+import phanan.koel.shared.util.pluralized
 
 @Composable
 fun AlbumsScreen() {

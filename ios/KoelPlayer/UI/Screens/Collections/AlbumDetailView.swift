@@ -52,7 +52,7 @@ struct AlbumDetailView: View {
         }
         .toolbar {
             if let album {
-                SortToolbarItem(options: SortOptions.albumSongs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+                SortToolbarItem(options: SortOptions.shared.albumSongs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
                 MoreMenuToolbarItem {
                     AlbumMenu(album: album) { editingAlbum = album }
                 }

@@ -16,9 +16,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import phanan.koel.app.ui.components.CollectionLayout
 import phanan.koel.app.ui.components.Loading
-import phanan.koel.app.ui.components.SortOptions
 import phanan.koel.app.ui.components.SortSetting
-import phanan.koel.app.ui.home.HomeBlock
 import phanan.koel.app.ui.library.AlbumGrid
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Navigator
@@ -30,28 +28,6 @@ import phanan.koel.app.widgets.WidgetSnapshot
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.storage.KeyValueStore
 import java.util.Base64
-
-class HomeBlockTest {
-    private val homeBlocks = HomeBlock.entries
-
-    @Test
-    fun keepsTheDefaultOrderWithoutAPreference() {
-        assertEquals(homeBlocks, HomeBlock.ordered(emptyList()))
-    }
-
-    @Test
-    fun putsSavedBlocksFirstAndKeepsTheRestInDefaultOrder() {
-        val ordered = HomeBlock.ordered(listOf("random-artists", "most-played-songs"))
-
-        assertEquals(listOf(HomeBlock.RandomArtists, HomeBlock.MostPlayedSongs), ordered.take(2))
-        assertEquals(homeBlocks - HomeBlock.RandomArtists - HomeBlock.MostPlayedSongs, ordered.drop(2))
-    }
-
-    @Test
-    fun ignoresUnknownIds() {
-        assertEquals(homeBlocks, HomeBlock.ordered(listOf("not-a-block")))
-    }
-}
 
 class LoginTest {
     @Test
@@ -206,12 +182,6 @@ class SortSettingTest {
     @Test
     fun pickingTheSameFieldFlipsTheOrder() {
         assertEquals(SortSetting("title", SortOrder.DESC), SortSetting("title", SortOrder.ASC).picking("title"))
-    }
-
-    @Test
-    fun playlistsOfferCustomOrderFirstWhenTheServerSupportsIt() {
-        assertEquals("position", SortOptions.playlistSongs(supportsCustomOrder = true).first().field)
-        assertFalse(SortOptions.playlistSongs(supportsCustomOrder = false).any { it.field == "position" })
     }
 
     @Test

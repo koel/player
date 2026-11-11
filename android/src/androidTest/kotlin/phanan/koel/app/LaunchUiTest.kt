@@ -18,9 +18,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import phanan.koel.app.ui.components.LoadFailure
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
+import phanan.koel.shared.ui.LoadFailure
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

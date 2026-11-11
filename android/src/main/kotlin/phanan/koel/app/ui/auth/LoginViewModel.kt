@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
+import phanan.koel.shared.session.AppPhase
 import phanan.koel.shared.stores.TwoFactorChallenge
 
 /** Holds the login form and its request, so turning the phone neither clears them nor cancels the login. */
@@ -23,7 +24,7 @@ class LoginViewModel(private val app: AppModel) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            app.phase.filter { it != AppModel.Phase.Login }.collect {
+            app.phase.filter { it != AppPhase.LOGIN }.collect {
                 password = ""
                 challenge = null
             }

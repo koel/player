@@ -1,11 +1,6 @@
 package phanan.koel.app.ui.collections
 
-import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Playlist
-
-/** Whether "Go to Artist" makes sense: not for the catch-all Unknown and Various artists. */
-val Album.hasBrowsableArtist: Boolean
-    get() = artistName != "Unknown Artist" && artistName != "Various Artists"
 
 val Playlist.kindLabel: String
     get() = if (isSmart) "Smart playlist" else "Standard playlist"

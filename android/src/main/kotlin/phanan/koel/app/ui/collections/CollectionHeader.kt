@@ -66,13 +66,14 @@ import phanan.koel.app.ui.components.GlassCircle
 import phanan.koel.app.ui.components.LoadingRows
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SortSetting
-import phanan.koel.app.ui.library.SectionIndex
 import phanan.koel.app.ui.library.SideIndex
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Playlist
+import phanan.koel.shared.ui.SectionIndex
+import phanan.koel.shared.util.pluralized
 
 class FavoriteToggle(val isFavorite: Boolean, val toggle: () -> Unit)
 
@@ -299,8 +300,6 @@ fun playlistDetail(playlist: Playlist, songCount: Int, totalSeconds: Double): St
     if (songCount == 0) return playlist.kindLabel
     return "${playlist.kindLabel} • ${pluralized(songCount, "song")} • ${totalLength(totalSeconds)}"
 }
-
-fun pluralized(count: Int, singular: String): String = "$count ${if (count == 1) singular else "${singular}s"}"
 
 private fun totalLength(seconds: Double): String {
     val minutes = (seconds / 60).toInt()

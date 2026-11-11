@@ -19,9 +19,9 @@ struct DataLoadingView: View {
         Group {
             if hasFailed {
                 ContentUnavailableView {
-                    Label(LoadFailure.title, systemImage: "exclamationmark.icloud")
+                    Label(LoadFailure.shared.TITLE, systemImage: "exclamationmark.icloud")
                 } description: {
-                    Text(LoadFailure.message)
+                    Text(LoadFailure.shared.MESSAGE)
                 } actions: {
                     RetryButton { attempt += 1 }
                     Button("Log Out", role: .destructive) {

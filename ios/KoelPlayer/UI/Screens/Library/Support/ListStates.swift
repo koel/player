@@ -1,3 +1,4 @@
+@preconcurrency import Shared
 import SwiftUI
 
 /// The last row of a paginated list: loads the next page as it scrolls into view, or offers to retry one that failed.
@@ -43,20 +44,14 @@ private struct LoadMoreRow: View {
     }
 }
 
-enum LoadFailure {
-    static let title = "Oops!"
-    static let message = "The request cannot be completed. Please double-check if you are connected to the internet."
-    static let retry = "Retry"
-}
-
 struct LoadFailedView: View {
     let retry: () -> Void
 
     var body: some View {
         ContentUnavailableView {
-            Label(LoadFailure.title, systemImage: "wifi.exclamationmark")
+            Label(LoadFailure.shared.TITLE, systemImage: "wifi.exclamationmark")
         } description: {
-            Text(LoadFailure.message)
+            Text(LoadFailure.shared.MESSAGE)
         } actions: {
             RetryButton(action: retry)
         }
@@ -67,7 +62,7 @@ struct RetryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(LoadFailure.retry, action: action)
+        Button(LoadFailure.shared.RETRY, action: action)
             .buttonStyle(.glass)
     }
 }

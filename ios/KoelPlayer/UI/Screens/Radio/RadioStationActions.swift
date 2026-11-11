@@ -20,7 +20,7 @@ struct RadioStationDraft {
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedURL: String { url.trimmingCharacters(in: .whitespacesAndNewlines) }
     var trimmedDescription: String { description.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var isValid: Bool { !trimmedName.isEmpty && trimmedURL.isWebURL }
+    var isValid: Bool { !trimmedName.isEmpty && WebUrlKt.isWebUrl(trimmedURL) }
 }
 
 /// Radio station actions with the feedback Flutter showed, shared by rows and menus.

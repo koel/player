@@ -30,9 +30,3 @@ extension Date {
             : formatted(.relative(presentation: .named))
     }
 }
-
-extension Int {
-    func pluralized(_ singular: String, _ plural: String? = nil) -> String {
-        "\(self) \(self == 1 ? singular : plural ?? singular + "s")"
-    }
-}

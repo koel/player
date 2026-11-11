@@ -23,6 +23,9 @@ data class Album(
 ) {
     val canEdit: Boolean get() = permissions.edit
     val isUnknown: Boolean get() = name == "Unknown Album"
+
+    /** Whether "Go to Artist" makes sense: not for the catch-all Unknown and Various artists. */
+    val hasBrowsableArtist: Boolean get() = artistName != "Unknown Artist" && artistName != "Various Artists"
 }
 
 @Serializable
@@ -45,7 +48,9 @@ data class Genre(
     val name: String = "",
     @SerialName("song_count") val songCount: Int = 0,
     val length: Double = 0.0,
-)
+) {
+    val displayName: String get() = name.ifBlank { "Unknown Genre" }
+}
 
 @Serializable
 data class Playlist(

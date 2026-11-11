@@ -21,7 +21,7 @@ struct GenreDetailView: View {
     }
 
     private var songCountLabel: String? {
-        app.core.genres.byId(id: genreId).map { Int($0.songCount).pluralized("song") }
+        app.core.genres.byId(id: genreId).map { PluralizingKt.pluralized(count: $0.songCount, singular: "song") }
     }
 
     var body: some View {
@@ -49,7 +49,7 @@ struct GenreDetailView: View {
             NextPageRow(hasMore: nextPage != nil, loadedCount: loadedSongs.count, loadState: loadState, load: loadMore)
         }
         .toolbar {
-            SortToolbarItem(options: SortOptions.genreSongs, sort: sort, rememberKey: Self.sortKey) { setting in
+            SortToolbarItem(options: SortOptions.shared.genreSongs, sort: sort, rememberKey: Self.sortKey) { setting in
                 sort = setting
                 Task { await refresh() }
             }

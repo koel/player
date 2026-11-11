@@ -21,7 +21,7 @@ struct AlbumsView: View {
     }
 
     private var isIndexed: Bool {
-        SectionIndex.isShown(itemCount: albums.count, isSortedByName: currentSort.field == AlbumSortField.shared.NAME)
+        SectionIndex.shared.isShown(itemCount: Int32(albums.count), isSortedByName: currentSort.field == AlbumSortField.shared.NAME)
     }
 
     private var isSortedByYear: Bool { currentSort.field == AlbumSortField.shared.YEAR }
@@ -39,7 +39,7 @@ struct AlbumsView: View {
             }
             .overlay(alignment: .trailing) {
                 if isIndexed {
-                    let sections = SectionIndex.sections(albums, name: \.name)
+                    let sections = SectionIndex.shared.sections(albums, name: \.name)
                     AlphabetIndexBar(letters: sections.map(\.letter)) { letter in
                         guard let first = sections.first(where: { $0.letter == letter })?.items.first else { return }
                         scroller.scrollTo(first.id, anchor: .top)
@@ -53,7 +53,7 @@ struct AlbumsView: View {
         List {
             Group {
                 if isIndexed {
-                    ForEach(SectionIndex.sections(albums, name: \.name)) { section in
+                    ForEach(SectionIndex.shared.sections(albums, name: \.name)) { section in
                         Section {
                             rows(section.items)
                         }
@@ -87,7 +87,7 @@ struct AlbumsView: View {
         .brandList()
         .refreshable { await refresh() }
         .toolbar {
-            SortToolbarItem(options: SortOptions.albums, sort: currentSort, rememberKey: Self.sortKey, layout: $layout) { setting in
+            SortToolbarItem(options: SortOptions.shared.albums, sort: currentSort, rememberKey: Self.sortKey, layout: $layout) { setting in
                 sort = setting
                 Task { await refresh() }
             }

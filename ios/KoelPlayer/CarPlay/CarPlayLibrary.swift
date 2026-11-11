@@ -35,7 +35,7 @@ final class CarPlayLibrary: NSObject, CPInterfaceControllerDelegate {
     }
 
     /// Downloads stay on screen while a reconnect is tried, so a network blip doesn't take the driver back to the root.
-    static func root(for phase: AppModel.Phase, replacing shown: Root?) -> Root {
+    static func root(for phase: AppPhase, replacing shown: Root?) -> Root {
         switch phase {
         case .launching, .loading: shown == .downloads ? .downloads : .message("Loading…")
         case .login: .message("Log in on your iPhone to start listening.")
@@ -232,7 +232,7 @@ final class CarPlayLibrary: NSObject, CPInterfaceControllerDelegate {
                     template?.emptyViewTitleVariants = [emptyTitle]
                     template?.updateSections([CPListSection(items: Array(loaded.prefix(CPListTemplate.maximumItemCount)))])
                 } catch {
-                    template?.emptyViewTitleVariants = [LoadFailure.title]
+                    template?.emptyViewTitleVariants = [LoadFailure.shared.TITLE]
                 }
             })
         }

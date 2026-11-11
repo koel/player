@@ -45,17 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
+import phanan.koel.shared.ui.LoadFailure
 
 class PlaceholderAction(val label: String, val onClick: () -> Unit)
 
 /** "Tap the [icon] icon …": an explanation that points at an icon on screen. */
 class IconHint(val icon: ImageVector, val textAfterIcon: String)
-
-object LoadFailure {
-    const val TITLE = "Oops!"
-    const val MESSAGE = "The request cannot be completed. Please double-check if you are connected to the internet."
-    const val RETRY = "Retry"
-}
 
 private const val HINT_ICON_ID = "hint-icon"
 

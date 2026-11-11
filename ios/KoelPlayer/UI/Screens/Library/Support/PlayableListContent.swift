@@ -9,8 +9,8 @@ struct PlayableListContent: View {
     var removal: ((any Playable) -> PlayableRow.Removal)?
 
     var body: some View {
-        if SectionIndex.isShown(itemCount: playables.count, isSortedByName: isSortedByTitle) {
-            ForEach(SectionIndex.sections(playables, name: \.title)) { section in
+        if SectionIndex.shared.isShown(itemCount: Int32(playables.count), isSortedByName: isSortedByTitle) {
+            ForEach(SectionIndex.shared.sections(playables, name: \.title)) { section in
                 Section {
                     rows(section.items)
                 }

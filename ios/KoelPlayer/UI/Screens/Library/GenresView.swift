@@ -9,7 +9,7 @@ struct GenresView: View {
     var body: some View {
         List(genres, id: \.id) { genre in
             NavigationLink(value: Route.genre(id: genre.id, name: genre.displayName)) {
-                MediaRow(title: genre.displayName, subtitle: Int(genre.songCount).pluralized("song"))
+                MediaRow(title: genre.displayName, subtitle: PluralizingKt.pluralized(count: genre.songCount, singular: "song"))
             }
             .brandListRow()
         }
@@ -29,11 +29,5 @@ struct GenresView: View {
 
     private func fetch() async {
         await loadState.load { _ = try await app.core.genres.fetch() }
-    }
-}
-
-extension Genre {
-    var displayName: String {
-        name.isEmpty ? "Unknown Genre" : name
     }
 }

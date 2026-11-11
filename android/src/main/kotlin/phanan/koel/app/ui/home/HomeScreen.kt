@@ -51,6 +51,7 @@ import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.ui.HomeBlock
 
 @Composable
 fun HomeScreen() {

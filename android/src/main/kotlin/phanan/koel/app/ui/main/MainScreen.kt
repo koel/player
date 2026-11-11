@@ -52,7 +52,6 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import phanan.koel.app.AppModel
 import phanan.koel.app.AppSheet
 import kotlinx.coroutines.flow.filterNotNull
 import phanan.koel.app.perform
@@ -83,6 +82,7 @@ import phanan.koel.app.ui.player.MiniPlayer
 import phanan.koel.app.ui.player.NowPlayingSheet
 import phanan.koel.app.ui.player.PlaybackSettingsSheet
 import phanan.koel.app.ui.search.SearchScreen
+import phanan.koel.shared.session.AppPhase
 
 @Composable
 fun MainScreen() {
@@ -91,7 +91,7 @@ fun MainScreen() {
     val state by app.core.player.state.collectAsStateWithLifecycle()
     val hasSomethingToShow = state.current != null || state.isRadioMode
     val phase by app.phase.collectAsStateWithLifecycle()
-    val isOffline = phase == AppModel.Phase.Offline
+    val isOffline = phase == AppPhase.OFFLINE
     val tabStates = rememberSaveableStateHolder()
     val tabRetainedValues = retainRetainedValuesStoreRegistry()
     val density = LocalDensity.current

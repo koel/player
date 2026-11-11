@@ -38,11 +38,10 @@ import phanan.koel.shared.KoelCore
 import phanan.koel.shared.createKoelCore
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.User
+import phanan.koel.shared.session.AppPhase
 
 /** App-wide state: which stage of launch the app is in, plus the core and the player. */
 class AppModel(private val context: Context) {
-    enum class Phase { Launching, NoConnection, Login, Loading, Main, Offline }
-
     val engine = ExoPlayerEngine(context)
 
     /** Shares the Flutter app's documents directory, so its login and downloads carry over. */
@@ -72,13 +71,12 @@ class AppModel(private val context: Context) {
     /** What the widgets show, saved so they keep showing it after Android closes the app. */
     val widgetSnapshot: StateFlow<WidgetSnapshot> = widgetSnapshotState.asStateFlow()
 
-    private val phaseState = MutableStateFlow(Phase.Launching)
-    val phase: StateFlow<Phase> = phaseState.asStateFlow()
+    private val phaseState = MutableStateFlow(AppPhase.LAUNCHING)
+    val phase: StateFlow<AppPhase> = phaseState.asStateFlow()
 
-    val isOffline: Boolean get() = phase.value == Phase.Offline
+    val isOffline: Boolean get() = phase.value == AppPhase.OFFLINE
 
-    /** Without a connection, only downloaded songs can play. */
-    val playsDownloadsOnly: Boolean get() = phase.value == Phase.Offline || phase.value == Phase.NoConnection
+    val playsDownloadsOnly: Boolean get() = phase.value.isWithoutServer
 
     private val isOnlineState = MutableStateFlow(hasConnection())
 
@@ -86,20 +84,20 @@ class AppModel(private val context: Context) {
     val isOnline: StateFlow<Boolean> = isOnlineState.asStateFlow()
 
     /** Logged in, with the library loaded (or browsing downloads offline). */
-    val isReady: Boolean get() = phase.value == Phase.Main || phase.value == Phase.Offline
+    val isReady: Boolean get() = phase.value == AppPhase.MAIN || phase.value == AppPhase.OFFLINE
 
     private val scope = MainScope()
 
     /** True while browsing downloads offline after the connection has come back, so the app can offer to refresh. */
     val connectionRestored: StateFlow<Boolean> = combine(phaseState, isOnlineState) { phase, isOnline ->
-        phase == Phase.Offline && isOnline
+        phase == AppPhase.OFFLINE && isOnline
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     init {
         watchConnectivity()
         scope.launch {
             isOnlineState.collect { isOnline ->
-                if (isOnline && reconnectsOnceOnline(phase.value, isScreenShown)) reconnectWhenOnline()
+                if (isOnline && phase.value.reconnectsOnceOnline(isScreenShown)) reconnectWhenOnline()
             }
         }
         scope.launch {
@@ -154,23 +152,23 @@ class AppModel(private val context: Context) {
     private suspend fun checkLogin() {
         core.migrateFlutterData()
         val next = when {
-            !hasConnection() -> Phase.NoConnection
+            !hasConnection() -> AppPhase.NO_CONNECTION
             else -> try {
-                if (fetchUserOrEndSession() == null) Phase.Login else Phase.Loading
+                if (fetchUserOrEndSession() == null) AppPhase.LOGIN else AppPhase.LOADING
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
-                Phase.Loading
+                AppPhase.LOADING
             }
         }
-        moveOn(from = Phase.Launching, to = next)
+        moveOn(from = AppPhase.LAUNCHING, to = next)
     }
 
     private suspend fun loadLibrary() {
         val startedIn = phase.value
         val isLoggedIn = core.auth.currentUser.value != null || fetchUserOrEndSession() != null
         if (isLoggedIn) core.loadData()
-        moveOn(from = startedIn, to = if (isLoggedIn) Phase.Main else Phase.Login)
+        moveOn(from = startedIn, to = if (isLoggedIn) AppPhase.MAIN else AppPhase.LOGIN)
     }
 
     /** A token the server rejects logs the core out; this also clears what the app kept for that session, as logging out does. */
@@ -182,7 +180,7 @@ class AppModel(private val context: Context) {
     }
 
     /** Leaves [from] only if nothing else, like logging out, has moved the app on in the meantime. */
-    private fun moveOn(from: Phase, to: Phase) {
+    private fun moveOn(from: AppPhase, to: AppPhase) {
         if (phase.value == from) phaseState.value = to
     }
 
@@ -194,29 +192,29 @@ class AppModel(private val context: Context) {
      * so it runs them itself. While the server fails it offers the downloads and tries again on the next browse.
      */
     suspend fun launchWithoutScreen() {
-        if (phase.value == Phase.Launching) launch()
-        val retriesServer = phase.value == Phase.Offline && !isScreenShown && hasConnection()
-        if (phase.value != Phase.Loading && !retriesServer) return
+        if (phase.value == AppPhase.LAUNCHING) launch()
+        val retriesServer = phase.value == AppPhase.OFFLINE && !isScreenShown && hasConnection()
+        if (phase.value != AppPhase.LOADING && !retriesServer) return
 
         try {
             loadData()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            if (phase.value == Phase.Loading && !isScreenShown) goOffline()
+            if (phase.value == AppPhase.LOADING && !isScreenShown) goOffline()
         }
     }
 
     fun didLogIn() {
-        phaseState.value = Phase.Loading
+        phaseState.value = AppPhase.LOADING
     }
 
     fun goOffline() {
-        phaseState.value = Phase.Offline
+        phaseState.value = AppPhase.OFFLINE
     }
 
     fun reconnect() {
-        phaseState.value = Phase.Launching
+        phaseState.value = AppPhase.LAUNCHING
     }
 
     /** With a screen, the launch screen takes over from here; Android Auto alone has to launch by itself. */
@@ -234,7 +232,7 @@ class AppModel(private val context: Context) {
         loading?.cancel()
         runCatching { core.logout() }
         clearSession()
-        phaseState.value = Phase.Login
+        phaseState.value = AppPhase.LOGIN
     }
 
     private suspend fun clearSession() {
@@ -265,12 +263,6 @@ class AppModel(private val context: Context) {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
-
-    companion object {
-        /** The phone screen shows its own "Connection restored" prompt while offline. */
-        fun reconnectsOnceOnline(phase: Phase, isScreenShown: Boolean): Boolean =
-            phase == Phase.NoConnection || (phase == Phase.Offline && !isScreenShown)
     }
 }
 

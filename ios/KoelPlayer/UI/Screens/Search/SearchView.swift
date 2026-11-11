@@ -10,7 +10,13 @@ struct SearchView: View {
     @FocusState private var isSearchFocused: Bool
 
     var body: some View {
-        let sections = model.result.map { SearchSection.visible(in: $0, supports: app.core.session.supports(feature:)) } ?? []
+        let sections = model.result.map { result in
+            SearchSection.companion.visible(
+                result: result,
+                supportsPodcasts: app.core.session.supports(feature: .podcasts),
+                supportsRadioStations: app.core.session.supports(feature: .radioStations)
+            )
+        } ?? []
 
         Group {
             if !model.isSearching, model.result == nil, text.isBlank {

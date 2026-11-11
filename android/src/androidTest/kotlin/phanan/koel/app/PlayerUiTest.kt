@@ -69,7 +69,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Collections
 import phanan.koel.app.audio.PlaybackService
-import phanan.koel.app.ui.components.LoadFailure
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.main.AppTab
@@ -82,6 +81,8 @@ import phanan.koel.app.ui.search.SEARCH_SKELETON_TAG
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.player.RepeatMode
 import phanan.koel.shared.models.Song
+import phanan.koel.shared.session.AppPhase
+import phanan.koel.shared.ui.LoadFailure
 
 /** Logs in to [MockKoelServer] and drives the song menu and the queue. */
 @OptIn(ExperimentalTestApi::class)
@@ -761,7 +762,7 @@ class PlayerUiTest {
         compose.onNodeWithText("Log out").performClick()
         compose.onNodeWithText("Confirm").performClick()
 
-        compose.waitUntil(MockKoelServer.SLOW_LOGOUT_SECONDS * 1_000 / 2) { app.phase.value == AppModel.Phase.Login }
+        compose.waitUntil(MockKoelServer.SLOW_LOGOUT_SECONDS * 1_000 / 2) { app.phase.value == AppPhase.LOGIN }
     }
 
     @Test

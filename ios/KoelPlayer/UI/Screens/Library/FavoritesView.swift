@@ -15,7 +15,7 @@ struct FavoritesView: View {
     }
 
     private var sortOptions: [SortOption] {
-        SortOptions.favorites(supportsCustomOrder: supportsCustomOrder)
+        SortOptions.shared.favorites(supportsCustomOrder: supportsCustomOrder)
     }
 
     private var currentSort: SortSetting {

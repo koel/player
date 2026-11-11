@@ -61,7 +61,7 @@ final class HomeFeed {
 
     /// The user's saved order, without the blocks that have nothing to show.
     var blocks: [HomeBlock] {
-        HomeBlock.ordered(by: user?.preferences.homeBlocksOrder ?? [])
+        HomeBlock.companion.ordered(savedOrder: user?.preferences.homeBlocksOrder ?? [])
             .filter { !items(for: $0).isEmpty }
     }
 

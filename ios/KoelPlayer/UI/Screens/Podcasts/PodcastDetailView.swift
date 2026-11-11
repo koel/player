@@ -30,7 +30,7 @@ struct PodcastDetailView: View {
                     artworkUrl: podcast.imageUrl,
                     title: podcast.title,
                     subtitle: podcast.author,
-                    detail: episodes.isEmpty ? nil : episodes.count.pluralized("episode"),
+                    detail: episodes.isEmpty ? nil : PluralizingKt.pluralized(count: Int32(episodes.count), singular: "episode"),
                     playables: displayedEpisodes
                 ) {
                     PodcastDescription(text: podcast.description_.strippingTags)
@@ -47,7 +47,7 @@ struct PodcastDetailView: View {
             ContentUnavailableView("No episodes", systemImage: "mic")
         }
         .toolbar {
-            SortToolbarItem(options: SortOptions.podcastEpisodes, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+            SortToolbarItem(options: SortOptions.shared.podcastEpisodes, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
             if let podcast {
                 MoreMenuToolbarItem {
                     PodcastMenu(podcast: podcast, includesPlayback: false) {

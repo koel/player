@@ -35,7 +35,6 @@ import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.collections.CollectionHeader
 import phanan.koel.app.ui.collections.CollectionScreen
 import phanan.koel.app.ui.collections.SongIndex
-import phanan.koel.app.ui.collections.pluralized
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkWithOverlay
 import phanan.koel.app.ui.components.FilterField
@@ -51,8 +50,6 @@ import phanan.koel.app.ui.components.SectionGapAboveRows
 import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.SectionTitle
 import phanan.koel.app.ui.components.SortMenu
-import phanan.koel.app.ui.components.SortOption
-import phanan.koel.app.ui.components.SortOptions
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeAction
 import phanan.koel.app.ui.components.SwipeActions
@@ -64,10 +61,13 @@ import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Podcast
+import phanan.koel.shared.models.PodcastSortOption
 import phanan.koel.shared.models.RadioStation
+import phanan.koel.shared.models.SortOptions
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.models.filtered
 import phanan.koel.shared.models.sorted
+import phanan.koel.shared.util.pluralized
 
 @Composable
 fun GenresScreen() {
@@ -83,7 +83,7 @@ fun GenresScreen() {
     ) { topPadding ->
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             items(genres, key = { it.id }) { genre ->
-                val name = genre.name.ifBlank { "Unknown Genre" }
+                val name = genre.displayName
                 LibraryRow(title = name, subtitle = pluralized(genre.songCount, "song")) {
                     app.navigator.push(Route.Genre(genre.id, name))
                 }
@@ -168,8 +168,8 @@ fun PodcastsScreen() {
     var isAdding by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Podcast?>(null) }
     var pendingUnsubscribe by remember { mutableStateOf<Podcast?>(null) }
-    var sort by rememberSortSetting("podcasts.sort", SortSetting(PodcastSortOption.LastPlayed.name, SortOrder.DESC))
-    val sorted = podcasts.sorted(PodcastSortOption.named(sort.field).field, sort.order)
+    var sort by rememberSortSetting("podcasts.sort", SortSetting(PodcastSortOption.LAST_PLAYED.id, SortOrder.DESC))
+    val sorted = podcasts.sorted(PodcastSortOption.withId(sort.field).field, sort.order)
 
     if (isAdding) AddPodcastSheet(onDismiss = { isAdding = false })
     menuFor?.let { PodcastMenuSheet(it) { menuFor = null } }
@@ -189,7 +189,7 @@ fun PodcastsScreen() {
             )
         },
         actions = {
-            SortMenu(PodcastSortOption.entries.map { SortOption(it.name, it.label) }, sort) { sort = it }
+            SortMenu(SortOptions.podcasts, sort) { sort = it }
             IconButton(onClick = { isAdding = true }) { Icon(Icons.Default.Add, contentDescription = "Add Podcast") }
         },
     ) { topPadding ->

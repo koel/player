@@ -39,12 +39,6 @@ struct AlbumMenu: View {
     }
 }
 
-extension Album {
-    var hasBrowsableArtist: Bool {
-        artistName != "Unknown Artist" && artistName != "Various Artists"
-    }
-}
-
 struct AlbumEditSheet: View {
     let album: Album
 

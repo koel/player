@@ -17,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import phanan.koel.app.audio.PlaybackService
+import phanan.koel.shared.session.AppPhase
 
 /** Browses the library the way Android Auto does, with no phone screen open. */
 @RunWith(AndroidJUnit4::class)
@@ -37,7 +38,7 @@ class AndroidAutoTest {
         startSession(unreachableHost)
 
         assertEquals(listOf("Downloaded"), browseRoot())
-        assertEquals(AppModel.Phase.Offline, app.phase.value)
+        assertEquals(AppPhase.OFFLINE, app.phase.value)
     }
 
     @Test
@@ -53,7 +54,7 @@ class AndroidAutoTest {
             server.failsRequests = false
 
             assertEquals(LIBRARY_TABS, browseRoot())
-            assertEquals(AppModel.Phase.Main, app.phase.value)
+            assertEquals(AppPhase.MAIN, app.phase.value)
         } finally {
             server.stop()
         }
@@ -91,7 +92,7 @@ class AndroidAutoTest {
             startSession(server.host)
 
             assertNull(browseRoot())
-            assertEquals(AppModel.Phase.Login, app.phase.value)
+            assertEquals(AppPhase.LOGIN, app.phase.value)
         } finally {
             server.stop()
         }

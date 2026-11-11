@@ -17,7 +17,7 @@ struct PlaylistDetailView: View {
     private static let sortKey = "playlist.sort"
 
     private var sortOptions: [SortOption] {
-        SortOptions.playlistSongs(supportsCustomOrder: app.core.session.supports(feature: .customPlaylistOrder))
+        SortOptions.shared.playlistSongs(supportsCustomOrder: app.core.session.supports(feature: .customPlaylistOrder))
     }
 
     private var currentSort: SortSetting {

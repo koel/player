@@ -18,14 +18,14 @@ struct ArtistsView: View {
     }
 
     private var isIndexed: Bool {
-        SectionIndex.isShown(itemCount: artists.count, isSortedByName: currentSort.field == ArtistSortField.shared.NAME)
+        SectionIndex.shared.isShown(itemCount: Int32(artists.count), isSortedByName: currentSort.field == ArtistSortField.shared.NAME)
     }
 
     var body: some View {
         List {
             Group {
                 if isIndexed {
-                    ForEach(SectionIndex.sections(artists, name: \.name)) { section in
+                    ForEach(SectionIndex.shared.sections(artists, name: \.name)) { section in
                         Section {
                             rows(section.items)
                         }
@@ -43,7 +43,7 @@ struct ArtistsView: View {
         .brandList()
         .refreshable { await refresh() }
         .toolbar {
-            SortToolbarItem(options: SortOptions.artists, sort: currentSort, rememberKey: Self.sortKey) { setting in
+            SortToolbarItem(options: SortOptions.shared.artists, sort: currentSort, rememberKey: Self.sortKey) { setting in
                 sort = setting
                 Task { await refresh() }
             }

@@ -241,7 +241,7 @@ struct ArtworkCard: View {
 
 /// A toolbar menu that picks a sort field and flips the order when the same field is picked again.
 struct SortMenu: View {
-    let options: [(field: String, label: String)]
+    let options: [SortOption]
     let field: String
     let order: Shared.SortOrder
     var layout: Binding<CollectionLayout>?

@@ -115,7 +115,7 @@ struct AddPodcastSheet: View {
         FormSheet(
             title: "Add Podcast",
             submitLabel: "Add",
-            canSubmit: trimmedURL.isWebURL,
+            canSubmit: WebUrlKt.isWebUrl(trimmedURL),
             failureMessage: { PodcastActions.addFailureMessage(httpStatus: $0.httpStatus) },
             submit: add
         ) {

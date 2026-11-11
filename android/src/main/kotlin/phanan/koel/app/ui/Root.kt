@@ -2,7 +2,6 @@ package phanan.koel.app.ui
 
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.components.BrandMeshBackground
-import phanan.koel.app.ui.components.LoadFailure
 import phanan.koel.app.ui.components.GlassButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,6 +46,8 @@ import kotlinx.coroutines.withTimeout
 import phanan.koel.app.AppModel
 import phanan.koel.app.ui.auth.LoginScreen
 import phanan.koel.app.ui.main.MainScreen
+import phanan.koel.shared.session.AppPhase
+import phanan.koel.shared.ui.LoadFailure
 
 val LocalAppModel = staticCompositionLocalOf<AppModel> { error("No AppModel provided") }
 
@@ -58,14 +59,14 @@ fun Root(app: AppModel) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Crossfade(targetState = phase, label = "phase") { current ->
                 when (current) {
-                    AppModel.Phase.Launching -> {
+                    AppPhase.LAUNCHING -> {
                         LaunchedEffect(Unit) { app.launch() }
                         LaunchBackdrop { LaunchLogo() }
                     }
-                    AppModel.Phase.NoConnection -> NoConnectionScreen()
-                    AppModel.Phase.Login -> LoginScreen()
-                    AppModel.Phase.Loading -> DataLoadingScreen()
-                    AppModel.Phase.Main, AppModel.Phase.Offline -> MainScreen()
+                    AppPhase.NO_CONNECTION -> NoConnectionScreen()
+                    AppPhase.LOGIN -> LoginScreen()
+                    AppPhase.LOADING -> DataLoadingScreen()
+                    AppPhase.MAIN, AppPhase.OFFLINE -> MainScreen()
                 }
             }
         }

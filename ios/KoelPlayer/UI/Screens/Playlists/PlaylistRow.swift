@@ -34,7 +34,7 @@ struct PlaylistFolderLabel: View {
     let playlistCount: Int
 
     var body: some View {
-        MediaRow(title: folder.name, subtitle: playlistCount.pluralized("playlist")) {
+        MediaRow(title: folder.name, subtitle: PluralizingKt.pluralized(count: Int32(playlistCount), singular: "playlist")) {
             Image(systemName: "folder")
                 .font(.title3)
                 .foregroundStyle(.secondary)

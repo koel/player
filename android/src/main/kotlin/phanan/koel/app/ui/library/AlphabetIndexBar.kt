@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
+import phanan.koel.shared.ui.SectionIndex
 
 private val LetterHeight = 15.dp
 
@@ -94,7 +95,7 @@ fun AlphabetIndexBar(letters: List<String>, modifier: Modifier = Modifier, onSel
 @Composable
 fun <T> BoxScope.SideIndex(items: List<T>, name: (T) -> String, scrollTo: suspend (Int) -> Unit) {
     val scope = rememberCoroutineScope()
-    val positions = remember(items) { SectionIndex.firstPositions(items, name) }
+    val positions = remember(items) { SectionIndex.firstPositions(items.map(name)) }
     AlphabetIndexBar(positions.keys.toList(), Modifier.align(Alignment.CenterEnd)) { letter ->
         positions[letter]?.let { position -> scope.launch { scrollTo(position) } }
     }
