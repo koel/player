@@ -506,7 +506,7 @@ final class PlayerUITests: XCTestCase {
         let next = app.buttons.matching(identifier: "Next").allElementsBoundByIndex.first { $0.isHittable }
         try XCTUnwrap(next, "Now Playing has no Next button").tap()
 
-        let error = app.staticTexts["Couldn't play this item"]
+        let error = app.staticTexts["Couldn't play this song"]
         XCTAssertTrue(error.waitForExistence(timeout: 20), "Now Playing showed no error")
         XCTAssertTrue(error.waitForNonExistence(timeout: 5), "The error stayed on screen")
     }

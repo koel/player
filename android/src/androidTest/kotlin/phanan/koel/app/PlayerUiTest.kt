@@ -441,8 +441,8 @@ class PlayerUiTest {
         server.streamsAudio = false
         compose.onAllNodesWithContentDescription("Next").onLast().performClick()
 
-        compose.waitUntilAtLeastOneExists(hasText("Couldn't play this item"), 20_000)
-        compose.waitUntilDoesNotExist(hasText("Couldn't play this item"), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("Couldn't play this song"), 20_000)
+        compose.waitUntilDoesNotExist(hasText("Couldn't play this song"), 5_000)
     }
 
     @Test

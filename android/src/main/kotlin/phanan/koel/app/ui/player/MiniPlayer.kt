@@ -106,7 +106,7 @@ private fun MiniArtwork(url: String?, state: PlaybackState) {
         if (state.hasFailed) {
             Icon(
                 Icons.Default.Warning,
-                contentDescription = "Couldn't play this item",
+                contentDescription = state.failureMessage,
                 tint = Color.White,
                 modifier = Modifier.size(14.dp),
             )

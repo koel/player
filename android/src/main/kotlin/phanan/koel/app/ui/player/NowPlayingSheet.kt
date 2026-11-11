@@ -125,7 +125,7 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(state.hasFailed) {
-        if (state.hasFailed) app.messages.showError("Couldn't play this item")
+        if (state.hasFailed) app.messages.showError(state.failureMessage)
     }
 
     ModalBottomSheet(

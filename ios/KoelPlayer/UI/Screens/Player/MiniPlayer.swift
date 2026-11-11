@@ -57,7 +57,7 @@ struct MiniPlayer: View {
                 if state.hasFailed {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .accessibilityLabel("Couldn't play this item")
+                        .accessibilityLabel(state.failureMessage)
                 } else {
                     ProgressView()
                         .controlSize(.mini)

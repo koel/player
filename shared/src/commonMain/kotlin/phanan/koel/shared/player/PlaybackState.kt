@@ -1,5 +1,6 @@
 package phanan.koel.shared.player
 
+import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.RadioStation
 
@@ -20,4 +21,12 @@ data class PlaybackState(
 
     /** Whether the position is moving: not while paused, nor while waiting on a slow or lost connection. */
     val isAdvancing: Boolean get() = isPlaying && !isBuffering
+
+    /** What to tell the listener when the current song, episode or station won't play. */
+    val failureMessage: String
+        get() = "Couldn't play this " + when {
+            isRadioMode -> "station"
+            current is Episode -> "episode"
+            else -> "song"
+        }
 }

@@ -29,7 +29,7 @@ struct NowPlayingView: View {
         .appSheets(isFrontmost: true)
         .modifier(ToastOverlay(toasts: app.toasts))
         .onChange(of: state.hasFailed) { _, hasFailed in
-            if hasFailed { app.toasts.showError("Couldn't play this item") }
+            if hasFailed { app.toasts.showError(state.failureMessage) }
         }
         .onChange(of: app.player.hasSomethingToShow) { _, hasSomething in
             if !hasSomething { dismiss() }
