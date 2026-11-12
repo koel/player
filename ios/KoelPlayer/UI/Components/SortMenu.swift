@@ -1,5 +1,5 @@
-import Foundation
 @preconcurrency import Shared
+import SwiftUI
 
 /// A list's sort field and order, remembered per list across launches.
 struct SortSetting: Equatable {
@@ -52,4 +52,41 @@ enum CollectionLayout: String, CaseIterable {
     }
 
     private static func storageKey(_ key: String) -> String { "layout.\(key)" }
+}
+
+/// A toolbar menu that picks a sort field and flips the order when the same field is picked again.
+struct SortMenu: View {
+    let options: [SortOption]
+    let field: String
+    let order: Shared.SortOrder
+    var layout: Binding<CollectionLayout>?
+    let onChange: (_ field: String, _ order: Shared.SortOrder) -> Void
+
+    var body: some View {
+        Menu {
+            if let layout {
+                Picker("Layout", selection: layout) {
+                    ForEach(CollectionLayout.allCases, id: \.self) { option in
+                        Label(option.label, systemImage: option.systemImage)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                Divider()
+            }
+            ForEach(options, id: \.field) { option in
+                Button {
+                    onChange(option.field, option.field == field ? order.toggled() : .asc)
+                } label: {
+                    if option.field == field {
+                        Label(option.label, systemImage: order == .asc ? "chevron.up" : "chevron.down")
+                    } else {
+                        Text(option.label)
+                    }
+                }
+            }
+        } label: {
+            Label("Sort", systemImage: "line.3.horizontal.decrease")
+        }
+    }
 }

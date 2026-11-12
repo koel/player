@@ -1,4 +1,4 @@
-package phanan.koel.app
+package phanan.koel.app.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.ArrowCircleDown
 import androidx.compose.material.icons.filled.ArrowCircleRight
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import phanan.koel.app.AppModel
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable

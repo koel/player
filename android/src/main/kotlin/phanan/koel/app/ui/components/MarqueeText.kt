@@ -1,4 +1,4 @@
-package phanan.koel.app.ui.player
+package phanan.koel.app.ui.components
 
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.layout.BoxWithConstraints

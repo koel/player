@@ -83,19 +83,19 @@ private struct SearchResults: View {
                     PlayableSection(title: section.title, destination: .searchSongs(keywords: keywords), playables: livePlayables ?? result.playables)
                 case .albums:
                     CardCarousel(title: section.title) {
-                        ForEach(result.albums, id: \.id) { CarouselAlbumCard(album: $0) }
+                        ForEach(result.albums, id: \.id) { AlbumCard(album: $0) }
                     }
                 case .artists:
                     CardCarousel(title: section.title) {
-                        ForEach(result.artists, id: \.id) { CarouselArtistCard(artist: $0) }
+                        ForEach(result.artists, id: \.id) { ArtistCard(artist: $0) }
                     }
                 case .podcasts:
                     CardCarousel(title: section.title) {
-                        ForEach(result.podcasts, id: \.id) { CarouselPodcastCard(podcast: $0) }
+                        ForEach(result.podcasts, id: \.id) { PodcastCard(podcast: $0) }
                     }
                 case .radioStations:
                     CardCarousel(title: section.title) {
-                        ForEach(result.radioStations, id: \.id) { CarouselRadioStationCard(station: $0) }
+                        ForEach(result.radioStations, id: \.id) { RadioStationCard(station: $0) }
                     }
                 }
             }

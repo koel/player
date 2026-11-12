@@ -1,4 +1,4 @@
-package phanan.koel.app.ui.library
+package phanan.koel.app.ui.components
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown

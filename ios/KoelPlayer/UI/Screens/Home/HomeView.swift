@@ -87,15 +87,15 @@ struct HomeBlockCarousel: View {
         switch items {
         case .songs(let songs):
             CardCarousel(title: block.title, seeAll: block.seeAll) {
-                ForEach(songs, id: \.id) { CarouselSongCard(playable: $0) }
+                ForEach(songs, id: \.id) { PlayableCard(playable: $0) }
             }
         case .albums(let albums):
             CardCarousel(title: block.title, seeAll: block.seeAll) {
-                ForEach(albums, id: \.id) { CarouselAlbumCard(album: $0) }
+                ForEach(albums, id: \.id) { AlbumCard(album: $0) }
             }
         case .artists(let artists):
             CardCarousel(title: block.title, seeAll: block.seeAll) {
-                ForEach(artists, id: \.id) { CarouselArtistCard(artist: $0) }
+                ForEach(artists, id: \.id) { ArtistCard(artist: $0) }
             }
         }
     }

@@ -22,11 +22,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import phanan.koel.app.ui.components.AlphabetIndexBarWidth
 import phanan.koel.app.ui.components.CollectionLayout
 import phanan.koel.app.ui.components.ListPlaceholder
 import phanan.koel.app.ui.components.LoadMore
 import phanan.koel.app.ui.components.RefreshableListScaffold
 import phanan.koel.app.ui.components.ScreenBottomPadding
+import phanan.koel.app.ui.components.SideIndex
 import phanan.koel.app.ui.components.SortMenu
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.rememberCollectionLayout

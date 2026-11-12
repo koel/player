@@ -1,32 +1,21 @@
 package phanan.koel.app.ui.library
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.AutoAwesomeMotion
-import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.MicExternalOn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,14 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.LocalAppModel
-import phanan.koel.app.ui.components.Artwork
-import phanan.koel.app.ui.components.ArtworkCard
 import phanan.koel.app.ui.components.ConfirmDialog
 import phanan.koel.app.ui.components.FormField
 import phanan.koel.app.ui.components.FormSheet
@@ -53,138 +38,18 @@ import phanan.koel.app.ui.components.MenuAction
 import phanan.koel.app.ui.components.MenuItems
 import phanan.koel.app.ui.components.OverflowMenu
 import phanan.koel.app.ui.components.PlaceholderAction
-import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeAction
 import phanan.koel.app.ui.components.SwipeActions
 import phanan.koel.app.ui.components.rememberLoading
-import phanan.koel.app.ui.components.rowDivider
 import phanan.koel.app.ui.components.RefreshableListScaffold
 import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
-import phanan.koel.app.ui.theme.KoelType
-import phanan.koel.shared.models.Album
-import phanan.koel.shared.models.AlbumSortField
-import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
-import phanan.koel.shared.models.SortOptions
 import phanan.koel.shared.util.pluralized
-
-@Composable
-fun AlbumsScreen() {
-    val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
-    var menuFor by remember { mutableStateOf<Album?>(null) }
-
-    menuFor?.let { AlbumMenuSheet(it) { menuFor = null } }
-
-    CollectionListScreen(
-        title = "Albums",
-        store = app.core.albums.sortedPaged(),
-        sortOptions = SortOptions.albums,
-        sortKey = "albums",
-        empty = EmptyState("No albums", Icons.Outlined.AutoAwesomeMotion),
-        card = { album, sort ->
-            val year = album.year
-            val subtitle = if (isSortedByYear(sort) && year != null) "${album.artistName} · $year" else album.artistName
-            ArtworkCard(album.cover, album.name, subtitle = subtitle, size = null, onLongClick = { menuFor = album }) {
-                app.navigator.push(Route.Album(album.id))
-            }
-        },
-    ) { album, sort, modifier ->
-        val year = album.year
-        SwipeActions(leading = listOf(SwipeAction.queue { actions.playLast(album) })) {
-            LibraryRow(
-                title = album.name,
-                subtitle = album.artistName,
-                artwork = { Artwork(album.cover, size = 40.dp) },
-                artworkWidth = 40.dp,
-                trailing = if (isSortedByYear(sort) && year != null) {
-                    { Text(year.toString(), fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText) }
-                } else {
-                    null
-                },
-                onLongClick = { menuFor = album },
-                modifier = modifier,
-            ) { app.navigator.push(Route.Album(album.id)) }
-        }
-    }
-}
-
-private fun isSortedByYear(sort: SortSetting) = sort.field == AlbumSortField.YEAR
-
-@Composable
-fun ArtistsScreen() {
-    val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
-    var menuFor by remember { mutableStateOf<Artist?>(null) }
-
-    menuFor?.let { ArtistMenuSheet(it) { menuFor = null } }
-
-    CollectionListScreen(
-        title = "Artists",
-        store = app.core.artists.sortedPaged(),
-        sortOptions = SortOptions.artists,
-        sortKey = "artists",
-        empty = EmptyState("No artists", Icons.Outlined.MicExternalOn),
-    ) { artist, _, modifier ->
-        SwipeActions(trailing = listOf(SwipeAction.playLast { actions.playLast(artist) })) {
-            LibraryRow(
-                title = artist.name,
-                artwork = { Artwork(artist.imageUrl, size = RowLayout.artworkSize, isCircle = true) },
-                onLongClick = { menuFor = artist },
-                modifier = modifier,
-            ) { app.navigator.push(Route.Artist(artist.id)) }
-        }
-    }
-}
-
-/**
- * A row in a library list, as iOS draws them: 44dp artwork, the title (and maybe a subtitle), a
- * trailing disclosure chevron, and a hairline under the text.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun LibraryRow(
-    title: String,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    titleLines: Int = 1,
-    artwork: (@Composable () -> Unit)? = null,
-    artworkWidth: Dp = RowLayout.artworkSize,
-    trailing: (@Composable () -> Unit)? = null,
-    showsChevron: Boolean = true,
-    onLongClick: (() -> Unit)? = null,
-    onClick: () -> Unit,
-) {
-    val textStart = if (artwork != null) RowLayout.horizontalPadding + artworkWidth + RowLayout.artworkTextGap else RowLayout.horizontalPadding
-    Row(
-        modifier
-            .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .rowDivider(textStart)
-            .padding(horizontal = RowLayout.horizontalPadding, vertical = RowLayout.verticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        artwork?.invoke()
-        Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = KoelType.callout.fontSize, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
-            subtitle?.takeIf { it.isNotBlank() }?.let {
-                Text(it, fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        trailing?.invoke()
-        if (showsChevron) Chevron()
-    }
-}
-
-@Composable
-fun Chevron() {
-    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = KoelColors.faintText, modifier = Modifier.size(20.dp))
-}
+import phanan.koel.app.ui.components.LibraryRow
 
 @Composable
 fun PlaylistsScreen() {
@@ -194,7 +59,7 @@ fun PlaylistsScreen() {
     val playlists by store.playlists.collectAsStateWithLifecycle()
     val folders by folderStore.folders.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     val loading = rememberLoading {
         store.fetchAll()
         folderStore.fetchAll()
@@ -292,7 +157,7 @@ fun PlaylistsScreen() {
 @Composable
 private fun SwipeablePlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onMenu: () -> Unit, onDelete: () -> Unit) {
     val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     SwipeActions(
         leading = listOf(SwipeAction.playLast { actions.queue(listOf(playlist)) }),
         trailing = if (app.serverActions.offersDelete(playlist)) listOf(SwipeAction.destructive("Delete", Icons.Default.Delete, onDelete)) else emptyList(),
@@ -346,27 +211,4 @@ private fun FolderRow(
             ) { isMenuShown = false }
         }
     }
-}
-
-@Composable
-fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    LibraryRow(
-        title = playlist.name,
-        subtitle = playlist.kindLabel,
-        artwork = { PlaylistArtwork(playlist, size = RowLayout.artworkSize) },
-        onLongClick = onLongClick,
-        modifier = modifier,
-        onClick = onClick,
-    )
-}
-
-/** The playlist's cover, or a symbol telling smart and standard playlists apart. */
-@Composable
-fun PlaylistArtwork(playlist: Playlist, size: Dp) {
-    Artwork(
-        playlist.cover,
-        size = size,
-        cornerRadius = RowLayout.artworkCornerRadius,
-        fallbackIcon = if (playlist.isSmart) Icons.Outlined.AutoFixHigh else Icons.AutoMirrored.Filled.QueueMusic,
-    )
 }

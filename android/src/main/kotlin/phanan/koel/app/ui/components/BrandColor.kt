@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.LocalAppModel
-import phanan.koel.app.ui.collections.rememberCoverColor
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
 

@@ -10,11 +10,11 @@ import phanan.koel.app.ui.auth.LoginQrPayload
 import phanan.koel.app.ui.auth.normalizedHost
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
-import phanan.koel.app.ui.collections.CoverColor
 import phanan.koel.app.ui.collections.collectionDetail
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import phanan.koel.app.ui.components.CollectionLayout
+import phanan.koel.app.ui.components.CoverColor
 import phanan.koel.app.ui.components.Loading
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.library.AlbumGrid

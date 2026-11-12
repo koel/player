@@ -2,8 +2,13 @@ package phanan.koel.app.ui.home
 
 import kotlinx.coroutines.flow.StateFlow
 import phanan.koel.app.ui.main.Route
+import phanan.koel.shared.models.Album
+import phanan.koel.shared.models.Artist
+import phanan.koel.shared.models.Playable
 import phanan.koel.shared.stores.OverviewStore
 import phanan.koel.shared.ui.HomeBlock
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.Composable
 
 /** The full list a shelf's header opens. */
 val HomeBlock.seeAll: Route
@@ -13,16 +18,37 @@ val HomeBlock.seeAll: Route
         else -> Route.Songs
     }
 
-fun HomeBlock.items(overview: OverviewStore): StateFlow<List<Any>> = when (this) {
-    HomeBlock.RECENTLY_ADDED_ALBUMS -> overview.recentlyAddedAlbums
-    HomeBlock.SIMILAR_SONGS -> overview.similarSongs
-    HomeBlock.MOST_PLAYED_ALBUMS -> overview.mostPlayedAlbums
-    HomeBlock.MOST_PLAYED_SONGS -> overview.mostPlayedSongs
-    HomeBlock.MOST_PLAYED_ARTISTS -> overview.mostPlayedArtists
-    HomeBlock.RECENTLY_ADDED_SONGS -> overview.recentlyAddedSongs
-    HomeBlock.RECENTLY_ADDED_ARTISTS -> overview.recentlyAddedArtists
-    HomeBlock.LEAST_PLAYED_SONGS -> overview.leastPlayedSongs
-    HomeBlock.RANDOM_SONGS -> overview.randomSongs
-    HomeBlock.RANDOM_ALBUMS -> overview.randomAlbums
-    HomeBlock.RANDOM_ARTISTS -> overview.randomArtists
+/** What a shelf on Home shows. */
+sealed interface HomeBlockItems {
+    val isEmpty: Boolean
+
+    data class Songs(val playables: List<Playable>) : HomeBlockItems {
+        override val isEmpty get() = playables.isEmpty()
+    }
+
+    data class Albums(val albums: List<Album>) : HomeBlockItems {
+        override val isEmpty get() = albums.isEmpty()
+    }
+
+    data class Artists(val artists: List<Artist>) : HomeBlockItems {
+        override val isEmpty get() = artists.isEmpty()
+    }
 }
+
+@Composable
+fun HomeBlock.collectItems(overview: OverviewStore): HomeBlockItems = when (this) {
+    HomeBlock.RECENTLY_ADDED_ALBUMS -> HomeBlockItems.Albums(overview.recentlyAddedAlbums.collected())
+    HomeBlock.SIMILAR_SONGS -> HomeBlockItems.Songs(overview.similarSongs.collected())
+    HomeBlock.MOST_PLAYED_ALBUMS -> HomeBlockItems.Albums(overview.mostPlayedAlbums.collected())
+    HomeBlock.MOST_PLAYED_SONGS -> HomeBlockItems.Songs(overview.mostPlayedSongs.collected())
+    HomeBlock.MOST_PLAYED_ARTISTS -> HomeBlockItems.Artists(overview.mostPlayedArtists.collected())
+    HomeBlock.RECENTLY_ADDED_SONGS -> HomeBlockItems.Songs(overview.recentlyAddedSongs.collected())
+    HomeBlock.RECENTLY_ADDED_ARTISTS -> HomeBlockItems.Artists(overview.recentlyAddedArtists.collected())
+    HomeBlock.LEAST_PLAYED_SONGS -> HomeBlockItems.Songs(overview.leastPlayedSongs.collected())
+    HomeBlock.RANDOM_SONGS -> HomeBlockItems.Songs(overview.randomSongs.collected())
+    HomeBlock.RANDOM_ALBUMS -> HomeBlockItems.Albums(overview.randomAlbums.collected())
+    HomeBlock.RANDOM_ARTISTS -> HomeBlockItems.Artists(overview.randomArtists.collected())
+}
+
+@Composable
+private fun <T> StateFlow<List<T>>.collected(): List<T> = collectAsStateWithLifecycle().value

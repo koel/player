@@ -49,8 +49,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
 import phanan.koel.app.ui.LocalAppModel
+import phanan.koel.app.ui.components.AlphabetIndexBarWidth
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkCard
+import phanan.koel.app.ui.components.CardCarousel
 import phanan.koel.app.ui.components.FilterField
 import phanan.koel.app.ui.components.Loading
 import phanan.koel.app.ui.components.LoadingRows
@@ -61,7 +63,6 @@ import phanan.koel.app.ui.components.SectionContentGap
 import phanan.koel.app.ui.components.SectionGapAboveRows
 import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.SectionTitle
-import phanan.koel.app.ui.components.Shelf
 import phanan.koel.app.ui.components.SortMenu
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeToRemove
@@ -69,9 +70,7 @@ import phanan.koel.app.ui.components.playableListStates
 import phanan.koel.app.ui.components.rememberLoading
 import phanan.koel.app.ui.components.rememberSortSetting
 import phanan.koel.app.ui.library.AlbumEditSheet
-import phanan.koel.app.ui.library.AlphabetIndexBarWidth
 import phanan.koel.app.ui.library.ArtistEditSheet
-import phanan.koel.app.ui.library.EntityActions
 import phanan.koel.app.ui.library.FolderPickerSheet
 import phanan.koel.app.ui.library.PlaylistDeletion
 import phanan.koel.app.ui.library.PlaylistFormSheet
@@ -95,7 +94,7 @@ import phanan.koel.shared.util.pluralized
 @Composable
 fun AlbumScreen(albumId: String) {
     val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     val album by remember(albumId) { app.core.albums.observe(albumId) }.collectAsState(app.core.albums.byId(albumId))
     val songs by rememberSongs(remember(albumId) { app.core.playables.albumSongs(albumId) })
     var sort by rememberSortSetting("album", SortSetting(PlayableSortField.TRACK, SortOrder.ASC))
@@ -148,7 +147,7 @@ fun AlbumScreen(albumId: String) {
 @Composable
 fun ArtistScreen(artistId: String) {
     val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     val artist by remember(artistId) { app.core.artists.observe(artistId) }.collectAsState(app.core.artists.byId(artistId))
     val songs by rememberSongs(remember(artistId) { app.core.playables.artistSongs(artistId) })
     val topSongs = songs.sortedByDescending { it.playCount }.take(TOP_SONG_COUNT)
@@ -208,7 +207,7 @@ fun ArtistScreen(artistId: String) {
         if (albums.isNotEmpty()) {
             item(key = "albums") {
                 Box(Modifier.padding(top = SectionSpacing)) {
-                    Shelf("Albums", albums, key = { it.albumId }) { song ->
+                    CardCarousel("Albums", albums, key = { it.albumId }) { song ->
                         ArtworkCard(
                             song.albumCover,
                             song.albumName,
@@ -233,7 +232,7 @@ private const val TOP_SONG_COUNT = 5
 fun PlaylistScreen(playlistId: String) {
     val app = LocalAppModel.current
     val scope = rememberCoroutineScope()
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     val playlists by app.core.playlists.playlists.collectAsState()
     val playlist = playlists.firstOrNull { it.id == playlistId }
     val allSongs by rememberSongs(remember(playlistId) { app.core.playables.playlistSongs(playlistId) })
@@ -318,7 +317,7 @@ fun PlaylistScreen(playlistId: String) {
 @Composable
 fun PodcastScreen(podcastId: String) {
     val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
+    val actions = app.entityActions
     val podcast by remember(podcastId) { app.core.podcasts.observe(podcastId) }.collectAsState(app.core.podcasts.byId(podcastId))
     val allEpisodes by rememberSongs(remember(podcastId) { app.core.playables.podcastEpisodes(podcastId) })
     var sort by rememberSortSetting("podcast", SortSetting(PlayableSortField.CREATED_AT, SortOrder.DESC))

@@ -3,8 +3,8 @@ package phanan.koel.app
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import phanan.koel.app.ui.collections.playlistDetail
+import phanan.koel.app.ui.components.Marquee
 import phanan.koel.app.ui.player.EqualizerGeometry
-import phanan.koel.app.ui.player.Marquee
 import phanan.koel.app.ui.player.PlaybackSettingsFormat
 import phanan.koel.app.ui.player.VolumeLevels
 import phanan.koel.app.ui.player.repeatLabel

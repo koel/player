@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -46,15 +45,14 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ContentUnavailable
+import phanan.koel.app.ui.components.HtmlText
 import phanan.koel.app.ui.components.LoadingSpinner
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.RowLayout
@@ -237,14 +235,4 @@ private fun <T> InfoPane(result: Result<T>?, emptyTitle: String, isEmpty: (T) ->
 @Composable
 private fun InfoScroll(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { content() }
-}
-
-/** Server HTML as selectable text with a little extra line spacing, like the iOS app's. */
-@Composable
-fun HtmlText(html: String, modifier: Modifier = Modifier) {
-    val text = remember(html) { AnnotatedString.fromHtml(html) }
-    val style = MaterialTheme.typography.bodyLarge
-    SelectionContainer(modifier) {
-        Text(text, style = style.copy(lineHeight = (style.fontSize.value * 1.2f + 4f).sp))
-    }
 }

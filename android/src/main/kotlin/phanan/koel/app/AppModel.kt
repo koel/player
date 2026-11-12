@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import phanan.koel.app.audio.ExoPlayerEngine
 import phanan.koel.app.storage.PreferencesKeyValueStore
+import phanan.koel.app.ui.components.PlayableActions
+import phanan.koel.app.ui.library.EntityActions
 import phanan.koel.app.ui.main.Navigator
 import phanan.koel.app.widgets.NowPlayingWidget
 import phanan.koel.app.widgets.PlaybackTileService
@@ -58,6 +60,7 @@ class AppModel(private val context: Context) {
     }
     val messages = Messages()
     val actions = PlayableActions(this)
+    val entityActions = EntityActions(this)
 
     var sheet by mutableStateOf<AppSheet?>(null)
     var isNowPlayingShown by mutableStateOf(false)

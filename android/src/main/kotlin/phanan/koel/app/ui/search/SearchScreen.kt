@@ -4,7 +4,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -41,27 +38,22 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import phanan.koel.app.AppSheet
 import phanan.koel.app.ui.LocalAppModel
+import phanan.koel.app.ui.components.CardCarousel
 import phanan.koel.app.ui.components.PlayableSection
-import phanan.koel.app.ui.components.ArtworkCard
 import phanan.koel.app.ui.components.BrandMeshHeaderBackground
 import phanan.koel.app.ui.components.LoadingRows
 import phanan.koel.app.ui.components.NoResults
 import phanan.koel.app.ui.components.SectionSpacing
-import phanan.koel.app.ui.components.Shelf
 import phanan.koel.app.ui.components.ScreenBottomPadding
-import phanan.koel.app.ui.library.AlbumMenuSheet
-import phanan.koel.app.ui.library.ArtistMenuSheet
+import phanan.koel.app.ui.library.AlbumCard
+import phanan.koel.app.ui.library.ArtistCard
 import phanan.koel.app.ui.library.PodcastCard
 import phanan.koel.app.ui.library.RadioStationCard
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelInputs
-import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
-import phanan.koel.shared.models.Album
-import phanan.koel.shared.models.Artist
 import phanan.koel.shared.session.Feature
 import phanan.koel.shared.stores.SearchResult
 import phanan.koel.shared.ui.SearchSection
@@ -75,8 +67,6 @@ fun SearchScreen() {
     var result by retain { mutableStateOf<SearchResult?>(null) }
     var searchedKeywords by retain { mutableStateOf("") }
     var isSearching by retain { mutableStateOf(false) }
-    var albumMenu by remember { mutableStateOf<Album?>(null) }
-    var artistMenu by remember { mutableStateOf<Artist?>(null) }
     val keywords = query.trim()
     val listState = rememberLazyListState()
 
@@ -102,9 +92,6 @@ fun SearchScreen() {
             isSearching = false
         }
     }
-
-    albumMenu?.let { AlbumMenuSheet(it) { albumMenu = null } }
-    artistMenu?.let { ArtistMenuSheet(it) { artistMenu = null } }
 
     val found = result
     val sections = found?.let { SearchSection.visible(it, app.core.session.supports(Feature.PODCASTS), app.core.session.supports(Feature.RADIO_STATIONS)) }.orEmpty()
@@ -149,18 +136,10 @@ fun SearchScreen() {
                     Box(Modifier.padding(top = if (section == sections.first()) 8.dp else SectionSpacing).onAnyTap { app.core.search.rememberSearch(searchedKeywords) }) {
                         when (section) {
                             SearchSection.SONGS -> SongResults(found!!, searchedKeywords)
-                            SearchSection.ALBUMS -> Shelf(section.title, found!!.albums, key = { it.id }) { album ->
-                                ArtworkCard(album.cover, album.name, subtitle = album.artistName, onLongClick = { albumMenu = album }) {
-                                    app.navigator.push(Route.Album(album.id))
-                                }
-                            }
-                            SearchSection.ARTISTS -> Shelf(section.title, found!!.artists, key = { it.id }) { artist ->
-                                ArtworkCard(artist.imageUrl, artist.name, isCircular = true, onLongClick = { artistMenu = artist }) {
-                                    app.navigator.push(Route.Artist(artist.id))
-                                }
-                            }
-                            SearchSection.PODCASTS -> Shelf(section.title, found!!.podcasts, key = { it.id }) { PodcastCard(it) }
-                            SearchSection.RADIO_STATIONS -> Shelf(section.title, found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
+                            SearchSection.ALBUMS -> CardCarousel(section.title, found!!.albums, key = { it.id }) { AlbumCard(it) }
+                            SearchSection.ARTISTS -> CardCarousel(section.title, found!!.artists, key = { it.id }) { ArtistCard(it) }
+                            SearchSection.PODCASTS -> CardCarousel(section.title, found!!.podcasts, key = { it.id }) { PodcastCard(it) }
+                            SearchSection.RADIO_STATIONS -> CardCarousel(section.title, found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
                         }
                     }
                 }

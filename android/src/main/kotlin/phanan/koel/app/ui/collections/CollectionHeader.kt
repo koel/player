@@ -60,13 +60,16 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
+import phanan.koel.app.ui.components.CoverBackground
 import phanan.koel.app.ui.components.FailedState
 import phanan.koel.app.ui.components.FavoriteIcon
 import phanan.koel.app.ui.components.GlassCircle
 import phanan.koel.app.ui.components.LoadingRows
+import phanan.koel.app.ui.components.LocalCoverTint
 import phanan.koel.app.ui.components.ScreenBottomPadding
+import phanan.koel.app.ui.components.SideIndex
 import phanan.koel.app.ui.components.SortSetting
-import phanan.koel.app.ui.library.SideIndex
+import phanan.koel.app.ui.components.rememberCoverColor
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable

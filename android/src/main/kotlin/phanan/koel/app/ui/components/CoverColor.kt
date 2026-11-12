@@ -1,4 +1,4 @@
-package phanan.koel.app.ui.collections
+package phanan.koel.app.ui.components
 
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState

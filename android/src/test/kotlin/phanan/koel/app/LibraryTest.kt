@@ -7,9 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import phanan.koel.app.ui.collections.SongIndex
 import phanan.koel.app.ui.components.SortSetting
+import phanan.koel.app.ui.components.letterIndex
 import phanan.koel.app.ui.home.seeAll
 import phanan.koel.app.ui.library.LibraryDestination
-import phanan.koel.app.ui.library.letterIndex
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Song

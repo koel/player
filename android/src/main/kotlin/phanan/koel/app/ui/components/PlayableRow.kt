@@ -238,3 +238,12 @@ fun DownloadButton(playable: Playable) {
         }
     }
 }
+
+/** A heading over song rows, like Search's songs and the New tab's New Songs. */
+@Composable
+fun PlayableSection(title: String, playables: List<Playable>, onShowAll: () -> Unit) {
+    Column {
+        SectionTitle(title, Modifier.padding(bottom = SectionGapAboveRows), onShowAll = onShowAll)
+        playables.forEach { PlayableRow(it, hasQueueSwipes = false) }
+    }
+}

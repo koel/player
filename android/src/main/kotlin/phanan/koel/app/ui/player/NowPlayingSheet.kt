@@ -83,6 +83,7 @@ import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.DownloadButton
 import phanan.koel.app.ui.components.FavoriteIcon
 import phanan.koel.app.ui.components.GlassCircle
+import phanan.koel.app.ui.components.MarqueeText
 import phanan.koel.app.ui.components.PlayPauseIcon
 import phanan.koel.app.ui.components.PlayableRow
 import phanan.koel.app.ui.components.PlayableRowStyle

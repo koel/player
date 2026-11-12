@@ -74,7 +74,6 @@ import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
-import phanan.koel.app.ui.library.EntityActions
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.SortOrder
@@ -750,7 +749,7 @@ class PlayerUiTest {
         val album = Album("album-1", MockKoelServer.ALBUM_NAME, artistName = "Test Artist", permissions = allowed)
         val playlist = Playlist("playlist-1", MockKoelServer.PLAYLIST_NAME, permissions = allowed)
         val station = RadioStation("station-1", "Test Station", "https://radio.koel.test", permissions = allowed)
-        val actions = EntityActions(app)
+        val actions = app.entityActions
         fun menuLabels() = (
             actions.albumMenu(album, onEdit = {}) +
                 actions.playlistMenu(playlist, onEdit = {}, onMove = {}, onDelete = {}) +
@@ -974,6 +973,16 @@ class PlayerUiTest {
 
         runCatching { compose.waitUntil(2_000) { player.state.value.current?.id != removed.id } }
         assertEquals(removed.id, player.state.value.current?.id)
+    }
+
+    @Test
+    fun longPressingAnAlbumOnHomeShowsItsMenu() {
+        val albumCard = hasText(MockKoelServer.ALBUM_NAME) and hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+        compose.waitUntilAtLeastOneExists(albumCard, 10_000)
+
+        compose.onNode(albumCard).performTouchInput { longClick() }
+
+        compose.waitUntilAtLeastOneExists(hasText("Go to Artist"), 5_000)
     }
 
     @Test

@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,9 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.AppSheet
 import phanan.koel.app.ui.LocalAppModel
+import phanan.koel.app.ui.components.CardCarousel
+import phanan.koel.app.ui.library.AlbumCard
+import phanan.koel.app.ui.library.ArtistCard
+import phanan.koel.app.ui.library.PlayableCard
 import phanan.koel.app.ui.player.PlaybackSettingsEntry
 import phanan.koel.app.ui.components.Artwork
-import phanan.koel.app.ui.components.ArtworkCard
 import phanan.koel.app.ui.components.ConfirmDialog
 import phanan.koel.app.ui.components.ListPlaceholder
 import phanan.koel.app.ui.components.MenuAction
@@ -40,17 +42,11 @@ import phanan.koel.app.ui.components.MenuItems
 import phanan.koel.app.ui.components.RefreshableListScaffold
 import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.PlayableRow
-import phanan.koel.app.ui.components.Shelf
 import phanan.koel.app.ui.components.rememberLoading
 import phanan.koel.app.ui.components.ScreenBottomPadding
-import phanan.koel.app.ui.library.AlbumMenuSheet
-import phanan.koel.app.ui.library.ArtistMenuSheet
 import phanan.koel.app.ui.library.RemoveAllDownloadsConfirmation
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
-import phanan.koel.shared.models.Album
-import phanan.koel.shared.models.Artist
-import phanan.koel.shared.models.Playable
 import phanan.koel.shared.ui.HomeBlock
 
 @Composable
@@ -60,8 +56,8 @@ fun HomeScreen() {
     val user by app.core.auth.currentUser.collectAsStateWithLifecycle()
     val recentlyPlayed by app.core.recentlyPlayed.items.collectAsStateWithLifecycle()
     val blocks = HomeBlock.ordered(user?.preferences?.homeBlocksOrder.orEmpty())
-    val blockItems = blocks.associateWith { block -> block.items(overview).collectAsStateWithLifecycle().value }
-    val isEmpty = recentlyPlayed.isEmpty() && blockItems.values.all { it.isEmpty() }
+    val blockItems = blocks.associateWith { block -> block.collectItems(overview) }
+    val isEmpty = recentlyPlayed.isEmpty() && blockItems.values.all { it.isEmpty }
     val loading = rememberLoading { forceRefresh ->
         runCatching { overview.refresh() }
             .onFailure { if (forceRefresh && !isEmpty) app.messages.showError() }
@@ -98,33 +94,20 @@ fun HomeScreen() {
             }
             blocks.forEach { block ->
                 val items = blockItems.getValue(block)
-                if (items.isNotEmpty()) item(key = block.name) { BlockShelf(block, items) }
+                if (!items.isEmpty) item(key = block.name) { BlockShelf(block, items) }
             }
         }
     }
 }
 
 @Composable
-internal fun BlockShelf(block: HomeBlock, items: List<Any>) {
+private fun BlockShelf(block: HomeBlock, items: HomeBlockItems) {
     val app = LocalAppModel.current
-    var albumMenu by remember { mutableStateOf<Album?>(null) }
-    var artistMenu by remember { mutableStateOf<Artist?>(null) }
-
-    albumMenu?.let { AlbumMenuSheet(it) { albumMenu = null } }
-    artistMenu?.let { ArtistMenuSheet(it) { artistMenu = null } }
-
-    Shelf(title = block.title, items = items, key = { it.hashCode() }, onShowAll = { app.navigator.push(block.seeAll) }) { item ->
-        when (item) {
-            is Playable -> ArtworkCard(item.artworkUrl, item.title, subtitle = item.subtitle, onLongClick = { app.sheet = AppSheet.Actions(item) }) {
-                app.actions.play(item)
-            }
-            is Album -> ArtworkCard(item.cover, item.name, subtitle = item.artistName, onLongClick = { albumMenu = item }) {
-                app.navigator.push(Route.Album(item.id))
-            }
-            is Artist -> ArtworkCard(item.imageUrl, item.name, isCircular = true, onLongClick = { artistMenu = item }) {
-                app.navigator.push(Route.Artist(item.id))
-            }
-        }
+    val onShowAll = { app.navigator.push(block.seeAll) }
+    when (items) {
+        is HomeBlockItems.Songs -> CardCarousel(block.title, items.playables, key = { it.id }, onShowAll = onShowAll) { PlayableCard(it) }
+        is HomeBlockItems.Albums -> CardCarousel(block.title, items.albums, key = { it.id }, onShowAll = onShowAll) { AlbumCard(it) }
+        is HomeBlockItems.Artists -> CardCarousel(block.title, items.artists, key = { it.id }, onShowAll = onShowAll) { ArtistCard(it) }
     }
 }
 
