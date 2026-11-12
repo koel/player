@@ -37,12 +37,8 @@ struct PlayableMenu: View {
 
         Section {
             if !isCurrent {
-                Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    PlayableActions(app: app).playNext(playable)
-                }
-                Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
-                    PlayableActions(app: app).playLast(playable)
-                }
+                PlayNextButton { PlayableActions(app: app).playNext(playable) }
+                PlayLastButton { PlayableActions(app: app).playLast(playable) }
             }
             if app.player.isQueued(playable) {
                 Button("Remove from Queue", systemImage: "minus.circle") {

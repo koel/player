@@ -10,6 +10,8 @@ final class MockKoelServer: @unchecked Sendable {
     static let episodeTitle = "Test Episode"
     static let podcastTitle = "Test Podcast"
     static let stationName = "Test Station"
+    static let playlistName = "Test Playlist"
+    static let playlistFolderName = "Test Folder"
 
     private let listener: NWListener
     private let queue = DispatchQueue(label: "MockKoelServer")
@@ -37,6 +39,10 @@ final class MockKoelServer: @unchecked Sendable {
     var rejectsSession = false
 
     var failsWithServerError = false
+
+    var hasPlaylistFolders = false
+
+    var failsPlaylists = false
 
     private(set) var twoFactorCode: String?
 
@@ -187,6 +193,13 @@ final class MockKoelServer: @unchecked Sendable {
             return json(songs)
         case ("GET", "/api/songs/favorite"):
             return json(hasFavorites ? Array(songs.prefix(3)) : [])
+        case ("GET", "/api/playlists"):
+            if failsPlaylists { return http(status: "500 Internal Server Error", contentType: "application/json", body: Data("{}".utf8)) }
+            return json([["type": "playlists", "id": "playlist-1", "name": Self.playlistName, "folder_id": "folder-1", "permissions": ["edit": true, "delete": true]]])
+        case ("GET", "/api/playlist-folders"):
+            return json(hasPlaylistFolders ? [["type": "playlist-folders", "id": "folder-1", "name": Self.playlistFolderName]] : [])
+        case ("PATCH", "/api/playlist-folders/folder-1"), ("DELETE", "/api/playlist-folders/folder-1"):
+            return json([:])
         case ("GET", "/api/radio/stations"):
             return json([])
         case ("GET", "/api/songs/recently-played"):

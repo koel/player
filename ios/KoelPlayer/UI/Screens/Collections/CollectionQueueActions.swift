@@ -1,4 +1,5 @@
 @preconcurrency import Shared
+import SwiftUI
 
 /// Play, shuffle and queue a whole album or artist from a menu, fetching its songs first.
 struct CollectionQueueActions {
@@ -34,6 +35,20 @@ struct CollectionQueueActions {
             } catch {
                 app.toasts.showError()
             }
+        }
+    }
+}
+
+/// Play, Shuffle, Play Next and Play Last for an album's or artist's menu.
+struct CollectionQueueMenuSection: View {
+    let queue: CollectionQueueActions
+
+    var body: some View {
+        Section {
+            Button("Play", systemImage: "play") { queue.play() }
+            Button("Shuffle", systemImage: "shuffle") { queue.play(shuffled: true) }
+            PlayNextButton(action: queue.playNext)
+            PlayLastButton(action: queue.playLast)
         }
     }
 }

@@ -45,7 +45,9 @@ struct PodcastsView: View {
                     PodcastPreview(podcast: podcast)
                 }
                 .swipeActions(edge: .trailing) {
-                    ConfirmedRemovalSwipeButton(title: "Unsubscribe", systemImage: "minus.circle") { podcastPendingUnsubscribe = podcast }
+                    if app.serverActions.offersLibraryChanges {
+                        ConfirmedRemovalSwipeButton(title: "Unsubscribe", systemImage: "minus.circle") { podcastPendingUnsubscribe = podcast }
+                    }
                 }
                 .listRowInsets(RowLayout.insets)
                 .brandListRow()
@@ -53,14 +55,12 @@ struct PodcastsView: View {
         }
         .overlay {
             ListStateOverlay(isEmpty: podcasts.isEmpty, loadState: loadState, retry: { Task { await load() } }) {
-                ContentUnavailableView {
-                    Label("No podcasts", systemImage: "mic")
-                } description: {
-                    Text("Subscribe to a podcast and it’ll show up here.")
-                } actions: {
-                    Button("Add a Podcast") { isAddingPodcast = true }
-                        .buttonStyle(.glass)
-                }
+                EmptyState(
+                    title: "No podcasts",
+                    systemImage: "mic",
+                    description: Text("Subscribe to a podcast and it’ll show up here."),
+                    action: EmptyState.Action(label: "Add a Podcast") { isAddingPodcast = true }
+                )
             }
         }
         .navigationTitle("Podcasts")

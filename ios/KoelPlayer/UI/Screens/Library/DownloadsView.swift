@@ -58,12 +58,12 @@ private struct RemoveAllDownloadsConfirmation: ViewModifier {
     @Environment(AppModel.self) private var app
 
     func body(content: Content) -> some View {
-        content.confirmationDialog("Remove all downloads?", isPresented: $isPresented, titleVisibility: .visible) {
-            Button("Remove all downloads", role: .destructive) {
-                app.core.downloads.clear()
-            }
-        } message: {
-            Text("Downloaded songs will no longer play without a connection.")
-        }
+        content.destructiveConfirmation(
+            "Remove all downloads?",
+            isPresented: $isPresented,
+            actionLabel: "Remove all downloads",
+            message: "Downloaded songs will no longer play without a connection.",
+            action: { app.core.downloads.clear() }
+        )
     }
 }

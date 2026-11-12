@@ -43,6 +43,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -73,11 +74,15 @@ import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
+import phanan.koel.app.ui.library.EntityActions
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.app.widgets.TogglePlaybackAction
 import phanan.koel.app.ui.search.SEARCH_SKELETON_TAG
+import phanan.koel.shared.models.Album
+import phanan.koel.shared.models.Permissions
+import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.player.RepeatMode
 import phanan.koel.shared.models.Song
@@ -740,6 +745,26 @@ class PlayerUiTest {
     }
 
     @Test
+    fun offlineMenusHideWhatNeedsTheServer() {
+        val allowed = Permissions(edit = true, delete = true)
+        val album = Album("album-1", MockKoelServer.ALBUM_NAME, artistName = "Test Artist", permissions = allowed)
+        val playlist = Playlist("playlist-1", MockKoelServer.PLAYLIST_NAME, permissions = allowed)
+        val station = RadioStation("station-1", "Test Station", "https://radio.koel.test", permissions = allowed)
+        val actions = EntityActions(app)
+        fun menuLabels() = (
+            actions.albumMenu(album, onEdit = {}) +
+                actions.playlistMenu(playlist, onEdit = {}, onMove = {}, onDelete = {}) +
+                actions.stationMenu(station, onEdit = {}, onDelete = {})
+            ).map { it.label }.toSet()
+        assertTrue(menuLabels().containsAll(listOf("Go to Artist", "Edit…", "Delete")))
+
+        runBlocking(Dispatchers.Main) { app.goOffline() }
+        compose.waitUntil(5_000) { app.isOffline }
+
+        assertTrue(menuLabels().intersect(setOf("Go to Artist", "Edit…", "Move to Folder", "Delete")).isEmpty())
+    }
+
+    @Test
     fun aSlowDownloadShowsItsProgressAndCanBeCancelled() {
         server.downloadsSlowly = true
         openSongs()
@@ -872,6 +897,34 @@ class PlayerUiTest {
         pickFromLongPressMenu(MockKoelServer.PLAYLIST_NAME, "Move to Folder")
 
         compose.waitUntilAtLeastOneExists(hasText("No folder"), 5_000)
+    }
+
+    @Test
+    fun renamingAPlaylistFolderFromItsLongPressMenuSavesTheNewName() {
+        openPlaylistFolders()
+
+        pickFromLongPressMenu(MockKoelServer.PLAYLIST_FOLDER_NAME, "Rename…")
+        compose.waitUntilAtLeastOneExists(hasText("Rename Folder"), 5_000)
+        compose.onNode(hasSetTextAction()).performTextReplacement("Road Trips")
+        compose.onNodeWithText("Save").performClick()
+
+        compose.waitUntilAtLeastOneExists(hasText("Folder renamed"), 10_000)
+        assertEquals(1, server.requestCount("/api/playlist-folders/folder-1"))
+        assertEquals("Road Trips", app.core.playlistFolders.byId("folder-1")?.name)
+    }
+
+    @Test
+    fun deletingAPlaylistFolderFromItsLongPressMenuAsksFirst() {
+        openPlaylistFolders()
+
+        pickFromLongPressMenu(MockKoelServer.PLAYLIST_FOLDER_NAME, "Delete")
+        compose.waitUntilAtLeastOneExists(hasText("Delete folder?"), 5_000)
+        assertEquals(0, server.requestCount("/api/playlist-folders/folder-1"))
+        compose.onAllNodesWithText("Delete").onLast().performClick()
+
+        compose.waitUntilAtLeastOneExists(hasText("Folder deleted"), 10_000)
+        assertEquals(1, server.requestCount("/api/playlist-folders/folder-1"))
+        compose.onNodeWithText(MockKoelServer.PLAYLIST_FOLDER_NAME).assertDoesNotExist()
     }
 
     @Test
@@ -1154,6 +1207,13 @@ class PlayerUiTest {
         compose.onNodeWithText("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText(destination), 5_000)
         compose.onNodeWithText(destination).performClick()
+    }
+
+    private fun openPlaylistFolders() {
+        server.hasPlaylistFolders = true
+        runBlocking(Dispatchers.Main) { app.core.playlistFolders.fetchAll() }
+        openLibrary("Playlists")
+        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.PLAYLIST_FOLDER_NAME), 10_000)
     }
 
     private fun pickFromLongPressMenu(title: String, action: String) {

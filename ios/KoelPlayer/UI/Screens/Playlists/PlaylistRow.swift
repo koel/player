@@ -35,6 +35,21 @@ struct PlaylistFolderLabel: View {
     }
 }
 
+/// Context menu items for a folder heading, offered only while the server can take the change.
+struct PlaylistFolderMenu: View {
+    let onRename: () -> Void
+    let onDelete: () -> Void
+
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        if app.serverActions.offersLibraryChanges {
+            Button("Rename…", systemImage: "pencil", action: onRename)
+            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+        }
+    }
+}
+
 /// Context menu items for a playlist row.
 struct PlaylistMenu: View {
     let playlist: Playlist
@@ -44,16 +59,14 @@ struct PlaylistMenu: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
-            PlaylistActions(app: app).queue([playlist])
-        }
+        PlayLastButton { PlaylistActions(app: app).queue([playlist]) }
 
-        if playlist.canEdit {
+        if app.serverActions.offersEdit(playlist: playlist) {
             Button("Edit…", systemImage: "pencil", action: onEdit)
             moveMenu
         }
 
-        if playlist.canDelete {
+        if app.serverActions.offersDelete(playlist: playlist) {
             Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
         }
     }

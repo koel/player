@@ -13,6 +13,8 @@ final class PlayerUITests: XCTestCase {
         if name.contains("NoFavorites") { server.hasFavorites = false }
         if name.contains("CannotManageRadio") { server.canManageRadioStations = false }
         if name.contains("SlowDownload") { server.downloadsSlowly = true }
+        if name.contains("PlaylistFolder") { server.hasPlaylistFolders = true }
+        if name.contains("PlaylistsThatFail") { server.failsPlaylists = true }
         try server.start()
         app = XCUIApplication()
         launchLoggedIn(app, to: server)
@@ -598,5 +600,48 @@ final class PlayerUITests: XCTestCase {
 
     private func openNowPlayingFromTheMiniPlayer() {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.873)).tap()
+    }
+
+    func testRenamingAPlaylistFolderFromItsMenuSavesTheNewName() {
+        openLibraryList(app, named: "Playlists")
+        let folder = app.staticTexts[MockKoelServer.playlistFolderName]
+        XCTAssertTrue(folder.waitForExistence(timeout: 15), "The folder never showed")
+
+        folder.press(forDuration: 1.2)
+        app.buttons["Rename…"].tap()
+        let field = app.textFields["Folder Name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "The rename form never opened")
+        replaceText(in: field, with: "Road Trips")
+        app.buttons["Save"].tap()
+
+        XCTAssertTrue(app.staticTexts["Road Trips"].waitForExistence(timeout: 10), "The folder kept its old name")
+        XCTAssertTrue(server.requestedPaths.contains("/api/playlist-folders/folder-1"))
+    }
+
+    func testDeletingAPlaylistFolderFromItsMenuAsksFirst() {
+        openLibraryList(app, named: "Playlists")
+        let folder = app.staticTexts[MockKoelServer.playlistFolderName]
+        XCTAssertTrue(folder.waitForExistence(timeout: 15), "The folder never showed")
+
+        folder.press(forDuration: 1.2)
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.staticTexts["Delete folder?"].waitForExistence(timeout: 5), "Deleting didn't ask first")
+        XCTAssertFalse(server.requestedPaths.contains("/api/playlist-folders/folder-1"))
+        app.buttons["Delete"].firstMatch.tap()
+
+        XCTAssertTrue(folder.waitForNonExistence(timeout: 10), "The folder is still listed")
+        XCTAssertTrue(server.requestedPaths.contains("/api/playlist-folders/folder-1"))
+        XCTAssertTrue(app.staticTexts[MockKoelServer.playlistName].waitForExistence(timeout: 10), "The folder's playlist went with it")
+    }
+
+    func testPlaylistsThatFailToLoadOfferRetry() {
+        openLibraryList(app, named: "Playlists")
+        let retry = app.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15), "A failed load didn't offer Retry")
+
+        server.failsPlaylists = false
+        retry.tap()
+
+        XCTAssertTrue(app.staticTexts[MockKoelServer.playlistName].waitForExistence(timeout: 10), "Retry didn't load the playlists")
     }
 }

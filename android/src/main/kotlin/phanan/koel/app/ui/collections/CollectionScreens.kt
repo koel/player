@@ -245,7 +245,7 @@ fun PlaylistScreen(playlistId: String) {
     var isEditing by remember { mutableStateOf(false) }
     var isMoving by remember { mutableStateOf(false) }
     var isConfirmingDelete by remember { mutableStateOf(false) }
-    val canRemoveSongs = playlist != null && playlist.canEdit && !playlist.isSmart && !app.isOffline
+    val canRemoveSongs = playlist != null && !playlist.isSmart && app.serverActions.offersEdit(playlist)
     val loading = rememberLoading(playlistId) { forceRefresh ->
         val store = app.core.playlists
         if (store.byId(playlistId) == null) store.fetchAll()

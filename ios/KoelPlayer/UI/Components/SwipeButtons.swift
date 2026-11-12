@@ -1,11 +1,21 @@
 import SwiftUI
 
+/// Queues a song right after the current one, the same orange button on every list.
+struct PlayNextSwipeButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        PlayNextButton(action: action)
+            .tint(.orange)
+    }
+}
+
 /// Queues a song or a whole collection at the end, the same purple button on every list.
 struct PlayLastSwipeButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward", action: action)
+        PlayLastButton(action: action)
             .tint(.purple)
     }
 }

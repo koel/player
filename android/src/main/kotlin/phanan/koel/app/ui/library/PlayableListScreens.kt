@@ -205,8 +205,12 @@ fun FavoritesScreen() {
             key = "favorites.sort",
             default = SortSetting(if (supportsCustomOrder) PlayableSortField.POSITION else PlayableSortField.TITLE, SortOrder.ASC),
         ),
-        removal = if (app.isOffline) null else ListRemoval("Undo Favorite", Icons.Default.HeartBroken) { playable ->
-            scope.launch { runCatching { app.core.favorites.unlike(playable) }.onFailure { app.messages.showError() } }
+        removal = if (app.serverActions.offersLibraryChanges) {
+            ListRemoval("Undo Favorite", Icons.Default.HeartBroken) { playable ->
+                scope.launch { runCatching { app.core.favorites.unlike(playable) }.onFailure { app.messages.showError() } }
+            }
+        } else {
+            null
         },
     )
 }

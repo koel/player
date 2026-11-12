@@ -80,9 +80,11 @@ struct PodcastMenu: View {
                 let podcast = podcast
                 Task { await actions.checkForNewEpisodes(podcast) }
             }
+            .disabled(app.isOffline)
         }
 
         Button("Unsubscribe", systemImage: "minus.circle", role: .destructive, action: onUnsubscribe)
+            .disabled(app.isOffline)
     }
 }
 

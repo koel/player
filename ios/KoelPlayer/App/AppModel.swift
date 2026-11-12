@@ -56,6 +56,8 @@ final class AppModel {
 
     var isOffline: Bool { phase == .offline }
 
+    var serverActions: ServerActions { ServerActions(isOffline: isOffline) }
+
     func isDownloaded(_ playable: any Playable) -> Bool {
         downloadedIds.value.contains(playable.id)
     }

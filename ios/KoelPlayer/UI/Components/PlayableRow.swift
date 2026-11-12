@@ -64,10 +64,9 @@ struct PlayableRow: View {
         }
         .swipeActions(edge: .leading) {
             if style != .queue {
-                Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                PlayNextSwipeButton {
                     PlayableActions(app: app).playNext(playable)
                 }
-                .tint(.orange)
             }
         }
         .swipeActions(edge: .trailing) {

@@ -36,7 +36,7 @@ struct RadioStationsView: View {
                     RadioStationPreview(station: station)
                 }
                 .swipeActions(edge: .trailing) {
-                    if station.canDelete {
+                    if app.serverActions.offersDelete(station: station) {
                         ConfirmedRemovalSwipeButton(title: "Delete", systemImage: "trash") { stationPendingDeletion = station }
                     }
                 }
@@ -44,16 +44,12 @@ struct RadioStationsView: View {
         }
         .overlay {
             ListStateOverlay(isEmpty: stations.isEmpty, loadState: loadState, retry: { Task { await load() } }) {
-                ContentUnavailableView {
-                    Label("No radio stations", systemImage: "antenna.radiowaves.left.and.right")
-                } description: {
-                    Text("No radio stations available.")
-                } actions: {
-                    if canAddStations {
-                        Button("Add a Station") { sheet = .newStation }
-                            .buttonStyle(.glass)
-                    }
-                }
+                EmptyState(
+                    title: "No radio stations",
+                    systemImage: "antenna.radiowaves.left.and.right",
+                    description: Text("No radio stations available."),
+                    action: canAddStations ? EmptyState.Action(label: "Add a Station") { sheet = .newStation } : nil
+                )
             }
         }
         .navigationTitle("Radio")
@@ -146,10 +142,10 @@ struct RadioStationMenu: View {
         }
 
         Section {
-            if station.canEdit {
+            if app.serverActions.offersEdit(station: station) {
                 Button("Edit…", systemImage: "pencil", action: onEdit)
             }
-            if station.canDelete {
+            if app.serverActions.offersDelete(station: station) {
                 Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
             }
         }

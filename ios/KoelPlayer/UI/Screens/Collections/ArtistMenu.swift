@@ -9,8 +9,6 @@ struct ArtistMenu: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        let queue = CollectionQueueActions.artist(artist, app: app)
-
         ControlGroup {
             if app.core.session.supports(feature: .favoriteEntities) {
                 EntityFavoriteButton(isFavorite: artist.favorite) {
@@ -21,14 +19,9 @@ struct ArtistMenu: View {
                 .disabled(app.isOffline)
         }
 
-        Section {
-            Button("Play", systemImage: "play") { queue.play() }
-            Button("Shuffle", systemImage: "shuffle") { queue.play(shuffled: true) }
-            Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") { queue.playNext() }
-            Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") { queue.playLast() }
-        }
+        CollectionQueueMenuSection(queue: .artist(artist, app: app))
 
-        if artist.canEdit, let onEdit {
+        if let onEdit, app.serverActions.offersEdit(artist: artist) {
             Section {
                 Button("Edit…", systemImage: "pencil", action: onEdit)
             }

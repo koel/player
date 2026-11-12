@@ -33,11 +33,8 @@ struct ProfileMenu: View {
             avatar
         }
         .accessibilityLabel("Profile")
-        .alert("Log out?", isPresented: $isConfirmingLogOut) {
-            Button("Cancel", role: .cancel) {}
-            Button("Confirm", role: .destructive) {
-                Task { await app.logOut() }
-            }
+        .destructiveConfirmation("Log out?", isPresented: $isConfirmingLogOut, actionLabel: "Confirm") {
+            Task { await app.logOut() }
         }
         .removeAllDownloadsConfirmation(isPresented: $isConfirmingRemoveAllDownloads)
     }

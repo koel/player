@@ -207,9 +207,11 @@ fun PodcastsScreen() {
             }
             items(sorted, key = { it.id }) { podcast ->
                 SwipeActions(
-                    trailing = if (app.isOffline) emptyList() else listOf(
-                        SwipeAction.destructive("Unsubscribe", Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast },
-                    ),
+                    trailing = if (app.serverActions.offersLibraryChanges) {
+                        listOf(SwipeAction.destructive("Unsubscribe", Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast })
+                    } else {
+                        emptyList()
+                    },
                 ) {
                     LibraryRow(
                         title = podcast.title,
@@ -263,7 +265,7 @@ fun RadioStationsScreen() {
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             items(stations.sortedBy { it.name.lowercase() }, key = { it.id }) { station ->
                 SwipeActions(
-                    trailing = if (station.canDelete && !app.isOffline) {
+                    trailing = if (app.serverActions.offersDelete(station)) {
                         listOf(SwipeAction.destructive("Delete", Icons.Default.Delete) { pendingDeletion = station })
                     } else {
                         emptyList()
@@ -273,8 +275,8 @@ fun RadioStationsScreen() {
                         title = station.name,
                         subtitle = station.description,
                         artwork = {
-                            ArtworkWithOverlay(size = RowLayout.artworkSize, isOverlaid = state.radioStation?.id == station.id, artwork = { StationLogo(station, RowLayout.artworkSize) }) {
-                                NowPlayingIndicator(isPlaying = state.isPlaying || state.isBuffering)
+                            ArtworkWithOverlay(size = RowLayout.artworkSize, isOverlaid = actions.isCurrent(station, state), artwork = { StationLogo(station, RowLayout.artworkSize) }) {
+                                NowPlayingIndicator(isPlaying = actions.isLive(station, state))
                             }
                         },
                         trailing = {
@@ -291,15 +293,10 @@ fun RadioStationsScreen() {
     }
 }
 
-/** The station's logo, or an antenna on the placeholder fill when it has none. */
+/** The station's logo, or an antenna when it has none. */
 @Composable
 fun StationLogo(station: RadioStation, size: Dp) {
-    val logo = station.logo
-    if (logo.isNullOrBlank()) {
-        PlaceholderArtwork(Icons.Outlined.CellTower, size)
-    } else {
-        Artwork(logo, size = size, cornerRadius = RowLayout.artworkCornerRadius)
-    }
+    Artwork(station.logo, size = size, cornerRadius = RowLayout.artworkCornerRadius, fallbackIcon = Icons.Outlined.CellTower)
 }
 
 @Composable

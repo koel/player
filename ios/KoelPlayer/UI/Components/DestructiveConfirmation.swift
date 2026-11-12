@@ -20,4 +20,19 @@ extension View {
             Text(message(confirmed))
         }
     }
+
+    /// Asks before an action on nothing in particular, such as logging out or removing every download.
+    func destructiveConfirmation(
+        _ title: String,
+        isPresented: Binding<Bool>,
+        actionLabel: String,
+        message: String? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) {
+            Button(actionLabel, role: .destructive, action: action)
+        } message: {
+            if let message { Text(message) }
+        }
+    }
 }

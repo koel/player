@@ -104,7 +104,7 @@ struct PlaylistDetailView: View {
     }
 
     private var songRemoval: ((any Playable) -> PlayableRow.Removal)? {
-        guard let playlist, !playlist.isSmart, playlist.canEdit else { return nil }
+        guard let playlist, !playlist.isSmart, app.serverActions.offersEdit(playlist: playlist) else { return nil }
         return { song in
             PlayableRow.Removal(title: "Remove", systemImage: "minus.circle") {
                 PlaylistActions(app: app).remove(song, from: playlist)

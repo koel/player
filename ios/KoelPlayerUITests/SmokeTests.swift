@@ -38,7 +38,7 @@ final class SmokeTests: XCTestCase {
         select(tab: "Home", in: app)
         app.buttons["Profile"].firstMatch.tap()
         app.buttons["Log out"].firstMatch.tap()
-        app.alerts.buttons["Confirm"].firstMatch.tap()
+        app.buttons["Confirm"].firstMatch.tap()
         XCTAssertTrue(app.textFields["Host"].waitForExistence(timeout: 15), "Logging out didn't return to the login screen")
     }
 }

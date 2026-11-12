@@ -109,15 +109,39 @@ extension ListStateOverlay {
     }
 }
 
-/// What a list shows when it has nothing in it.
+/// What a list shows when it has nothing in it, maybe with a button such as "Create Playlist".
 struct EmptyState: View {
+    struct Action {
+        let label: String
+        let perform: () -> Void
+    }
+
     let title: String
     var systemImage = "music.note"
     var description: Text?
+    var action: Action?
 
     static var noSongs: EmptyState { EmptyState(title: "No songs") }
 
+    static func noPlaylists(create: @escaping () -> Void) -> EmptyState {
+        EmptyState(
+            title: "No playlists",
+            systemImage: "music.note.list",
+            description: Text("Create a playlist to organize your favorite songs."),
+            action: Action(label: "Create Playlist", perform: create)
+        )
+    }
+
     var body: some View {
-        ContentUnavailableView(title, systemImage: systemImage, description: description)
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            description
+        } actions: {
+            if let action {
+                Button(action.label, action: action.perform)
+                    .buttonStyle(.glass)
+            }
+        }
     }
 }

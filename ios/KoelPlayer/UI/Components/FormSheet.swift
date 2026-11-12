@@ -35,11 +35,7 @@ struct FormSheet<Fields: View>: View {
                         }
                     }
                 }
-                .alert("Error", isPresented: $failure.isPresent) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text(failure ?? "")
-                }
+                .errorAlert($failure)
         }
         .presentationDetents([.medium, .large])
     }

@@ -9,8 +9,6 @@ struct AlbumMenu: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        let queue = CollectionQueueActions.album(album, app: app)
-
         if app.core.session.supports(feature: .favoriteEntities) {
             Section {
                 EntityFavoriteButton(isFavorite: album.favorite) {
@@ -19,20 +17,15 @@ struct AlbumMenu: View {
             }
         }
 
-        Section {
-            Button("Play", systemImage: "play") { queue.play() }
-            Button("Shuffle", systemImage: "shuffle") { queue.play(shuffled: true) }
-            Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") { queue.playNext() }
-            Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") { queue.playLast() }
-        }
+        CollectionQueueMenuSection(queue: .album(album, app: app))
 
         Section {
-            if album.hasBrowsableArtist {
+            if app.serverActions.offersGoToArtist(album: album) {
                 Button("Go to Artist", systemImage: "music.microphone") {
                     app.navigator.push(.artist(id: album.artistId))
                 }
             }
-            if album.canEdit, let onEdit {
+            if let onEdit, app.serverActions.offersEdit(album: album) {
                 Button("Edit…", systemImage: "pencil", action: onEdit)
             }
         }

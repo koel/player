@@ -76,19 +76,29 @@ struct PlaylistFormSheet: View {
     }
 }
 
+/// New Folder, or Rename Folder when given the folder.
 struct PlaylistFolderFormSheet: View {
+    let folder: PlaylistFolder?
+
     @Environment(AppModel.self) private var app
-    @State private var name = ""
+    @State private var name: String
     @FocusState private var isNameFocused: Bool
+
+    init(folder: PlaylistFolder? = nil) {
+        self.folder = folder
+        _name = State(initialValue: folder?.name ?? "")
+    }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
+        let isRenaming = folder != nil
+
         FormSheet(
-            title: "New Folder",
-            submitLabel: "Create",
+            title: isRenaming ? "Rename Folder" : "New Folder",
+            submitLabel: isRenaming ? "Save" : "Create",
             canSubmit: !trimmedName.isEmpty,
-            failureMessage: { _ in "Could not create folder." },
+            failureMessage: { _ in isRenaming ? "Could not rename folder." : "Could not create folder." },
             submit: save
         ) {
             TextField("Folder Name", text: $name)
@@ -98,7 +108,12 @@ struct PlaylistFolderFormSheet: View {
     }
 
     private func save() async throws {
-        _ = try await app.core.playlistFolders.create(name: trimmedName)
-        app.toasts.show("Folder created", systemImage: "folder.badge.plus")
+        if let folder {
+            try await app.core.playlistFolders.rename(folder: folder, name: trimmedName)
+            app.toasts.show("Folder renamed")
+        } else {
+            _ = try await app.core.playlistFolders.create(name: trimmedName)
+            app.toasts.show("Folder created", systemImage: "folder.badge.plus")
+        }
     }
 }

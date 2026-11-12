@@ -38,6 +38,7 @@ import phanan.koel.shared.models.User
 import phanan.koel.shared.session.AppLaunch
 import phanan.koel.shared.session.AppPhase
 import phanan.koel.shared.session.LaunchSteps
+import phanan.koel.shared.ui.ServerActions
 
 /** App-wide state: which stage of launch the app is in, plus the core and the player. */
 class AppModel(private val context: Context) {
@@ -84,6 +85,8 @@ class AppModel(private val context: Context) {
     val phase: StateFlow<AppPhase> = appLaunch.phase
 
     val isOffline: Boolean get() = phase.value == AppPhase.OFFLINE
+
+    val serverActions: ServerActions get() = ServerActions(isOffline)
 
     val playsDownloadsOnly: Boolean get() = phase.value.isWithoutServer
 

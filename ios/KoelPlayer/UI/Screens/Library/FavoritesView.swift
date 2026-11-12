@@ -30,7 +30,12 @@ struct FavoritesView: View {
         .task { await fetch() }
     }
 
-    private func unfavoriteAction(_ playable: any Playable) -> PlayableRow.Removal {
+    private var unfavoriteAction: ((any Playable) -> PlayableRow.Removal)? {
+        guard app.serverActions.offersLibraryChanges else { return nil }
+        return { playable in unfavorite(playable) }
+    }
+
+    private func unfavorite(_ playable: any Playable) -> PlayableRow.Removal {
         PlayableRow.Removal(title: "Undo Favorite", systemImage: "heart.slash") {
             Task {
                 do {

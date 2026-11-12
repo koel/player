@@ -32,6 +32,19 @@ struct PlaylistActions {
         }
     }
 
+    /// Its playlists stay, so they are fetched again to show them outside the folder.
+    func delete(_ folder: PlaylistFolder) {
+        Task {
+            do {
+                try await app.core.playlistFolders.remove(folder: folder)
+                try await app.core.playlists.fetchAll()
+                app.toasts.show("Folder deleted", systemImage: "trash")
+            } catch {
+                app.toasts.showError(message: "Could not delete folder.")
+            }
+        }
+    }
+
     func move(_ playlist: Playlist, toFolderId folderId: String?) {
         Task {
             do {

@@ -80,11 +80,7 @@ struct LoginView: View {
                     logIn(with: payload)
                 }
             }
-            .alert("Error", isPresented: $errorMessage.isPresent) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(errorMessage ?? "")
-            }
+            .errorAlert($errorMessage)
         }
         .onAppear {
             host = app.core.auth.host ?? ""

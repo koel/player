@@ -48,7 +48,7 @@ extension XCTestCase {
             select(tab: "Home", in: app)
             app.buttons["Profile"].firstMatch.tap()
             app.buttons["Log out"].firstMatch.tap()
-            app.alerts.buttons["Confirm"].firstMatch.tap()
+            app.buttons["Confirm"].firstMatch.tap()
         }
         XCTAssertTrue(host.waitForExistence(timeout: 15), "The login screen never appeared")
         replaceText(in: host, with: server.host)

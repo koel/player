@@ -77,11 +77,7 @@ struct TwoFactorView: View {
         .scrollDismissesKeyboard(.interactively)
         .background { BrandMeshBackground() }
         .toolbar(.hidden, for: .navigationBar)
-        .alert("Error", isPresented: $errorMessage.isPresent) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .errorAlert($errorMessage)
     }
 
     private func verify() {

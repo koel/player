@@ -30,6 +30,7 @@ struct EntityFavoriteButton: View {
         ) {
             favorite.perform(app: app)
         }
+        .disabled(app.isOffline)
     }
 }
 

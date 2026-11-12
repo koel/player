@@ -47,6 +47,7 @@ import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.Podcast
 import phanan.koel.shared.models.RadioStation
+import phanan.koel.shared.player.PlaybackState
 import phanan.koel.shared.session.Feature
 import phanan.koel.shared.ui.PodcastAddFailure
 import phanan.koel.shared.util.YearInput
@@ -98,11 +99,11 @@ class EntityActions(private val app: AppModel) {
     fun albumMenu(album: Album, onEdit: (() -> Unit)?, playables: List<Playable>? = null): List<MenuAction> = buildList {
         if (supportsFavorites) add(favoriteAction(album.favorite) { app.core.albums.toggleFavorite(album) })
         addAll(queueMenu(playables, albumSongs(album), startsSection = isNotEmpty()))
-        val canGoToArtist = album.hasBrowsableArtist && !app.isOffline
+        val canGoToArtist = app.serverActions.offersGoToArtist(album)
         if (canGoToArtist) {
             add(MenuAction("Go to Artist", Icons.Outlined.MicExternalOn, startsSection = true) { app.navigator.push(Route.Artist(album.artistId)) })
         }
-        if (album.canEdit && onEdit != null && !app.isOffline) {
+        if (onEdit != null && app.serverActions.offersEdit(album)) {
             add(MenuAction("Edit…", Icons.Default.Edit, startsSection = !canGoToArtist, opensFollowUp = true, onClick = onEdit))
         }
     }
@@ -112,7 +113,7 @@ class EntityActions(private val app: AppModel) {
         if (supportsFavorites) add(favoriteAction(artist.favorite) { app.core.artists.toggleFavorite(artist) })
         add(MenuAction("Info", Icons.Outlined.Info, isEnabled = !app.isOffline, opensFollowUp = true, onClick = onInfo))
         addAll(queueMenu(playables, artistSongs(artist), startsSection = true))
-        if (artist.canEdit && onEdit != null && !app.isOffline) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
+        if (onEdit != null && app.serverActions.offersEdit(artist)) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
     }
 
     /** Queues every song of [playlists] at the end, as the Flutter swipe did. */
@@ -138,11 +139,11 @@ class EntityActions(private val app: AppModel) {
                 if (playables == null) queue(listOf(playlist)) else app.actions.playLast(playables)
             },
         )
-        if (playlist.canEdit && !app.isOffline) {
+        if (app.serverActions.offersEdit(playlist)) {
             add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
             if (app.core.playlistFolders.folders.value.isNotEmpty()) add(MenuAction("Move to Folder", Icons.Default.Folder, opensFollowUp = true, onClick = onMove))
         }
-        if (playlist.canDelete && !app.isOffline) add(MenuAction("Delete", Icons.Default.Delete, isDestructive = true, startsSection = true, opensFollowUp = true, onClick = onDelete))
+        if (app.serverActions.offersDelete(playlist)) add(MenuAction("Delete", Icons.Default.Delete, isDestructive = true, startsSection = true, opensFollowUp = true, onClick = onDelete))
     }
 
     /** Picks up the episode in progress if there is one, otherwise plays from the top. [episodes] skips fetching them. */
@@ -174,9 +175,9 @@ class EntityActions(private val app: AppModel) {
         add(MenuAction("Unsubscribe", Icons.Default.RemoveCircleOutline, isDestructive = true, isEnabled = !app.isOffline, startsSection = true, opensFollowUp = true, onClick = onUnsubscribe))
     }
 
-    fun isCurrent(station: RadioStation) = player.state.value.radioStation?.id == station.id
+    fun isCurrent(station: RadioStation, state: PlaybackState = player.state.value) = state.radioStation?.id == station.id
 
-    fun isLive(station: RadioStation) = isCurrent(station) && player.state.value.let { it.isPlaying || it.isBuffering }
+    fun isLive(station: RadioStation, state: PlaybackState = player.state.value) = isCurrent(station, state) && (state.isPlaying || state.isBuffering)
 
     fun play(station: RadioStation) = attempt("Could not play station.") { player.playRadio(station) }
 
@@ -192,8 +193,9 @@ class EntityActions(private val app: AppModel) {
             add(MenuAction("Play", Icons.Default.PlayArrow) { play(station) })
         }
         if (supportsFavorites) add(favoriteAction(station.favorite) { app.core.radioStations.toggleFavorite(station) })
-        if (station.canEdit && !app.isOffline) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
-        if (station.canDelete && !app.isOffline) add(MenuAction("Delete", Icons.Default.Delete, isDestructive = true, startsSection = !station.canEdit, opensFollowUp = true, onClick = onDelete))
+        val canEdit = app.serverActions.offersEdit(station)
+        if (canEdit) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
+        if (app.serverActions.offersDelete(station)) add(MenuAction("Delete", Icons.Default.Delete, isDestructive = true, startsSection = !canEdit, opensFollowUp = true, onClick = onDelete))
     }
 }
 

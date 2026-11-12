@@ -1,7 +1,6 @@
 package phanan.koel.app.ui.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
@@ -39,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -189,14 +186,6 @@ fun Chevron() {
     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = KoelColors.faintText, modifier = Modifier.size(20.dp))
 }
 
-/** A symbol on the faint placeholder fill, standing in for missing artwork. */
-@Composable
-fun PlaceholderArtwork(icon: ImageVector, size: Dp, cornerRadius: Dp = RowLayout.artworkCornerRadius) {
-    Box(Modifier.size(size).background(KoelColors.placeholder, RoundedCornerShape(cornerRadius)), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(size * 0.4f))
-    }
-}
-
 @Composable
 fun PlaylistsScreen() {
     val app = LocalAppModel.current
@@ -306,7 +295,7 @@ private fun SwipeablePlaylistRow(playlist: Playlist, modifier: Modifier = Modifi
     val actions = remember { EntityActions(app) }
     SwipeActions(
         leading = listOf(SwipeAction.playLast { actions.queue(listOf(playlist)) }),
-        trailing = if (playlist.canDelete && !app.isOffline) listOf(SwipeAction.destructive("Delete", Icons.Default.Delete, onDelete)) else emptyList(),
+        trailing = if (app.serverActions.offersDelete(playlist)) listOf(SwipeAction.destructive("Delete", Icons.Default.Delete, onDelete)) else emptyList(),
     ) {
         PlaylistRow(playlist, modifier, onLongClick = onMenu) { app.navigator.push(Route.Playlist(playlist.id)) }
     }
@@ -323,6 +312,7 @@ private fun FolderRow(
     onRename: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val canChangeFolder = LocalAppModel.current.serverActions.offersLibraryChanges
     var isMenuShown by remember { mutableStateOf(false) }
     Box {
         SwipeActions(leading = listOf(SwipeAction.playLast(onQueue))) {
@@ -343,7 +333,7 @@ private fun FolderRow(
                     )
                 },
                 showsChevron = false,
-                onLongClick = { isMenuShown = true },
+                onLongClick = if (canChangeFolder) ({ isMenuShown = true }) else null,
                 onClick = onToggle,
             )
         }
@@ -373,10 +363,10 @@ fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onLongClick: 
 /** The playlist's cover, or a symbol telling smart and standard playlists apart. */
 @Composable
 fun PlaylistArtwork(playlist: Playlist, size: Dp) {
-    val cover = playlist.cover
-    if (!cover.isNullOrBlank()) {
-        Artwork(cover, size = size, cornerRadius = RowLayout.artworkCornerRadius)
-    } else {
-        PlaceholderArtwork(if (playlist.isSmart) Icons.Outlined.AutoFixHigh else Icons.AutoMirrored.Filled.QueueMusic, size)
-    }
+    Artwork(
+        playlist.cover,
+        size = size,
+        cornerRadius = RowLayout.artworkCornerRadius,
+        fallbackIcon = if (playlist.isSmart) Icons.Outlined.AutoFixHigh else Icons.AutoMirrored.Filled.QueueMusic,
+    )
 }

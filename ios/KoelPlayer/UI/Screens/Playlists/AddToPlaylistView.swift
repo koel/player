@@ -30,7 +30,7 @@ struct AddToPlaylistView: View {
             }
             .overlay {
                 if playlists.isEmpty {
-                    NoPlaylistsView { isCreatingPlaylist = true }
+                    EmptyState.noPlaylists { isCreatingPlaylist = true }
                 }
             }
             .navigationTitle("Add to a Playlist")

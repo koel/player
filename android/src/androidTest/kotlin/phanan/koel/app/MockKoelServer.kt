@@ -140,6 +140,7 @@ class MockKoelServer(private val audio: ByteArray) {
                 JSONObject(playlist.toString()).put("id", "playlist-2").put("name", JSONObject(request.body?.utf8() ?: "{}").optString("name")),
             )
             "GET" to "/api/playlist-folders" -> json(if (hasPlaylistFolders) playlistFolders() else JSONArray())
+            "PATCH" to "/api/playlist-folders/folder-1", "DELETE" to "/api/playlist-folders/folder-1" -> json(JSONObject())
             "GET" to "/api/podcasts" -> json(JSONArray().put(podcast))
             "GET" to "/api/podcasts/podcast-1" -> json(podcast)
             "GET" to "/api/podcasts/podcast-1/episodes" -> json(episodes)

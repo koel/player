@@ -6,12 +6,14 @@ struct PlaylistsView: View {
         case newPlaylist
         case newFolder
         case edit(Playlist)
+        case renameFolder(PlaylistFolder)
 
         var id: String {
             switch self {
             case .newPlaylist: "new-playlist"
             case .newFolder: "new-folder"
             case .edit(let playlist): "edit:\(playlist.id)"
+            case .renameFolder(let folder): "rename-folder:\(folder.id)"
             }
         }
     }
@@ -20,8 +22,10 @@ struct PlaylistsView: View {
     @State private var playlists: [Playlist] = []
     @State private var folders: [PlaylistFolder] = []
     @State private var expandedFolderIds: Set<String> = []
+    @State private var loadState = LoadState()
     @State private var sheet: Sheet?
     @State private var playlistPendingDeletion: Playlist?
+    @State private var folderPendingDeletion: PlaylistFolder?
 
     var body: some View {
         let library = PlaylistLibrary(playlists: playlists, folders: folders)
@@ -33,6 +37,12 @@ struct PlaylistsView: View {
                         ForEach(group.playlists, id: \.id, content: playlistLink)
                     } label: {
                         PlaylistFolderLabel(folder: group.folder, playlistCount: group.playlists.count)
+                            .contextMenu {
+                                PlaylistFolderMenu(
+                                    onRename: { sheet = .renameFolder(group.folder) },
+                                    onDelete: { folderPendingDeletion = group.folder }
+                                )
+                            }
                     }
                     .swipeActions(edge: .leading) {
                         queueButton(for: group.playlists)
@@ -43,8 +53,8 @@ struct PlaylistsView: View {
             .brandListRow()
         }
         .overlay {
-            if playlists.isEmpty {
-                NoPlaylistsView { sheet = .newPlaylist }
+            ListStateOverlay(isEmpty: playlists.isEmpty && folders.isEmpty, loadState: loadState, retry: { Task { await refresh() } }) {
+                EmptyState.noPlaylists { sheet = .newPlaylist }
             }
         }
         .navigationTitle("Playlists")
@@ -72,11 +82,19 @@ struct PlaylistsView: View {
             case .newPlaylist: PlaylistFormSheet(mode: .create)
             case .newFolder: PlaylistFolderFormSheet()
             case .edit(let playlist): PlaylistFormSheet(mode: .edit(playlist))
+            case .renameFolder(let folder): PlaylistFolderFormSheet(folder: folder)
             }
         }
         .playlistDeletionConfirmation($playlistPendingDeletion) { playlist in
             PlaylistActions(app: app).delete(playlist)
         }
+        .destructiveConfirmation(
+            "Delete folder?",
+            item: $folderPendingDeletion,
+            actionLabel: "Delete",
+            message: { "Delete \"\($0.name)\"? Its playlists stay in your library." },
+            action: { PlaylistActions(app: app).delete($0) }
+        )
     }
 
     private func playlistLink(_ playlist: Playlist) -> some View {
@@ -87,7 +105,7 @@ struct PlaylistsView: View {
             queueButton(for: [playlist])
         }
         .swipeActions(edge: .trailing) {
-            if playlist.canDelete {
+            if app.serverActions.offersDelete(playlist: playlist) {
                 ConfirmedRemovalSwipeButton(title: "Delete", systemImage: "trash") { playlistPendingDeletion = playlist }
             }
         }
@@ -122,23 +140,9 @@ struct PlaylistsView: View {
     }
 
     private func refresh() async {
-        try? await app.core.playlists.fetchAll()
-        try? await app.core.playlistFolders.fetchAll()
-    }
-}
-
-/// Shown wherever playlists are listed but there are none yet.
-struct NoPlaylistsView: View {
-    let create: () -> Void
-
-    var body: some View {
-        ContentUnavailableView {
-            Label("No playlists", systemImage: "music.note.list")
-        } description: {
-            Text("Create a playlist to organize your favorite songs.")
-        } actions: {
-            Button("Create Playlist", action: create)
-                .buttonStyle(.glass)
+        await loadState.load {
+            try await app.core.playlists.fetchAll()
+            try await app.core.playlistFolders.fetchAll()
         }
     }
 }
