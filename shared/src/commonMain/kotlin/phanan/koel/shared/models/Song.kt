@@ -44,6 +44,13 @@ data class Song(
     override val artworkUrl: String? get() = albumCover
     override val subtitle: String get() = artistName
     override val collectionName: String get() = albumName
+    override val noun: String get() = "song"
+    override val supportsCrossfade: Boolean get() = true
+    override val resumesWhereLeftOff: Boolean get() = false
+    override val canTranscode: Boolean get() = true
+    override val hasWaveform: Boolean get() = true
+    override val albumLink: PlayableLink.Album get() = PlayableLink.Album(albumId)
+    override val creatorLink: PlayableLink get() = PlayableLink.Artist(artistId)
 
     override fun withFavorite(favorite: Boolean): Song = copy(favorite = favorite)
     override fun withPlayCount(playCount: Int): Song = copy(playCount = playCount)

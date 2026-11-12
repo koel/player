@@ -97,7 +97,6 @@ import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
-import phanan.koel.shared.models.Song
 import phanan.koel.shared.player.PlaybackState
 import phanan.koel.shared.player.RepeatMode
 import sh.calvin.reorderable.ReorderableItem
@@ -233,7 +232,7 @@ private fun TitleRow(state: PlaybackState) {
                     modifier = Modifier.clickable(enabled = current != null && station == null && !app.isOffline) {
                         current?.let { playable ->
                             app.isNowPlayingShown = false
-                            app.actions.goToArtist(playable)
+                            app.actions.goTo(playable.creatorLink)
                         }
                     },
                 )
@@ -410,7 +409,7 @@ private fun Progress(current: Playable, isAdvancing: Boolean) {
     val shown = scrubbing ?: position
     val waveform by produceState(emptyList<Double>(), current.id) {
         value = emptyList()
-        if (current is Song) value = runCatching { app.core.mediaInfo.fetchWaveform(current.id) }.getOrDefault(emptyList())
+        if (current.hasWaveform) value = runCatching { app.core.mediaInfo.fetchWaveform(current.id) }.getOrDefault(emptyList())
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {

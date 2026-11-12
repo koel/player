@@ -114,7 +114,7 @@ struct NowPlayingView: View {
                 } else if let current = state.current {
                     MarqueeText(text: current.title)
                         .font(.title3.bold())
-                    Button { goToArtist(current) } label: {
+                    Button { PlayableActions(app: app).goTo(current.creatorLink) } label: {
                         MarqueeText(text: current.subtitle)
                     }
                     .foregroundStyle(.secondary)
@@ -216,14 +216,6 @@ struct NowPlayingView: View {
     private func blurredBackground(_ state: PlaybackState) -> some View {
         CoverBackdrop(url: artworkUrl(state))
     }
-
-    private func goToArtist(_ playable: any Playable) {
-        if let song = playable as? Song {
-            app.open(.artist(id: song.artistId))
-        } else if let episode = playable as? Episode {
-            app.open(.podcast(id: episode.podcastId))
-        }
-    }
 }
 
 /// The scrubber and times. Its own view, so the position ticking along redraws only this and not the queue below.
@@ -259,7 +251,7 @@ private struct PlaybackProgress: View {
 
     private func loadWaveform() async {
         waveform = []
-        guard current is Song else { return }
+        guard current.hasWaveform else { return }
         waveform = ((try? await app.core.mediaInfo.fetchWaveform(songId: current.id)) ?? []).map(\.doubleValue)
     }
 }

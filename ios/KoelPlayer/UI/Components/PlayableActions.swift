@@ -3,6 +3,14 @@
 struct PlayableActions {
     let app: AppModel
 
+    func goTo(_ link: any PlayableLink) {
+        switch onEnum(of: link) {
+        case .album(let album): app.open(.album(id: album.id))
+        case .artist(let artist): app.open(.artist(id: artist.id))
+        case .podcast(let podcast): app.open(.podcast(id: podcast.id))
+        }
+    }
+
     func playNext(_ playable: any Playable) {
         app.player.playNext(playable)
         showQueuedNext()

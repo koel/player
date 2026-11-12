@@ -39,9 +39,7 @@ import phanan.koel.app.AppSheet
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
-import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
-import phanan.koel.shared.models.Song
 
 /**
  * The long-press and "…" menu for a song or episode, laid out like the iOS context menu: a compact
@@ -76,13 +74,11 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
         if (isQueued) add(MenuAction("Remove from Queue", Icons.Default.RemoveCircleOutline) { actions.removeFromQueue(playable) })
     }
     val navigationActions = buildList {
-        if (playable is Song) {
-            add(MenuAction("Go to Album", Icons.Default.LibraryMusic, isEnabled = isOnline, startsSection = true) { leaveNowPlaying { actions.goToAlbum(playable) } })
-            add(MenuAction("Go to Artist", Icons.Default.Mic, isEnabled = isOnline) { leaveNowPlaying { actions.goToArtist(playable) } })
+        playable.albumLink?.let { album ->
+            add(MenuAction(album.goToLabel, Icons.Default.LibraryMusic, isEnabled = isOnline, startsSection = true) { leaveNowPlaying { actions.goTo(album) } })
         }
-        if (playable is Episode) {
-            add(MenuAction("Go to Podcast", Icons.Default.Mic, isEnabled = isOnline, startsSection = true) { leaveNowPlaying { actions.goToArtist(playable) } })
-        }
+        val creator = playable.creatorLink
+        add(MenuAction(creator.goToLabel, Icons.Default.Mic, isEnabled = isOnline, startsSection = isEmpty()) { leaveNowPlaying { actions.goTo(creator) } })
         add(MenuAction("Add to a Playlist…", Icons.AutoMirrored.Filled.PlaylistAdd, isEnabled = isOnline, startsSection = isEmpty()) {
             app.sheet = AppSheet.AddToPlaylist(listOf(playable))
         })

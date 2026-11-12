@@ -3,10 +3,8 @@ package phanan.koel.shared.session
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.RadioStation
-import phanan.koel.shared.models.Song
 import phanan.koel.shared.storage.Preferences
 
 /** Server facts learned from `GET /data`; null until the app has loaded them. */
@@ -27,14 +25,8 @@ class Session(private val preferences: Preferences) {
 
     fun sourceUrl(playable: Playable): String {
         val token = preferences.audioToken.orEmpty()
-        return when (playable) {
-            is Song -> if (serverInfo.value?.transcoding == true) {
-                "$mediaHost/play/${playable.id}/1/128?t=$token"
-            } else {
-                "$mediaHost/play/${playable.id}?t=$token"
-            }
-            is Episode -> "$mediaHost/play/${playable.id}?t=$token"
-        }
+        val transcodes = playable.canTranscode && serverInfo.value?.transcoding == true
+        return if (transcodes) "$mediaHost/play/${playable.id}/1/128?t=$token" else "$mediaHost/play/${playable.id}?t=$token"
     }
 
     fun radioStreamUrl(station: RadioStation): String =

@@ -1,6 +1,5 @@
 package phanan.koel.shared.player
 
-import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.RadioStation
 
@@ -24,9 +23,8 @@ data class PlaybackState(
 
     /** What to tell the listener when the current song, episode or station won't play. */
     val failureMessage: String
-        get() = "Couldn't play this " + when {
-            isRadioMode -> "station"
-            current is Episode -> "episode"
-            else -> "song"
+        get() {
+            val noun = if (isRadioMode) "station" else current?.noun ?: "song"
+            return "Couldn't play this $noun"
         }
 }

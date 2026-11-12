@@ -48,26 +48,29 @@ struct PlayableMenu: View {
         }
 
         Section {
-            if let song = playable as? Song {
-                Button("Go to Album", systemImage: "square.stack") {
-                    app.open(.album(id: song.albumId))
-                }
-                .disabled(app.isOffline)
-                Button("Go to Artist", systemImage: "music.microphone") {
-                    app.open(.artist(id: song.artistId))
-                }
-                .disabled(app.isOffline)
+            if let album = playable.albumLink {
+                goToButton(album)
             }
-            if let episode = playable as? Episode {
-                Button("Go to Podcast", systemImage: "mic") {
-                    app.open(.podcast(id: episode.podcastId))
-                }
-                .disabled(app.isOffline)
-            }
+            goToButton(playable.creatorLink)
             Button("Add to a Playlist…", systemImage: "text.badge.plus") {
                 app.sheet = .addToPlaylist([playable])
             }
             .disabled(app.isOffline)
+        }
+    }
+
+    private func goToButton(_ link: any PlayableLink) -> some View {
+        Button(link.goToLabel, systemImage: systemImage(of: link)) {
+            PlayableActions(app: app).goTo(link)
+        }
+        .disabled(app.isOffline)
+    }
+
+    private func systemImage(of link: any PlayableLink) -> String {
+        switch onEnum(of: link) {
+        case .album: "square.stack"
+        case .artist: "music.microphone"
+        case .podcast: "mic"
         }
     }
 }

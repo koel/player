@@ -29,8 +29,44 @@ sealed interface Playable {
     /** Album for songs, podcast title for episodes. */
     val collectionName: String
 
+    /** What messages call it, as in "Couldn't play this song". */
+    val noun: String
+
+    /** Whether it fades into a next item that does too. */
+    val supportsCrossfade: Boolean
+
+    /** Whether it picks up where it was left off when played again. */
+    val resumesWhereLeftOff: Boolean
+
+    val canTranscode: Boolean
+    val hasWaveform: Boolean
+
+    /** Null when it belongs to no album. */
+    val albumLink: PlayableLink.Album?
+
+    /** The artist for songs, the podcast for episodes. */
+    val creatorLink: PlayableLink
+
     fun withFavorite(favorite: Boolean): Playable
     fun withPlayCount(playCount: Int): Playable
+}
+
+/** A library page a playable leads to. */
+sealed interface PlayableLink {
+    val id: String
+    val goToLabel: String
+
+    data class Album(override val id: String) : PlayableLink {
+        override val goToLabel: String get() = "Go to Album"
+    }
+
+    data class Artist(override val id: String) : PlayableLink {
+        override val goToLabel: String get() = "Go to Artist"
+    }
+
+    data class Podcast(override val id: String) : PlayableLink {
+        override val goToLabel: String get() = "Go to Podcast"
+    }
 }
 
 /** Payloads without a type, like those cached by early app versions, are songs. */

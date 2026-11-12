@@ -9,10 +9,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
 import phanan.koel.app.ui.main.Route
-import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableLink
 import phanan.koel.shared.models.Playlist
-import phanan.koel.shared.models.Song
 
 /** What the menus and swipes do with a song or an episode. */
 class PlayableActions(private val app: AppModel) {
@@ -84,14 +83,13 @@ class PlayableActions(private val app: AppModel) {
 
     fun removeDownload(playable: Playable) = app.core.downloads.remove(playable)
 
-    fun goToAlbum(playable: Playable) {
-        (playable as? Song)?.let { app.navigator.push(Route.Album(it.albumId)) }
-    }
-
-    fun goToArtist(playable: Playable) {
-        when (playable) {
-            is Song -> app.navigator.push(Route.Artist(playable.artistId))
-            is Episode -> app.navigator.push(Route.Podcast(playable.podcastId))
-        }
+    fun goTo(link: PlayableLink) {
+        app.navigator.push(
+            when (link) {
+                is PlayableLink.Album -> Route.Album(link.id)
+                is PlayableLink.Artist -> Route.Artist(link.id)
+                is PlayableLink.Podcast -> Route.Podcast(link.id)
+            },
+        )
     }
 }
