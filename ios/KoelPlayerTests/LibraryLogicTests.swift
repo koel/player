@@ -89,14 +89,6 @@ struct GridLayoutTests {
     }
 }
 
-struct YearInputTests {
-    @Test func keepsAtMostFourDigits() {
-        #expect(YearInput.sanitized("19a99x5") == "1999")
-        #expect(YearInput.value("2024") == 2024)
-        #expect(YearInput.value("") == nil)
-    }
-}
-
 struct CollectionSummaryTests {
     @Test func joinsYearSongCountAndLength() {
         let detail = CollectionSummary.detail(label: "2019", songCount: 2, totalLength: 3600)

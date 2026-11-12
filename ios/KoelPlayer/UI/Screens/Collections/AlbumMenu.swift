@@ -67,13 +67,12 @@ struct AlbumEditSheet: View {
             TextField("Album Name", text: $name)
             TextField("Year (optional)", text: $year)
                 .keyboardType(.numberPad)
-                .onChange(of: year) { _, newValue in year = YearInput.sanitized(newValue) }
+                .onChange(of: year) { _, newValue in year = YearInput.shared.sanitized(text: newValue) }
         }
     }
 
     private func save() async throws {
-        let savedYear = YearInput.value(year).map { KotlinInt(int: Int32($0)) }
-        _ = try await app.core.albums.update(album: album, name: trimmedName, year: savedYear)
+        _ = try await app.core.albums.update(album: album, name: trimmedName, year: YearInput.shared.value(text: year))
         app.toasts.show("Album updated")
     }
 }

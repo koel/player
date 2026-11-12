@@ -295,10 +295,10 @@ fun collectionDetail(year: Int? = null, songCount: Int, totalSeconds: Double): S
     return listOfNotNull(yearLabel, pluralized(songCount, "song"), totalLength(totalSeconds)).joinToString(" · ")
 }
 
-/** "Standard playlist • 12 songs • 48 min", or just the kind while it has no songs, as on iOS. */
+/** "Standard playlist · 12 songs · 48 min", or just the kind while it has no songs, as on iOS. */
 fun playlistDetail(playlist: Playlist, songCount: Int, totalSeconds: Double): String {
     if (songCount == 0) return playlist.kindLabel
-    return "${playlist.kindLabel} • ${pluralized(songCount, "song")} • ${totalLength(totalSeconds)}"
+    return "${playlist.kindLabel} · ${pluralized(songCount, "song")} · ${totalLength(totalSeconds)}"
 }
 
 private fun totalLength(seconds: Double): String {

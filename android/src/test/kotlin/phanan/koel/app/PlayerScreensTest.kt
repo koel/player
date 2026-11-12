@@ -1,11 +1,8 @@
 package phanan.koel.app
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
-import phanan.koel.app.ui.collections.YearInput
 import phanan.koel.app.ui.collections.playlistDetail
-import phanan.koel.app.ui.collections.plainText
 import phanan.koel.app.ui.player.EqualizerGeometry
 import phanan.koel.app.ui.player.Marquee
 import phanan.koel.app.ui.player.PlaybackSettingsFormat
@@ -19,8 +16,8 @@ import phanan.koel.shared.player.RepeatMode
 class CollectionTextTest {
     @Test
     fun playlistDetailNamesTheKindThenCountsSongsAndLength() {
-        assertEquals("Standard playlist • 12 songs • 48 min", playlistDetail(Playlist(id = "1", name = "Mix"), songCount = 12, totalSeconds = 48 * 60.0))
-        assertEquals("Smart playlist • 1 song • 1 hr 2 min", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 1, totalSeconds = 62 * 60.0))
+        assertEquals("Standard playlist · 12 songs · 48 min", playlistDetail(Playlist(id = "1", name = "Mix"), songCount = 12, totalSeconds = 48 * 60.0))
+        assertEquals("Smart playlist · 1 song · 1 hr 2 min", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 1, totalSeconds = 62 * 60.0))
     }
 
     @Test
@@ -29,26 +26,6 @@ class CollectionTextTest {
         assertEquals("Smart playlist", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 0, totalSeconds = 0.0))
     }
 
-    @Test
-    fun yearsKeepFourDigitsAtMost() {
-        assertEquals("1988", YearInput.sanitized("19a88"))
-        assertEquals("2019", YearInput.sanitized("20190"))
-        assertEquals(1985, YearInput.value(" 1985 "))
-        assertNull(YearInput.value("abc"))
-    }
-
-    @Test
-    fun yearsTakeOnlyAsciiDigits() {
-        assertEquals("19", YearInput.sanitized("19٨٨"))
-    }
-
-    @Test
-    fun htmlBecomesPlainParagraphs() {
-        assertEquals(
-            "a-ha is a \"Norwegian\" band.\n\nIt's from Oslo & more.",
-            "<p>a-ha is a &quot;Norwegian&quot; <b>band</b>.</p><br/>\n<br>It&#39;s from Oslo &amp; more.".plainText,
-        )
-    }
 }
 
 class MarqueeTest {

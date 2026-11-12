@@ -3,12 +3,6 @@
 import Testing
 
 struct PodcastAndRadioFormTests {
-    @Test func explainsADuplicateSubscription() {
-        #expect(PodcastActions.addFailureMessage(httpStatus: 409) == "You are already subscribed to this podcast.")
-        #expect(PodcastActions.addFailureMessage(httpStatus: 500) == "Something wrong happened. Please try again.")
-        #expect(PodcastActions.addFailureMessage(httpStatus: nil) == "Something wrong happened. Please try again.")
-    }
-
     @Test func stationDraftNeedsANameAndAStreamURL() {
         var draft = RadioStationDraft()
         draft.name = "Jazz FM"

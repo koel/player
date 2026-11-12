@@ -10,8 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +22,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import phanan.koel.app.audio.ExoPlayerEngine
 import phanan.koel.app.storage.PreferencesKeyValueStore
@@ -38,7 +35,9 @@ import phanan.koel.shared.KoelCore
 import phanan.koel.shared.createKoelCore
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.User
+import phanan.koel.shared.session.AppLaunch
 import phanan.koel.shared.session.AppPhase
+import phanan.koel.shared.session.LaunchSteps
 
 /** App-wide state: which stage of launch the app is in, plus the core and the player. */
 class AppModel(private val context: Context) {
@@ -71,8 +70,18 @@ class AppModel(private val context: Context) {
     /** What the widgets show, saved so they keep showing it after Android closes the app. */
     val widgetSnapshot: StateFlow<WidgetSnapshot> = widgetSnapshotState.asStateFlow()
 
-    private val phaseState = MutableStateFlow(AppPhase.LAUNCHING)
-    val phase: StateFlow<AppPhase> = phaseState.asStateFlow()
+    private val appLaunch = AppLaunch(
+        object : LaunchSteps {
+            override val isScreenShown get() = this@AppModel.isScreenShown
+            override val hasConfirmedUser get() = core.auth.currentUser.value != null
+            override suspend fun prepareLaunch() = core.migrateFlutterData()
+            override suspend fun hasConnection() = this@AppModel.hasConnection()
+            override suspend fun fetchUser() = fetchUserOrEndSession() != null
+            override suspend fun loadData() = core.loadData()
+        },
+    )
+
+    val phase: StateFlow<AppPhase> = appLaunch.phase
 
     val isOffline: Boolean get() = phase.value == AppPhase.OFFLINE
 
@@ -89,16 +98,14 @@ class AppModel(private val context: Context) {
     private val scope = MainScope()
 
     /** True while browsing downloads offline after the connection has come back, so the app can offer to refresh. */
-    val connectionRestored: StateFlow<Boolean> = combine(phaseState, isOnlineState) { phase, isOnline ->
+    val connectionRestored: StateFlow<Boolean> = combine(phase, isOnlineState) { phase, isOnline ->
         phase == AppPhase.OFFLINE && isOnline
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     init {
         watchConnectivity()
         scope.launch {
-            isOnlineState.collect { isOnline ->
-                if (isOnline && phase.value.reconnectsOnceOnline(isScreenShown)) reconnectWhenOnline()
-            }
+            isOnlineState.collect { isOnline -> appLaunch.reconnectIfStranded(isOnline) }
         }
         scope.launch {
             core.player.state
@@ -140,36 +147,17 @@ class AppModel(private val context: Context) {
             }
     }
 
-    private var launching: Deferred<Unit>? = null
-    private var loading: Deferred<Unit>? = null
+    suspend fun launch() = appLaunch.launch()
 
-    /** Callers share one launch, which runs on the app's scope so a caller leaving can't cut it short. */
-    suspend fun launch() = launching.activeOr { checkLogin() }.also { launching = it }.await()
+    suspend fun loadData() = appLaunch.loadData()
 
-    /** Loads the library and moves on to the main screen, or to the login when the server no longer knows the token. */
-    suspend fun loadData() = loading.activeOr { loadLibrary() }.also { loading = it }.await()
+    suspend fun launchWithoutScreen() = appLaunch.launchWithoutScreen()
 
-    private suspend fun checkLogin() {
-        core.migrateFlutterData()
-        val next = when {
-            !hasConnection() -> AppPhase.NO_CONNECTION
-            else -> try {
-                if (fetchUserOrEndSession() == null) AppPhase.LOGIN else AppPhase.LOADING
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                AppPhase.LOADING
-            }
-        }
-        moveOn(from = AppPhase.LAUNCHING, to = next)
-    }
+    fun didLogIn() = appLaunch.didLogIn()
 
-    private suspend fun loadLibrary() {
-        val startedIn = phase.value
-        val isLoggedIn = core.auth.currentUser.value != null || fetchUserOrEndSession() != null
-        if (isLoggedIn) core.loadData()
-        moveOn(from = startedIn, to = if (isLoggedIn) AppPhase.MAIN else AppPhase.LOGIN)
-    }
+    fun goOffline() = appLaunch.goOffline()
+
+    fun reconnect() = appLaunch.reconnect()
 
     /** A token the server rejects logs the core out; this also clears what the app kept for that session, as logging out does. */
     private suspend fun fetchUserOrEndSession(): User? {
@@ -179,60 +167,14 @@ class AppModel(private val context: Context) {
         return user
     }
 
-    /** Leaves [from] only if nothing else, like logging out, has moved the app on in the meantime. */
-    private fun moveOn(from: AppPhase, to: AppPhase) {
-        if (phase.value == from) phaseState.value = to
-    }
-
-    private fun <T> Deferred<T>?.activeOr(start: suspend () -> T): Deferred<T> =
-        this?.takeIf { it.isActive } ?: scope.async { start() }
-
-    /**
-     * Android Auto can start the app with no screen to run the usual launch and library load,
-     * so it runs them itself. While the server fails it offers the downloads and tries again on the next browse.
-     */
-    suspend fun launchWithoutScreen() {
-        if (phase.value == AppPhase.LAUNCHING) launch()
-        val retriesServer = phase.value == AppPhase.OFFLINE && !isScreenShown && hasConnection()
-        if (phase.value != AppPhase.LOADING && !retriesServer) return
-
-        try {
-            loadData()
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            if (phase.value == AppPhase.LOADING && !isScreenShown) goOffline()
-        }
-    }
-
-    fun didLogIn() {
-        phaseState.value = AppPhase.LOADING
-    }
-
-    fun goOffline() {
-        phaseState.value = AppPhase.OFFLINE
-    }
-
-    fun reconnect() {
-        phaseState.value = AppPhase.LAUNCHING
-    }
-
-    /** With a screen, the launch screen takes over from here; Android Auto alone has to launch by itself. */
-    private fun reconnectWhenOnline() {
-        reconnect()
-        if (!isScreenShown) scope.launch { launchWithoutScreen() }
-    }
-
     private val isScreenShown: Boolean
         get() = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
 
     /** Runs on the app's scope, so leaving the screen that started it can't stop it halfway. */
     fun logOut(): Job = scope.launch {
-        launching?.cancel()
-        loading?.cancel()
+        appLaunch.logOut()
         runCatching { core.logout() }
         clearSession()
-        phaseState.value = AppPhase.LOGIN
     }
 
     private suspend fun clearSession() {

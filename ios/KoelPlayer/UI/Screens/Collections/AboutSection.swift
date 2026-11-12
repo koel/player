@@ -1,3 +1,4 @@
+@preconcurrency import Shared
 import SwiftUI
 
 /// An album's wiki or an artist's biography below their songs, collapsed to a few lines.
@@ -8,7 +9,7 @@ struct AboutSection: View {
     @State private var isExpanded = false
 
     var body: some View {
-        let text = html.plainText
+        let text = PlainTextKt.plainText(html)
 
         if !text.isBlank {
             VStack(alignment: .leading, spacing: SectionHeader.contentGap) {

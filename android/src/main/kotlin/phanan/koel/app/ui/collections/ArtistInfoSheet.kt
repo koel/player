@@ -34,6 +34,7 @@ import phanan.koel.app.ui.components.SheetTitle
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Artist
+import phanan.koel.shared.util.plainText
 
 /** The artist's biography, opened from Info in the artist's menu, as on iOS. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -19,4 +19,10 @@ class LibraryTest {
         assertEquals("Unknown Genre", Genre(id = "2", name = "").displayName)
         assertEquals("Unknown Genre", Genre(id = "3", name = "  ").displayName)
     }
+
+    @Test
+    fun playlistsNameTheirKind() {
+        assertEquals("Standard playlist", Playlist(id = "1", name = "Mix").kindLabel)
+        assertEquals("Smart playlist", Playlist(id = "2", name = "Recent", isSmart = true).kindLabel)
+    }
 }

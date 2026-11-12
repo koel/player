@@ -24,7 +24,8 @@ final class AppModel {
     var isNowPlayingPresented = false
     @ObservationIgnored private let mediaControls: SystemMediaControls
     @ObservationIgnored private let widgets: WidgetPublisher
-    @ObservationIgnored private let launches = SingleFlight()
+    @ObservationIgnored private let launchSteps: PhoneLaunchSteps
+    @ObservationIgnored private let appLaunch: AppLaunch
 
     init() {
         AudioSession.configure()
@@ -44,6 +45,12 @@ final class AppModel {
         Task { [downloads = core.downloads] in
             for await _ in downloads.downloadedIds { DownloadsBackupExclusion.apply(in: documents) }
         }
+        launchSteps = PhoneLaunchSteps(core: core, connectivity: connectivity)
+        appLaunch = AppLaunch(steps: launchSteps)
+        launchSteps.app = self
+        Task { [weak self, appLaunch] in
+            for await phase in appLaunch.phase { self?.phase = phase }
+        }
         Task { await reconnectWhenOnline() }
     }
 
@@ -58,65 +65,28 @@ final class AppModel {
     }
 
     func launch() async {
-        await launches.run { [self] in await checkSession() }
+        try? await appLaunch.launch()
     }
 
-    private func checkSession() async {
-        core.migrateFlutterData()
-        #if DEBUG
-        await startUITestSessionIfAsked()
-        #endif
-
-        guard await connectivity.currentStatus() else {
-            phase = .noConnection
-            return
-        }
-
-        do {
-            if try await core.auth.fetchCurrentUser() == nil {
-                showLogin()
-            } else {
-                phase = .loading
-            }
-        } catch {
-            phase = await connectivity.currentStatus() ? .loading : .noConnection
-        }
-    }
-
-    /// Loads the library, checking the login again first when the server failed to confirm it at launch.
     func loadLibrary() async throws {
-        if core.auth.currentUser.value == nil, try await core.auth.fetchCurrentUser() == nil {
-            showLogin()
-            return
-        }
-        try await core.loadData()
-        phase = .main
+        try await appLaunch.loadData()
     }
 
-    /// CarPlay can start the app while the phone stays locked, with no screen to run the usual
-    /// launch and library load.
     func launchWithoutScreen() async {
-        if phase == .launching { await launch() }
-        guard phase == .loading else { return }
-
-        do {
-            try await loadLibrary()
-        } catch {
-            if phase == .loading && !isScreenShown { phase = .offline }
-        }
+        try? await appLaunch.launchWithoutScreen()
     }
 
     func didLogIn() {
-        phase = .loading
+        appLaunch.didLogIn()
     }
 
     func goOffline() {
-        phase = .offline
+        appLaunch.goOffline()
     }
 
     /// Back online after browsing downloads offline: start over to load the library.
     func reconnect() {
-        phase = .launching
+        appLaunch.reconnect()
     }
 
     private func reconnectWhenOnline() async {
@@ -126,44 +96,20 @@ final class AppModel {
     }
 
     func reconnectIfStranded() async {
-        guard connectivity.isOnline, phase.reconnectsOnceOnline(isScreenShown: isScreenShown) else { return }
-        if isScreenShown {
-            reconnect()
-        } else {
-            phase = .launching
-            await launchWithoutScreen()
-        }
+        try? await appLaunch.reconnectIfStranded(isOnline: connectivity.isOnline)
     }
-
-    var isScreenShown: Bool {
-        UIApplication.shared.connectedScenes.contains { scene in
-            scene.session.role == .windowApplication
-                && [.foregroundActive, .foregroundInactive].contains(scene.activationState)
-        }
-    }
-
-    #if DEBUG
-    /// UI tests hand over their mock server's host, and its token to start logged in.
-    private func startUITestSessionIfAsked() async {
-        guard let host = UITestLaunch.host else { return }
-        try? await core.logout()
-        navigator.reset()
-        guard let token = UITestLaunch.token else { return }
-        core.auth.startSession(host: host, apiToken: token, audioToken: token)
-    }
-    #endif
 
     func logOut() async {
+        appLaunch.logOut()
         try? await core.logout()
-        showLogin()
+        forgetScreens()
     }
 
     /// Whoever logs in next starts from Home rather than the previous session's screens.
-    private func showLogin() {
+    fileprivate func forgetScreens() {
         navigator.reset()
         sheet = nil
         isNowPlayingPresented = false
-        phase = .login
     }
 
     /// Now Playing covers the tabs, so it closes for the pushed screen to show.
@@ -176,6 +122,82 @@ final class AppModel {
         isNowPlayingPresented = false
         navigator.focusSearch()
     }
+}
+
+/// What the shared launch asks of the iPhone app.
+private final class PhoneLaunchSteps: NSObject, @preconcurrency LaunchSteps {
+    weak var app: AppModel?
+    private let core: KoelCore
+    private let connectivity: Connectivity
+
+    init(core: KoelCore, connectivity: Connectivity) {
+        self.core = core
+        self.connectivity = connectivity
+    }
+
+    var isScreenShown: Bool {
+        UIApplication.shared.connectedScenes.contains { scene in
+            scene.session.role == .windowApplication
+                && [.foregroundActive, .foregroundInactive].contains(scene.activationState)
+        }
+    }
+
+    var hasConfirmedUser: Bool {
+        core.auth.currentUser.value != nil
+    }
+
+    func __prepareLaunch(completionHandler: @escaping @Sendable ((any Error)?) -> Void) {
+        reply(to: { completionHandler($1) }) { [self] in
+            core.migrateFlutterData()
+            #if DEBUG
+            await startUITestSessionIfAsked()
+            #endif
+        }
+    }
+
+    func __hasConnection(completionHandler: @escaping @Sendable (KotlinBoolean?, (any Error)?) -> Void) {
+        reply(to: completionHandler) { [connectivity] in
+            KotlinBoolean(value: await connectivity.currentStatus())
+        }
+    }
+
+    func __fetchUser(completionHandler: @escaping @Sendable (KotlinBoolean?, (any Error)?) -> Void) {
+        reply(to: completionHandler) { [self] in
+            let isLoggedIn = try await core.auth.fetchCurrentUser() != nil
+            if !isLoggedIn { app?.forgetScreens() }
+            return KotlinBoolean(value: isLoggedIn)
+        }
+    }
+
+    func __loadData(completionHandler: @escaping @Sendable ((any Error)?) -> Void) {
+        reply(to: { completionHandler($1) }) { [core] in
+            try await core.loadData()
+        }
+    }
+
+    private func reply<Value>(
+        to completionHandler: @escaping @Sendable (Value?, (any Error)?) -> Void,
+        with work: @escaping () async throws -> Value
+    ) {
+        Task {
+            do {
+                completionHandler(try await work(), nil)
+            } catch {
+                completionHandler(nil, error)
+            }
+        }
+    }
+
+    #if DEBUG
+    /// UI tests hand over their mock server's host, and its token to start logged in.
+    private func startUITestSessionIfAsked() async {
+        guard let host = UITestLaunch.host else { return }
+        try? await core.logout()
+        app?.navigator.reset()
+        guard let token = UITestLaunch.token else { return }
+        core.auth.startSession(host: host, apiToken: token, audioToken: token)
+    }
+    #endif
 }
 
 #if DEBUG

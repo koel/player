@@ -65,6 +65,7 @@ data class Playlist(
 ) {
     val canEdit: Boolean get() = permissions.edit
     val canDelete: Boolean get() = permissions.delete
+    val kindLabel: String get() = if (isSmart) "Smart playlist" else "Standard playlist"
 }
 
 @Serializable

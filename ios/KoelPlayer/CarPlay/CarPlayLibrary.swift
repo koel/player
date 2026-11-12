@@ -89,7 +89,7 @@ final class CarPlayLibrary: NSObject, CPInterfaceControllerDelegate {
         fill(template) { [weak self, app] in
             try await app.core.playlists.fetchAll()
             return app.core.playlists.playlists.value.map { playlist in
-                self?.item(text: playlist.name, detail: playlist.isSmart ? Playlist.smartKindLabel : nil, artworkUrl: playlist.cover, fallbackSymbol: "music.note.list") {
+                self?.item(text: playlist.name, detail: playlist.isSmart ? playlist.kindLabel : nil, artworkUrl: playlist.cover, fallbackSymbol: "music.note.list") {
                     self?.showPlayables(title: playlist.name) { try await app.core.playables.fetchForPlaylist(playlistId: playlist.id, forceRefresh: false) }
                 }
             }

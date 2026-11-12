@@ -21,14 +21,6 @@ struct PlaylistArtwork: View {
     }
 }
 
-extension Playlist {
-    static let smartKindLabel = "Smart playlist"
-
-    var kindLabel: String {
-        isSmart ? Self.smartKindLabel : "Standard playlist"
-    }
-}
-
 struct PlaylistFolderLabel: View {
     let folder: PlaylistFolder
     let playlistCount: Int

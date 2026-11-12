@@ -132,7 +132,7 @@ struct ArtistBiography: View {
     @State private var hasFailed = false
 
     var body: some View {
-        InfoScroll(isLoading: biography == nil && !hasFailed, isEmpty: biography?.plainText.isBlank ?? hasFailed, emptyTitle: "No artist information available.") {
+        InfoScroll(isLoading: biography == nil && !hasFailed, isEmpty: biography.map(PlainTextKt.plainText)?.isBlank ?? hasFailed, emptyTitle: "No artist information available.") {
             HTMLText(html: biography ?? "")
         }
         .task(id: artistId) {

@@ -46,12 +46,6 @@ struct PodcastActions {
             }
         }
     }
-
-    static func addFailureMessage(httpStatus: Int?) -> String {
-        httpStatus == 409
-            ? "You are already subscribed to this podcast."
-            : "Something wrong happened. Please try again."
-    }
 }
 
 /// Context menu and toolbar items for one podcast.
@@ -116,7 +110,7 @@ struct AddPodcastSheet: View {
             title: "Add Podcast",
             submitLabel: "Add",
             canSubmit: WebUrlKt.isWebUrl(trimmedURL),
-            failureMessage: { PodcastActions.addFailureMessage(httpStatus: $0.httpStatus) },
+            failureMessage: { PodcastAddFailure.shared.message(error: $0.kotlinException) },
             submit: add
         ) {
             TextField("Podcast RSS URL", text: $url)

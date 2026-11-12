@@ -10,7 +10,6 @@ import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.home.seeAll
 import phanan.koel.app.ui.library.LibraryDestination
 import phanan.koel.app.ui.library.letterIndex
-import phanan.koel.app.ui.library.podcastAddFailureMessage
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Song
@@ -34,15 +33,6 @@ class SectionIndexTest {
         assertEquals(2, letterIndex(31f, 15f, 5))
         assertEquals(4, letterIndex(500f, 15f, 5))
         assertNull(letterIndex(10f, 15f, 0))
-    }
-}
-
-class LibraryFormsTest {
-    @Test
-    fun explainsAnAlreadySubscribedPodcast() {
-        assertEquals("You are already subscribed to this podcast.", podcastAddFailureMessage(409))
-        assertEquals("Something wrong happened. Please try again.", podcastAddFailureMessage(500))
-        assertEquals("Something wrong happened. Please try again.", podcastAddFailureMessage(null))
     }
 }
 

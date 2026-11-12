@@ -76,7 +76,6 @@ import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.rememberCollectionLayout
 import phanan.koel.app.ui.components.rememberSortSetting
-import phanan.koel.app.ui.collections.kindLabel
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType

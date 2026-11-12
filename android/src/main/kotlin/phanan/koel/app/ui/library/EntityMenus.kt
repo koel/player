@@ -32,8 +32,6 @@ import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.collections.ArtistInfoSheet
-import phanan.koel.app.ui.collections.YearInput
-import phanan.koel.app.ui.collections.kindLabel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.ConfirmDialog
 import phanan.koel.app.ui.components.FormField
@@ -43,7 +41,6 @@ import phanan.koel.app.ui.components.MenuAction
 import phanan.koel.app.ui.components.PreviewCard
 import phanan.koel.app.ui.components.SheetTitle
 import phanan.koel.app.ui.main.Route
-import phanan.koel.shared.api.HttpResponseException
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Playable
@@ -51,6 +48,8 @@ import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.Podcast
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.session.Feature
+import phanan.koel.shared.ui.PodcastAddFailure
+import phanan.koel.shared.util.YearInput
 import phanan.koel.shared.util.isWebUrl
 
 /** What the menus and swipes do with albums, artists, playlists, podcasts and stations, with iOS's toasts. */
@@ -376,7 +375,7 @@ fun AddPodcastSheet(onDismiss: () -> Unit) {
         onDismiss = onDismiss,
     ) { (url) ->
         if (!url.isWebUrl) throw Exception("Enter a valid http or https address.")
-        runCatching { app.core.podcasts.add(url) }.getOrElse { throw Exception(podcastAddFailureMessage((it as? HttpResponseException)?.statusCode)) }
+        runCatching { app.core.podcasts.add(url) }.getOrElse { throw Exception(PodcastAddFailure.message(it)) }
         app.messages.show("Podcast added")
     }
 }
