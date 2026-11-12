@@ -76,7 +76,11 @@ class ListSort(
 class ListRemoval(val label: String = "Remove", val icon: ImageVector = Icons.Default.RemoveCircleOutline, val onRemove: (Playable) -> Unit)
 
 /** What a list shows when there's nothing in it, and when it couldn't load. */
-class EmptyState(val title: String, val icon: ImageVector = Icons.Default.MusicNote, val description: String? = null, val hint: IconHint? = null)
+class EmptyState(val title: String, val icon: ImageVector = Icons.Default.MusicNote, val description: String? = null, val hint: IconHint? = null) {
+    companion object {
+        val NoSongs = EmptyState("No songs")
+    }
+}
 
 /**
  * A titled screen of songs with a filter, Play and Shuffle on top, pull to refresh, and loading,
@@ -268,7 +272,7 @@ fun SongsScreen() {
     PlayableListScreen(
         title = "All songs",
         playables = songs,
-        empty = EmptyState("No songs"),
+        empty = EmptyState.NoSongs,
         sort = ListSort(
             SortOptions.songs,
             key = "songs",

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,13 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -55,17 +48,14 @@ import kotlinx.coroutines.launch
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkCard
-import phanan.koel.app.ui.components.CollectionLayout
 import phanan.koel.app.ui.components.ConfirmDialog
 import phanan.koel.app.ui.components.FormField
 import phanan.koel.app.ui.components.FormSheet
 import phanan.koel.app.ui.components.ListPlaceholder
-import phanan.koel.app.ui.components.LoadMore
 import phanan.koel.app.ui.components.MenuAction
 import phanan.koel.app.ui.components.MenuItems
 import phanan.koel.app.ui.components.OverflowMenu
 import phanan.koel.app.ui.components.PlaceholderAction
-import phanan.koel.app.ui.components.SortMenu
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.app.ui.components.SwipeAction
 import phanan.koel.app.ui.components.SwipeActions
@@ -74,182 +64,83 @@ import phanan.koel.app.ui.components.rowDivider
 import phanan.koel.app.ui.components.RefreshableListScaffold
 import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.ScreenBottomPadding
-import phanan.koel.app.ui.components.rememberCollectionLayout
-import phanan.koel.app.ui.components.rememberSortSetting
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.Artist
-import phanan.koel.shared.models.ArtistSortField
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
 import phanan.koel.shared.models.SortOptions
-import phanan.koel.shared.ui.SectionIndex
 import phanan.koel.shared.util.pluralized
 
 @Composable
 fun AlbumsScreen() {
     val app = LocalAppModel.current
-    val store = app.core.albums
-    val albums by store.items.collectAsStateWithLifecycle()
-    val hasMore by store.hasMore.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    var sort by rememberSortSetting("albums", SortSetting(store.sortField, store.sortOrder))
-    val loading = rememberLoading { forceRefresh ->
-        if (sort.needsFirstPage(SortSetting(store.sortField, store.sortOrder), store.items.value.isEmpty(), forceRefresh)) store.refresh(sort.field, sort.order)
-    }
-    var layout by rememberCollectionLayout("albums")
+    val actions = remember { EntityActions(app) }
     var menuFor by remember { mutableStateOf<Album?>(null) }
-    val isIndexed = SectionIndex.isShown(albums.size, sort.field == AlbumSortField.NAME)
-    val isSortedByYear = sort.field == AlbumSortField.YEAR
 
     menuFor?.let { AlbumMenuSheet(it) { menuFor = null } }
 
-    RefreshableListScaffold(
+    CollectionListScreen(
         title = "Albums",
-        loading = loading,
-        isEmpty = albums.isEmpty(),
-        placeholder = { ListPlaceholder(loading, "No albums", emptyIcon = Icons.Outlined.AutoAwesomeMotion) },
-        actions = {
-            SortMenu(SortOptions.albums, sort, layout = layout, onLayoutChange = { layout = it }) { new ->
-                sort = new
-                scope.launch { loading.run { store.refresh(new.field, new.order) } }
-            }
-        },
-    ) { topPadding ->
-        when (layout) {
-            CollectionLayout.Grid -> AlbumGridContent(albums, hasMore, isIndexed, isSortedByYear, topPadding, onLongClick = { menuFor = it })
-            CollectionLayout.List -> AlbumListContent(albums, hasMore, isIndexed, isSortedByYear, topPadding, onLongClick = { menuFor = it })
-        }
-    }
-}
-
-@Composable
-private fun BoxScope.AlbumGridContent(
-    albums: List<Album>,
-    hasMore: Boolean,
-    isIndexed: Boolean,
-    isSortedByYear: Boolean,
-    topPadding: Dp,
-    onLongClick: (Album) -> Unit,
-) {
-    val app = LocalAppModel.current
-    val gridState = rememberLazyGridState()
-    LazyVerticalGrid(
-        state = gridState,
-        columns = GridCells.Adaptive(AlbumGrid.minimumCardWidth),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp + if (isIndexed) AlphabetIndexBarWidth else 0.dp,
-            top = topPadding + 8.dp,
-            bottom = ScreenBottomPadding,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(AlbumGrid.spacing),
-        verticalArrangement = Arrangement.spacedBy(AlbumGrid.rowSpacing),
-    ) {
-        items(albums, key = { it.id }) { album ->
+        store = app.core.albums.sortedPaged(),
+        sortOptions = SortOptions.albums,
+        sortKey = "albums",
+        empty = EmptyState("No albums", Icons.Outlined.AutoAwesomeMotion),
+        card = { album, sort ->
             val year = album.year
-            val subtitle = if (isSortedByYear && year != null) "${album.artistName} · $year" else album.artistName
-            ArtworkCard(album.cover, album.name, subtitle = subtitle, size = null, onLongClick = { onLongClick(album) }) {
+            val subtitle = if (isSortedByYear(sort) && year != null) "${album.artistName} · $year" else album.artistName
+            ArtworkCard(album.cover, album.name, subtitle = subtitle, size = null, onLongClick = { menuFor = album }) {
                 app.navigator.push(Route.Album(album.id))
             }
-        }
-        if (hasMore) {
-            item(key = "load-more", span = { GridItemSpan(maxLineSpan) }) {
-                LoadMore(albums.size) { app.core.albums.loadMore() }
-            }
+        },
+    ) { album, sort, modifier ->
+        val year = album.year
+        SwipeActions(leading = listOf(SwipeAction.queue { actions.playLast(album) })) {
+            LibraryRow(
+                title = album.name,
+                subtitle = album.artistName,
+                artwork = { Artwork(album.cover, size = 40.dp) },
+                artworkWidth = 40.dp,
+                trailing = if (isSortedByYear(sort) && year != null) {
+                    { Text(year.toString(), fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText) }
+                } else {
+                    null
+                },
+                onLongClick = { menuFor = album },
+                modifier = modifier,
+            ) { app.navigator.push(Route.Album(album.id)) }
         }
     }
-    if (isIndexed) SideIndex(albums, { it.name }) { gridState.scrollToItem(it) }
 }
 
-/** Flutter's albums list: a small cover, the album and its artist, the year when sorted by it, and a swipe to queue it. */
-@Composable
-private fun BoxScope.AlbumListContent(
-    albums: List<Album>,
-    hasMore: Boolean,
-    isIndexed: Boolean,
-    isSortedByYear: Boolean,
-    topPadding: Dp,
-    onLongClick: (Album) -> Unit,
-) {
-    val app = LocalAppModel.current
-    val actions = remember { EntityActions(app) }
-    val listState = rememberLazyListState()
-    LazyColumn(state = listState, contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
-        items(albums, key = { it.id }) { album ->
-            val year = album.year
-            SwipeActions(leading = listOf(SwipeAction.queue { actions.playLast(album) })) {
-                LibraryRow(
-                    title = album.name,
-                    subtitle = album.artistName,
-                    artwork = { Artwork(album.cover, size = 40.dp) },
-                    artworkWidth = 40.dp,
-                    trailing = if (isSortedByYear && year != null) {
-                        { Text(year.toString(), fontSize = KoelType.footnote.fontSize, color = KoelColors.secondaryText) }
-                    } else {
-                        null
-                    },
-                    onLongClick = { onLongClick(album) },
-                    modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp),
-                ) { app.navigator.push(Route.Album(album.id)) }
-            }
-        }
-        if (hasMore) {
-            item(key = "load-more") { LoadMore(albums.size) { app.core.albums.loadMore() } }
-        }
-    }
-    if (isIndexed) SideIndex(albums, { it.name }) { listState.scrollToItem(it) }
-}
+private fun isSortedByYear(sort: SortSetting) = sort.field == AlbumSortField.YEAR
 
 @Composable
 fun ArtistsScreen() {
     val app = LocalAppModel.current
-    val store = app.core.artists
-    val artists by store.items.collectAsStateWithLifecycle()
-    val hasMore by store.hasMore.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    var sort by rememberSortSetting("artists", SortSetting(store.sortField, store.sortOrder))
-    val loading = rememberLoading { forceRefresh ->
-        if (sort.needsFirstPage(SortSetting(store.sortField, store.sortOrder), store.items.value.isEmpty(), forceRefresh)) store.refresh(sort.field, sort.order)
-    }
-    var menuFor by remember { mutableStateOf<Artist?>(null) }
-    val listState = rememberLazyListState()
     val actions = remember { EntityActions(app) }
-    val isIndexed = SectionIndex.isShown(artists.size, sort.field == ArtistSortField.NAME)
+    var menuFor by remember { mutableStateOf<Artist?>(null) }
 
     menuFor?.let { ArtistMenuSheet(it) { menuFor = null } }
 
-    RefreshableListScaffold(
+    CollectionListScreen(
         title = "Artists",
-        loading = loading,
-        isEmpty = artists.isEmpty(),
-        placeholder = { ListPlaceholder(loading, "No artists", emptyIcon = Icons.Outlined.MicExternalOn) },
-        actions = {
-            SortMenu(SortOptions.artists, sort) { new ->
-                sort = new
-                scope.launch { loading.run { store.refresh(new.field, new.order) } }
-            }
-        },
-    ) { topPadding ->
-        LazyColumn(state = listState, contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
-            items(artists, key = { it.id }) { artist ->
-                SwipeActions(trailing = listOf(SwipeAction.playLast { actions.playLast(artist) })) {
-                    LibraryRow(
-                        title = artist.name,
-                        artwork = { Artwork(artist.imageUrl, size = RowLayout.artworkSize, isCircle = true) },
-                        onLongClick = { menuFor = artist },
-                        modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp),
-                    ) { app.navigator.push(Route.Artist(artist.id)) }
-                }
-            }
-            if (hasMore) {
-                item(key = "load-more") { LoadMore(artists.size) { store.loadMore() } }
-            }
+        store = app.core.artists.sortedPaged(),
+        sortOptions = SortOptions.artists,
+        sortKey = "artists",
+        empty = EmptyState("No artists", Icons.Outlined.MicExternalOn),
+    ) { artist, _, modifier ->
+        SwipeActions(trailing = listOf(SwipeAction.playLast { actions.playLast(artist) })) {
+            LibraryRow(
+                title = artist.name,
+                artwork = { Artwork(artist.imageUrl, size = RowLayout.artworkSize, isCircle = true) },
+                onLongClick = { menuFor = artist },
+                modifier = modifier,
+            ) { app.navigator.push(Route.Artist(artist.id)) }
         }
-        if (isIndexed) SideIndex(artists, { it.name }) { listState.scrollToItem(it) }
     }
 }
 

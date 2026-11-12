@@ -44,7 +44,7 @@ struct GenreDetailView: View {
             retry: { Task { await loadMore() } },
             refresh: refresh
         ) {
-            ContentUnavailableView("No songs", systemImage: "music.note")
+            EmptyState.noSongs
         } footer: {
             NextPageRow(hasMore: nextPage != nil, loadedCount: loadedSongs.count, loadState: loadState, load: loadMore)
         }

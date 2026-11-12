@@ -64,7 +64,7 @@ struct SongsView: View {
         .overlay {
             if !isSearching {
                 ListStateOverlay(isEmpty: songs.isEmpty, loadState: loadState, showsSpinner: false, retry: { Task { await loadMore() } }) {
-                    ContentUnavailableView("No songs", systemImage: "music.note")
+                    EmptyState.noSongs
                 }
             }
         }

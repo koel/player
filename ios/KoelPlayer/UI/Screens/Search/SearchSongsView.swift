@@ -10,28 +10,16 @@ struct SearchSongsView: View {
     @State private var loadState = LoadState()
 
     var body: some View {
-        List {
-            Group {
-                if !playables.isEmpty {
-                    PlayShuffleButtons(playables: playables)
-                }
-
-                PlayableListContent(playables: playables)
-            }
-            .brandListRow()
-        }
-        .overlay { placeholder }
-        .navigationTitle(keywords)
-        .brandList()
-        .navigationBarTitleDisplayMode(.inline)
+        PlayableListScreen(
+            title: keywords,
+            playables: playables,
+            empty: ContentUnavailableView.search(text: keywords),
+            loading: ListLoading(loadState) { Task { await load() } },
+            isFilterable: false,
+            isLargeTitle: false
+        )
         .task { await load() }
         .collect(app.core.playables.live(playables: playables), id: playables.map(\.id)) { playables = $0 }
-    }
-
-    private var placeholder: some View {
-        ListStateOverlay(isEmpty: playables.isEmpty, loadState: loadState, retry: { Task { await load() } }) {
-            ContentUnavailableView.search(text: keywords)
-        }
     }
 
     private func load() async {

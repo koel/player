@@ -13,7 +13,6 @@ private struct RecentlyPlayedList: View {
     let store: RecentlyPlayedStore
 
     @State private var playables: Live<[any Playable]>
-    @State private var filter = ""
     @State private var loadState = LoadState()
 
     init(store: RecentlyPlayedStore) {
@@ -27,40 +26,12 @@ private struct RecentlyPlayedList: View {
     }
 
     var body: some View {
-        let displayed = SortingKt.filtered(playables.value, keywords: filter)
-
-        List {
-            Group {
-                if playables.value.isEmpty, isPending {
-                    LoadingRows()
-                }
-
-                if !displayed.isEmpty {
-                    PlayShuffleButtons(playables: displayed)
-                }
-
-                PlayableListContent(playables: displayed)
-            }
-            .brandListRow()
-        }
-        .overlay {
-            ListStateOverlay(
-                isEmpty: playables.value.isEmpty,
-                isLoading: isPending,
-                hasFailed: loadState.hasFailed,
-                showsSpinner: false,
-                retry: { Task { await fetch() } }
-            ) {
-                ContentUnavailableView(
-                    "No recently played songs",
-                    systemImage: "clock",
-                    description: Text("You have not played any songs yet.")
-                )
-            }
-        }
-        .filterable(text: $filter, matchesNothing: !playables.value.isEmpty && displayed.isEmpty, isShown: !playables.value.isEmpty || isPending)
-        .navigationTitle("Recently Played")
-        .brandList()
+        PlayableListScreen(
+            title: "Recently Played",
+            playables: playables.value,
+            empty: EmptyState(title: "No recently played songs", systemImage: "clock", description: Text("You have not played any songs yet.")),
+            loading: ListLoading(isPending: isPending, hasFailed: loadState.hasFailed) { Task { await fetch() } }
+        )
         .task {
             if !store.loaded.value.boolValue { await fetch() }
         }

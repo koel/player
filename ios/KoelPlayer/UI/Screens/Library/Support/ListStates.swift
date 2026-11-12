@@ -108,3 +108,16 @@ extension ListStateOverlay {
         )
     }
 }
+
+/// What a list shows when it has nothing in it.
+struct EmptyState: View {
+    let title: String
+    var systemImage = "music.note"
+    var description: Text?
+
+    static var noSongs: EmptyState { EmptyState(title: "No songs") }
+
+    var body: some View {
+        ContentUnavailableView(title, systemImage: systemImage, description: description)
+    }
+}

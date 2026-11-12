@@ -3,121 +3,30 @@ import SwiftUI
 
 struct AlbumsView: View {
     @Environment(AppModel.self) private var app
-    @State private var albums: [Album] = []
-    @State private var hasMore = true
-    @State private var sort: SortSetting?
-    @State private var loadState = LoadState()
     @State private var containerWidth: CGFloat = 0
     @State private var editingAlbum: Album?
-    @State private var layout = CollectionLayout.remembered(for: Self.layoutKey)
-
-    private static let sortKey = "albums.sort"
-    private static let layoutKey = "albums"
-
-    private var store: AlbumStore { app.core.albums }
-
-    private var currentSort: SortSetting {
-        sort ?? SortSetting.remembered(for: Self.sortKey, default: SortSetting(field: store.sortField, order: store.sortOrder))
-    }
-
-    private var isIndexed: Bool {
-        SectionIndex.shared.isShown(itemCount: Int32(albums.count), isSortedByName: currentSort.field == AlbumSortField.shared.NAME)
-    }
-
-    private var isSortedByYear: Bool { currentSort.field == AlbumSortField.shared.YEAR }
-
-    private var grid: some View {
-        let gridLayout = GridLayout(containerWidth: containerWidth)
-
-        return ScrollViewReader { scroller in
-            ScrollView {
-                AlbumGrid(albums: albums, layout: gridLayout, showsYear: isSortedByYear) { editingAlbum = $0 }
-                    .padding(.vertical, gridLayout.padding)
-
-                NextPageRow(hasMore: hasMore, loadedCount: albums.count, loadState: loadState, load: loadMore)
-                    .padding()
-            }
-            .overlay(alignment: .trailing) {
-                if isIndexed {
-                    let sections = SectionIndex.shared.sections(albums, name: \.name)
-                    AlphabetIndexBar(letters: sections.map(\.letter)) { letter in
-                        guard let first = sections.first(where: { $0.letter == letter })?.items.first else { return }
-                        scroller.scrollTo(first.id, anchor: .top)
-                    }
-                }
-            }
-        }
-    }
-
-    private var list: some View {
-        List {
-            Group {
-                if isIndexed {
-                    ForEach(SectionIndex.shared.sections(albums, name: \.name)) { section in
-                        Section {
-                            rows(section.items)
-                        }
-                        .sectionIndexLabel(section.letter)
-                    }
-                } else {
-                    rows(albums)
-                }
-
-                NextPageRow(hasMore: hasMore, loadedCount: albums.count, loadState: loadState, load: loadMore)
-            }
-            .brandListRow()
-        }
-    }
-
-    private func rows(_ albums: [Album]) -> some View {
-        ForEach(albums, id: \.id) { album in
-            AlbumRow(album: album, showsYear: isSortedByYear) { editingAlbum = album }
-        }
-    }
 
     var body: some View {
-        Group {
-            switch layout {
-            case .grid: grid
-            case .list: list
-            }
+        CollectionListScreen(
+            title: "Albums",
+            store: app.core.albums,
+            sortOptions: SortOptions.shared.albums,
+            sortKey: "albums.sort",
+            layoutKey: "albums",
+            empty: EmptyState(title: "No albums", systemImage: "square.stack")
+        ) { album, sort in
+            AlbumRow(album: album, showsYear: isSortedByYear(sort)) { editingAlbum = album }
+        } grid: { albums, sort in
+            let gridLayout = GridLayout(containerWidth: containerWidth)
+            AlbumGrid(albums: albums, layout: gridLayout, showsYear: isSortedByYear(sort)) { editingAlbum = $0 }
+                .padding(.vertical, gridLayout.padding)
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { containerWidth = $0 }
-        .navigationTitle("Albums")
-        .brandList()
-        .refreshable { await refresh() }
-        .toolbar {
-            SortToolbarItem(options: SortOptions.shared.albums, sort: currentSort, rememberKey: Self.sortKey, layout: $layout) { setting in
-                sort = setting
-                Task { await refresh() }
-            }
-        }
-        .overlay {
-            ListStateOverlay(isEmpty: albums.isEmpty, loadState: loadState, retry: { Task { await loadMore() } }) {
-                ContentUnavailableView("No albums", systemImage: "square.stack")
-            }
-        }
         .albumEditSheet($editingAlbum)
-        .onChange(of: layout) { _, newLayout in newLayout.remember(for: Self.layoutKey) }
-        .task {
-            for await next in store.items { albums = next }
-        }
-        .task {
-            for await next in store.hasMore { hasMore = next.boolValue }
-        }
-        .task {
-            if store.items.value.isEmpty { await refresh() }
-        }
     }
 
-    private func loadMore() async {
-        await loadState.load { try await store.loadMore() }
-    }
-
-    private func refresh() async {
-        await loadState.refresh(hasItems: !albums.isEmpty) {
-            try await store.refresh(sortField: currentSort.field, sortOrder: currentSort.order)
-        }
+    private func isSortedByYear(_ sort: SortSetting) -> Bool {
+        sort.field == AlbumSortField.shared.YEAR
     }
 }
 

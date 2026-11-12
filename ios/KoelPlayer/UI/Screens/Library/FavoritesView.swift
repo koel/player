@@ -4,69 +4,26 @@ import SwiftUI
 struct FavoritesView: View {
     @Environment(AppModel.self) private var app
     @State private var favorites: [any Playable] = []
-    @State private var sort: SortSetting?
-    @State private var query = ""
     @State private var loadState = LoadState()
 
-    private static let sortKey = "favorites.sort"
-
-    private var supportsCustomOrder: Bool {
-        app.core.session.supports(feature: .customFavoritesOrder)
-    }
-
     private var sortOptions: [SortOption] {
-        SortOptions.shared.favorites(supportsCustomOrder: supportsCustomOrder)
-    }
-
-    private var currentSort: SortSetting {
-        sort ?? SortSetting.remembered(
-            for: Self.sortKey,
-            among: sortOptions,
-            default: SortSetting(field: sortOptions[0].field, order: .asc)
-        )
-    }
-
-    private var displayedSongs: [any Playable] {
-        SortingKt.filtered(SortingKt.sorted(favorites, field: currentSort.field, order: currentSort.order), keywords: query)
+        SortOptions.shared.favorites(supportsCustomOrder: app.core.session.supports(feature: .customFavoritesOrder))
     }
 
     var body: some View {
-        let displayedSongs = displayedSongs
-
-        List {
-            Group {
-                if favorites.isEmpty, loadState.isPending {
-                    LoadingRows()
-                }
-
-                if !favorites.isEmpty {
-                    PlayShuffleButtons(playables: displayedSongs)
-                }
-
-                PlayableListContent(
-                    playables: displayedSongs,
-                    isSortedByTitle: currentSort.field == PlayableSortField.shared.TITLE,
-                    removal: unfavoriteAction
-                )
-            }
-            .brandListRow()
-        }
-        .navigationTitle("Favorites")
-        .brandList()
-        .filterable(text: $query, matchesNothing: !favorites.isEmpty && displayedSongs.isEmpty, isShown: !favorites.isEmpty || loadState.isPending)
-        .refreshable { await fetch(forceRefresh: true) }
-        .toolbar {
-            SortToolbarItem(options: sortOptions, sort: currentSort, rememberKey: Self.sortKey) { sort = $0 }
-        }
-        .overlay {
-            ListStateOverlay(isEmpty: favorites.isEmpty, loadState: loadState, showsSpinner: false, retry: { Task { await fetch() } }) {
-                ContentUnavailableView(
-                    "No favorites",
-                    systemImage: "heart",
-                    description: Text("Tap the \(Image(systemName: "heart")) icon in a song’s menu to mark it as favorite.")
-                )
-            }
-        }
+        PlayableListScreen(
+            title: "Favorites",
+            playables: favorites,
+            empty: EmptyState(
+                title: "No favorites",
+                systemImage: "heart",
+                description: Text("Tap the \(Image(systemName: "heart")) icon in a song’s menu to mark it as favorite.")
+            ),
+            loading: ListLoading(loadState) { Task { await fetch() } },
+            refresh: { await fetch(forceRefresh: true) },
+            sort: ListSort(options: sortOptions, key: "favorites.sort", fallback: SortSetting(field: sortOptions[0].field, order: .asc)),
+            removal: unfavoriteAction
+        )
         .task {
             for await next in app.core.favorites.items { favorites = next }
         }

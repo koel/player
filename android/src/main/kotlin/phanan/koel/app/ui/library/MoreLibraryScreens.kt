@@ -143,7 +143,7 @@ fun GenreScreen(genreId: String, name: String) {
             }
             item(key = "filter") { FilterField(filter, { filter = it }) }
         }
-        playableListStates(songs.isEmpty(), loading, emptyTitle = "No songs", filter = filter, hasNoResults = shown.isEmpty())
+        playableListStates(songs.isEmpty(), loading, emptyTitle = EmptyState.NoSongs.title, filter = filter, hasNoResults = shown.isEmpty())
         items(shown, key = { it.id }) { song ->
             PlayableRow(song, modifier = Modifier.padding(end = if (songIndex != null) AlphabetIndexBarWidth else 0.dp))
         }
@@ -311,7 +311,7 @@ fun ArtistSongsScreen(artistId: String) {
     PlayableListScreen(
         title = artist?.name ?: "Songs",
         playables = songs,
-        empty = EmptyState("No songs"),
+        empty = EmptyState.NoSongs,
         load = { app.core.playables.fetchForArtist(artistId, forceRefresh = true) },
         sort = ListSort(SortOptions.artistSongs, "artist.sort", SortSetting(PlayableSortField.TITLE, SortOrder.ASC)),
         isLargeTitle = false,
@@ -326,7 +326,7 @@ fun SearchSongsScreen(keywords: String) {
     PlayableListScreen(
         title = keywords,
         playables = songs,
-        empty = EmptyState("No songs"),
+        empty = EmptyState.NoSongs,
         load = { songs = app.core.search.searchPlayables(keywords) },
         filterPrompt = null,
         isLargeTitle = false,

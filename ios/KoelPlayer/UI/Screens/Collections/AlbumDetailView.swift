@@ -44,7 +44,7 @@ struct AlbumDetailView: View {
             retry: { Task { await load() } },
             refresh: { await load(forceRefresh: true) }
         ) {
-            ContentUnavailableView("No songs", systemImage: "music.note")
+            EmptyState.noSongs
         } footer: {
             AboutSection(title: "About", html: info?.information ?? "")
                 .padding(.top, SectionHeader.sectionGap)

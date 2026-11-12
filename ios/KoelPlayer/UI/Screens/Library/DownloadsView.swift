@@ -10,13 +10,9 @@ struct DownloadsView: View {
 }
 
 private struct DownloadsList: View {
-    private static let sortKey = "downloads.sort"
-
     let downloads: DownloadStore
 
     @State private var playables: Live<[any Playable]>
-    @State private var filter = ""
-    @State private var sort = SortSetting.remembered(for: Self.sortKey, default: SortSetting(field: PlayableSortField.shared.TITLE, order: .asc))
     @State private var isConfirmingRemoveAll = false
 
     init(downloads: DownloadStore) {
@@ -24,36 +20,21 @@ private struct DownloadsList: View {
         _playables = State(initialValue: Live(downloads.playables))
     }
 
-    private var displayed: [any Playable] {
-        SortingKt.filtered(SortingKt.sorted(playables.value, field: sort.field, order: sort.order), keywords: filter)
-    }
-
     var body: some View {
-        let displayed = displayed
-
-        List {
-            Group {
-                if !displayed.isEmpty {
-                    PlayShuffleButtons(playables: displayed)
-                }
-
-                PlayableListContent(playables: displayed, isSortedByTitle: sort.field == PlayableSortField.shared.TITLE) { playable in
-                    PlayableRow.Removal(title: "Remove", systemImage: "minus.circle") { downloads.remove(playable: playable) }
-                }
+        PlayableListScreen(
+            title: "Downloaded",
+            playables: playables.value,
+            empty: EmptyState(
+                title: "No downloaded songs",
+                systemImage: "arrow.down.circle",
+                description: Text("Tap the \(Image(systemName: "arrow.down.circle")) icon next to a song to download it for offline playback.")
+            ),
+            sort: ListSort(options: SortOptions.shared.songs, key: "downloads.sort", fallback: SortSetting(field: PlayableSortField.shared.TITLE, order: .asc)),
+            removal: { playable in
+                PlayableRow.Removal(title: "Remove", systemImage: "minus.circle") { downloads.remove(playable: playable) }
             }
-            .brandListRow()
-        }
-        .overlay {
-            if playables.value.isEmpty {
-                NoDownloadsView()
-            }
-        }
-        .filterable(text: $filter, matchesNothing: !playables.value.isEmpty && displayed.isEmpty, isShown: !playables.value.isEmpty)
-        .navigationTitle("Downloaded")
-        .brandList()
-        .toolbar {
-            if !playables.value.isEmpty {
-                SortToolbarItem(options: SortOptions.shared.songs, sort: sort, rememberKey: Self.sortKey) { sort = $0 }
+        ) { isEmpty in
+            if !isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Remove all", systemImage: "arrow.down.circle.dotted", role: .destructive) {
                         isConfirmingRemoveAll = true
@@ -62,16 +43,6 @@ private struct DownloadsList: View {
             }
         }
         .removeAllDownloadsConfirmation(isPresented: $isConfirmingRemoveAll)
-    }
-}
-
-private struct NoDownloadsView: View {
-    var body: some View {
-        ContentUnavailableView {
-            Label("No downloaded songs", systemImage: "arrow.down.circle")
-        } description: {
-            Text("Tap the \(Image(systemName: "arrow.down.circle")) icon next to a song to download it for offline playback.")
-        }
     }
 }
 
