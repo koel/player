@@ -20,7 +20,7 @@ data class AlbumInfo(val information: String, val tracks: List<AlbumTrack>)
 /** [biography] is HTML, empty when the server has no information source configured. */
 data class ArtistInfo(val biography: String)
 
-class MediaInfoStore internal constructor(private val api: ApiClient) {
+class MediaInfoStore internal constructor(private val api: ApiClient) : Resettable() {
     private val albumInfos = mutableMapOf<String, AlbumInfo>()
     private val artistInfos = mutableMapOf<String, ArtistInfo>()
     private val waveforms = mutableMapOf<String, List<Double>>()
@@ -57,14 +57,14 @@ class MediaInfoStore internal constructor(private val api: ApiClient) {
                 val json = api.get("songs/$songId/waveform") as? JsonObject
                 (json?.get("waveform") as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.doubleOrNull }
             } catch (error: HttpResponseException) {
-                if (error.statusCode !in 400..499) throw error
+                if (!error.isClientError) throw error
                 emptyList()
             }
             levels.also { waveforms[songId] = it }
         }
     }
 
-    internal fun reset() {
+    override fun reset() {
         albumInfos.clear()
         artistInfos.clear()
         waveforms.clear()

@@ -1,5 +1,11 @@
 package phanan.koel.shared.session
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import phanan.koel.shared.json.FlexibleBooleanSerializer
+import phanan.koel.shared.json.FlexibleIntSerializer
+import phanan.koel.shared.json.FlexibleStringSerializer
+
 data class ServerInfo(
     val version: SemanticVersion,
     val cdnUrl: String?,
@@ -10,6 +16,29 @@ data class ServerInfo(
 ) {
     fun supports(feature: Feature): Boolean = version >= feature.minimumVersion
 }
+
+/** The server facts in `GET /data`. */
+@Serializable
+internal data class ServerInfoPayload(
+    @SerialName("current_version") @Serializable(FlexibleStringSerializer::class) val currentVersion: String = "",
+    @SerialName("cdn_url") val cdnUrl: String? = null,
+    @Serializable(FlexibleBooleanSerializer::class) val transcoding: Boolean = false,
+    @SerialName("use_last_fm") @Serializable(FlexibleBooleanSerializer::class) val useLastFm: Boolean = false,
+    @SerialName("song_count") @Serializable(FlexibleIntSerializer::class) val songCount: Int? = null,
+    @SerialName("koel_plus") val koelPlus: KoelPlusPayload? = null,
+) {
+    fun toServerInfo() = ServerInfo(
+        version = SemanticVersion.parse(currentVersion),
+        cdnUrl = cdnUrl,
+        transcoding = transcoding,
+        useLastFm = useLastFm,
+        songCount = songCount ?: 0,
+        koelPlus = koelPlus?.active ?: false,
+    )
+}
+
+@Serializable
+internal data class KoelPlusPayload(@Serializable(FlexibleBooleanSerializer::class) val active: Boolean = false)
 
 enum class Feature(internal val minimumVersion: SemanticVersion) {
     PODCASTS(SemanticVersion(7, 0, 0)),

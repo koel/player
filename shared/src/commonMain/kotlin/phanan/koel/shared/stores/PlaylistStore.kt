@@ -1,9 +1,7 @@
 package phanan.koel.shared.stores
 
 import phanan.koel.shared.onMain
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -16,21 +14,23 @@ import phanan.koel.shared.models.Playlist
 class PlaylistStore internal constructor(
     private val api: ApiClient,
     private val playableStore: PlayableStore,
-) {
-    private val playlistsState = MutableStateFlow<List<Playlist>>(emptyList())
-    val playlists: StateFlow<List<Playlist>> = playlistsState.asStateFlow()
+) : Resettable() {
+    private val vault = Vault<Playlist> { it.id }
+    private val list = vault.liveList()
 
-    private val standardPlaylistsState = MutableStateFlow<List<Playlist>>(emptyList())
+    val playlists: StateFlow<List<Playlist>> = list.items
 
     /** Playlists whose songs can be added or removed by hand, i.e. not smart ones. */
-    val standardPlaylists: StateFlow<List<Playlist>> = standardPlaylistsState.asStateFlow()
+    val standardPlaylists: StateFlow<List<Playlist>> = list.filtered { !it.isSmart }
 
-    fun byId(id: String): Playlist? = playlistsState.value.firstOrNull { it.id == id }
+    fun byId(id: String): Playlist? = vault[id]
 
-    internal fun seed(playlists: List<Playlist>) = publish(playlists)
+    internal fun seed(playlists: List<Playlist>) {
+        list.ids = vault.replaceAll(playlists).map(Playlist::id)
+    }
 
     @Throws(Exception::class)
-    suspend fun fetchAll() = onMain { publish(api.getList("playlists", Playlist.serializer())) }
+    suspend fun fetchAll() = onMain { seed(api.getList("playlists", Playlist.serializer())) }
 
     @Throws(Exception::class)
     suspend fun addToPlaylist(playables: List<Playable>, playlist: Playlist): Unit = onMain {
@@ -51,7 +51,7 @@ class PlaylistStore internal constructor(
         api.post("playlist-folders/$folderId/playlists", buildJsonObject {
             put("playlists", JsonArray(listOf(JsonPrimitive(playlist.id))))
         })
-        replace(playlist.id) { it.copy(folderId = folderId) }
+        vault.update(playlist.id) { it.copy(folderId = folderId) }
     }
 
     @Throws(Exception::class)
@@ -62,8 +62,8 @@ class PlaylistStore internal constructor(
             if (folderId != null) put("folder_id", folderId)
         })
 
-        val playlist = KoelJson.decodeFromJsonElement(Playlist.serializer(), json)
-        publish(playlistsState.value + playlist)
+        val playlist = vault.sync(KoelJson.decodeFromJsonElement(Playlist.serializer(), json))
+        list.append(listOf(playlist.id))
         playlist
     }
 
@@ -75,36 +75,21 @@ class PlaylistStore internal constructor(
             put("folder_id", folderId)
             playlist.rules?.let { put("rules", it) }
         })
-        replace(playlist.id) { it.copy(name = name, description = description, folderId = folderId) }
+        vault.update(playlist.id) { it.copy(name = name, description = description, folderId = folderId) }
     }
 
     /** Removes the playlist right away, and puts it back if the server refuses. */
     @Throws(Exception::class)
     suspend fun remove(playlist: Playlist): Unit = onMain {
-        val before = playlistsState.value
-        publish(before.filterNot { it.id == playlist.id })
-
-        try {
-            api.delete("playlists/${playlist.id}")
-        } catch (error: Exception) {
-            val index = before.indexOfFirst { it.id == playlist.id }.coerceAtLeast(0)
-            val current = playlistsState.value
-            publish(current.take(index) + playlist + current.drop(index))
-            throw error
-        }
-
+        list.removeOptimistically(playlist.id) { api.delete("playlists/${playlist.id}") }
+        vault.remove(playlist.id)
         playableStore.forgetPlaylist(playlist.id)
     }
 
-    internal fun reset() = publish(emptyList())
-
-    private fun publish(playlists: List<Playlist>) {
-        playlistsState.value = playlists
-        standardPlaylistsState.value = playlists.filterNot(Playlist::isSmart)
+    override fun reset() {
+        list.ids = emptyList()
+        vault.clear()
     }
-
-    private fun replace(id: String, transform: (Playlist) -> Playlist) =
-        publish(playlistsState.value.map { if (it.id == id) transform(it) else it })
 
     private fun requireStandard(playlist: Playlist) =
         require(!playlist.isSmart) { "Smart playlists can't be changed by hand." }

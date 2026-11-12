@@ -3,8 +3,6 @@ package phanan.koel.shared.stores
 import phanan.koel.shared.onMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import phanan.koel.shared.api.ApiClient
@@ -14,7 +12,7 @@ import phanan.koel.shared.models.Podcast
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
 
-class PodcastStore internal constructor(private val api: ApiClient) {
+class PodcastStore internal constructor(private val api: ApiClient) : Resettable() {
     internal val vault = Vault<Podcast> { it.id }
     private val list = vault.liveList()
 
@@ -23,7 +21,7 @@ class PodcastStore internal constructor(private val api: ApiClient) {
 
     fun byId(id: String): Podcast? = vault[id]
 
-    fun observe(id: String): Flow<Podcast?> = vault.entities.map { it[id] }.distinctUntilChanged()
+    fun observe(id: String): Flow<Podcast?> = vault.observe(id)
 
     @Throws(Exception::class)
     suspend fun fetchAll(): Unit = onMain {
@@ -40,33 +38,13 @@ class PodcastStore internal constructor(private val api: ApiClient) {
 
     @Throws(Exception::class)
     suspend fun toggleFavorite(podcast: Podcast): Unit = onMain {
-        val wasFavorite = vault[podcast.id]?.favorite ?: podcast.favorite
-        vault.update(podcast.id) { it.copy(favorite = !wasFavorite) }
-
-        try {
-            api.post("favorites/toggle", buildJsonObject {
-                put("type", "podcast")
-                put("id", podcast.id)
-            })
-        } catch (error: Exception) {
-            vault.update(podcast.id) { it.copy(favorite = wasFavorite) }
-            throw error
-        }
+        api.toggleFavorite(vault, podcast, "podcast", Podcast::favorite) { copy(favorite = it) }
     }
 
     /** Removes the podcast right away, and puts it back if the server refuses. */
     @Throws(Exception::class)
     suspend fun unsubscribe(podcast: Podcast): Unit = onMain {
-        val index = list.ids.indexOf(podcast.id).coerceAtLeast(0)
-        list.remove(podcast.id)
-
-        try {
-            api.delete("podcasts/${podcast.id}/subscriptions")
-        } catch (error: Exception) {
-            list.insert(index, podcast.id)
-            throw error
-        }
-
+        list.removeOptimistically(podcast.id) { api.delete("podcasts/${podcast.id}/subscriptions") }
         vault.remove(podcast.id)
     }
 
@@ -80,9 +58,7 @@ class PodcastStore internal constructor(private val api: ApiClient) {
 
     @Throws(Exception::class)
     suspend fun resolve(id: String, forceRefresh: Boolean = false): Podcast = onMain {
-        val cached = vault[id]
-        if (cached != null && !forceRefresh) return@onMain cached
-        vault.sync(api.get("podcasts/$id", Podcast.serializer()))
+        vault.resolve(id, forceRefresh) { api.get("podcasts/$id", Podcast.serializer()) }
     }
 
     /** The saved playback position of the episode in seconds, or 0 when unknown. */
@@ -97,7 +73,9 @@ class PodcastStore internal constructor(private val api: ApiClient) {
         }
     }
 
-    internal fun reset() {
+    internal fun sync(podcasts: List<Podcast>): List<Podcast> = vault.sync(podcasts)
+
+    override fun reset() {
         list.ids = emptyList()
         vault.clear()
     }

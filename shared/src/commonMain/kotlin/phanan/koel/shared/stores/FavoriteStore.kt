@@ -17,7 +17,7 @@ import phanan.koel.shared.models.Playable
 class FavoriteStore internal constructor(
     private val api: ApiClient,
     private val playables: PlayableStore,
-) {
+) : Resettable() {
     private val list = playables.vault.liveList()
     val items: StateFlow<List<Playable>> = list.items
 
@@ -48,7 +48,7 @@ class FavoriteStore internal constructor(
         }
     }
 
-    internal fun reset() {
+    override fun reset() {
         list.ids = emptyList()
         loaded = false
     }

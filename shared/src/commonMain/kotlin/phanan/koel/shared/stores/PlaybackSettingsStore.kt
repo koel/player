@@ -28,7 +28,7 @@ class PlaybackSettingsStore internal constructor(
     private val preferences: Preferences,
     private val scope: CoroutineScope,
     private val syncDelay: Duration = 500.milliseconds,
-) {
+) : Resettable() {
     private val equalizerState = MutableStateFlow(preferences.equalizer ?: Equalizer.default)
     val equalizer: StateFlow<EqualizerPreset> = equalizerState.asStateFlow()
 
@@ -140,7 +140,7 @@ class PlaybackSettingsStore internal constructor(
         }
     }
 
-    internal fun reset() {
+    override fun reset() {
         pendingSyncs.values.forEach(Job::cancel)
         pendingSyncs.clear()
         preferences.unsyncedPlaybackSettings = emptySet()

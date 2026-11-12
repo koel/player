@@ -18,7 +18,12 @@ class SearchStoreTest {
     private val playables = PlayableStore(h.api)
     private val albums = AlbumStore(h.api, playables)
     private val artists = ArtistStore(h.api, playables, albums)
-    private val store = SearchStore(h.api, playables, albums, artists, h.preferences)
+    private val podcasts = PodcastStore(h.api)
+    private val radioStations = RadioStationStore(h.api)
+    private val store = searchStore(h.preferences)
+
+    private fun searchStore(preferences: Preferences) =
+        SearchStore(h.api, playables, albums, artists, podcasts, radioStations, preferences)
 
     private fun excerpts(withPodcastsAndRadio: Boolean = true) = buildJsonObject {
         put("songs", JsonArray(listOf(Fixtures.song("s1"), Fixtures.episode("e1"))))
@@ -44,6 +49,8 @@ class SearchStoreTest {
         assertEquals(result.playables.first(), playables.byId("s1"))
         assertEquals(result.albums.single(), albums.byId("al1"))
         assertEquals(result.artists.single(), artists.byId("ar1"))
+        assertEquals(result.podcasts.single(), podcasts.byId("p1"))
+        assertEquals(result.radioStations.single(), radioStations.byId("r1"))
     }
 
     @Test
@@ -75,10 +82,14 @@ class SearchStoreTest {
 
         store.searchExcerpts("jazz")
         albums.toggleFavorite(albums.byId("al1")!!)
+        podcasts.toggleFavorite(podcasts.byId("p1")!!)
+        radioStations.toggleFavorite(radioStations.byId("r1")!!)
         val cached = store.searchExcerpts("jazz")
         store.searchExcerpts("rock")
 
         assertTrue(cached.albums.single().favorite)
+        assertTrue(cached.podcasts.single().favorite)
+        assertTrue(cached.radioStations.single().favorite)
         assertEquals(listOf("search?q=jazz", "search?q=rock"), h.requestsTo(HttpMethod.Get, "search").map { it.path })
     }
 
@@ -146,7 +157,7 @@ class SearchStoreTest {
     fun recentSearchesSurviveARestart() {
         store.rememberSearch("kamelot")
 
-        val nextLaunch = SearchStore(h.api, playables, albums, artists, Preferences(h.keyValueStore))
+        val nextLaunch = searchStore(Preferences(h.keyValueStore))
 
         assertEquals(listOf("kamelot"), nextLaunch.recentSearches.value)
     }
@@ -158,6 +169,6 @@ class SearchStoreTest {
         store.reset()
 
         assertEquals(emptyList(), store.recentSearches.value)
-        assertEquals(emptyList(), SearchStore(h.api, playables, albums, artists, Preferences(h.keyValueStore)).recentSearches.value)
+        assertEquals(emptyList(), searchStore(Preferences(h.keyValueStore)).recentSearches.value)
     }
 }

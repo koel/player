@@ -89,6 +89,6 @@ fun ErrorAlert(message: String, onDismiss: () -> Unit) {
     )
 }
 
-/** What to tell the user when a login request fails; a 401 means the credentials were wrong. */
+/** What to tell the user when a login request fails. */
 fun authErrorMessage(error: Throwable, whenUnauthorized: String, otherwise: String): String =
-    if ((error as? HttpResponseException)?.statusCode == 401) whenUnauthorized else otherwise
+    if ((error as? HttpResponseException)?.isUnauthorized == true) whenUnauthorized else otherwise

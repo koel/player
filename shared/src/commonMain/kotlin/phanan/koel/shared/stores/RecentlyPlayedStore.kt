@@ -10,7 +10,7 @@ import phanan.koel.shared.models.Playable
 class RecentlyPlayedStore internal constructor(
     private val api: ApiClient,
     private val playables: PlayableStore,
-) {
+) : Resettable() {
     private val list = playables.vault.liveList()
 
     /** Most recently played first. */
@@ -39,7 +39,7 @@ class RecentlyPlayedStore internal constructor(
         list.ids = (list.ids + snapshot.map(Playable::id)).distinct()
     }
 
-    internal fun reset() {
+    override fun reset() {
         list.ids = emptyList()
         loadedState.value = false
     }

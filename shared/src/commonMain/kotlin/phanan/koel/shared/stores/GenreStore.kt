@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.Genre
 
-class GenreStore internal constructor(private val api: ApiClient) {
+class GenreStore internal constructor(private val api: ApiClient) : Resettable() {
     private val vault = Vault<Genre> { it.id }
     private val list = vault.liveList()
 
@@ -21,7 +21,7 @@ class GenreStore internal constructor(private val api: ApiClient) {
         genres
     }
 
-    internal fun reset() {
+    override fun reset() {
         list.ids = emptyList()
         vault.clear()
     }

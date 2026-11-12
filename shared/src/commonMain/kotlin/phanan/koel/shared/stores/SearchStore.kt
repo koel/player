@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.jsonObject
 import phanan.koel.shared.api.ApiClient
+import phanan.koel.shared.json.array
 import phanan.koel.shared.json.decodeList
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
@@ -28,8 +29,10 @@ class SearchStore internal constructor(
     private val playableStore: PlayableStore,
     private val albumStore: AlbumStore,
     private val artistStore: ArtistStore,
+    private val podcastStore: PodcastStore,
+    private val radioStationStore: RadioStationStore,
     private val preferences: Preferences,
-) {
+) : Resettable() {
     private val excerptCache = mutableMapOf<String, SearchResult>()
     private val playableCache = mutableMapOf<String, List<Playable>>()
 
@@ -61,11 +64,11 @@ class SearchStore internal constructor(
 
         val response = api.get("search?q=${keywords.encodeURLParameter()}").jsonObject
         val result = SearchResult(
-            playables = playableStore.sync(response.decodeList("songs", Playable.serializer())),
+            playables = playableStore.sync(response.array("songs")),
             artists = artistStore.sync(response.decodeList("artists", Artist.serializer())),
             albums = albumStore.sync(response.decodeList("albums", Album.serializer())),
-            podcasts = response.decodeList("podcasts", Podcast.serializer()),
-            radioStations = response.decodeList("radio_stations", RadioStation.serializer()),
+            podcasts = podcastStore.sync(response.decodeList("podcasts", Podcast.serializer())),
+            radioStations = radioStationStore.sync(response.decodeList("radio_stations", RadioStation.serializer())),
         )
 
         excerptCache[keywords] = result
@@ -81,7 +84,7 @@ class SearchStore internal constructor(
         result
     }
 
-    internal fun reset() {
+    override fun reset() {
         excerptCache.clear()
         playableCache.clear()
         clearRecentSearches()
@@ -91,6 +94,8 @@ class SearchStore internal constructor(
         playables = playables.map { playableStore.byId(it.id) ?: it },
         artists = artists.map { artistStore.byId(it.id) ?: it },
         albums = albums.map { albumStore.byId(it.id) ?: it },
+        podcasts = podcasts.map { podcastStore.byId(it.id) ?: it },
+        radioStations = radioStations.map { radioStationStore.byId(it.id) ?: it },
     )
 }
 

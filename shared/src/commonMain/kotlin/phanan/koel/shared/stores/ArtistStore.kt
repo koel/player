@@ -3,8 +3,7 @@ package phanan.koel.shared.stores
 import phanan.koel.shared.onMain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -18,24 +17,22 @@ class ArtistStore internal constructor(
     private val api: ApiClient,
     private val playables: PlayableStore,
     private val albums: AlbumStore,
-) {
+) : Resettable() {
     internal val vault = Vault<Artist> { it.id }
 
-    var sortField: String = ArtistSortField.NAME
-        private set
-    var sortOrder: SortOrder = SortOrder.ASC
-        private set
-
-    private val pager = Pager(vault, Artist::id) { page ->
-        api.getPage("artists?page=$page&sort=$sortField&order=${sortOrder.value}", Artist.serializer())
+    private val pager = SortedPager(vault, ArtistSortField.NAME) { page, sortField, sortOrder ->
+        api.getPage("artists?page=$page&sort=$sortField&order=${sortOrder.value}", ListSerializer(Artist.serializer()))
     }
+
+    val sortField: String get() = pager.sortField
+    val sortOrder: SortOrder get() = pager.sortOrder
 
     val items: StateFlow<List<Artist>> = pager.items
     val hasMore: StateFlow<Boolean> = pager.hasMore
 
     fun byId(id: String): Artist? = vault[id]
 
-    fun observe(id: String): Flow<Artist?> = vault.entities.map { it[id] }.distinctUntilChanged()
+    fun observe(id: String): Flow<Artist?> = vault.observe(id)
 
     @Throws(Exception::class)
     suspend fun loadMore() = onMain { pager.loadMore() }
@@ -43,33 +40,17 @@ class ArtistStore internal constructor(
     /** Without a [sortOrder], keeps the current one, or goes back to ascending when [sortField] changes. */
     @Throws(Exception::class)
     suspend fun refresh(sortField: String = this.sortField, sortOrder: SortOrder? = null): Unit = onMain {
-        this.sortOrder = sortOrder ?: if (sortField == this.sortField) this.sortOrder else SortOrder.ASC
-        this.sortField = sortField
-        pager.refresh()
+        pager.refresh(sortField, sortOrder)
     }
 
     @Throws(Exception::class)
     suspend fun resolve(id: String, forceRefresh: Boolean = false): Artist = onMain {
-        val cached = vault[id]
-        if (cached != null && !forceRefresh) return@onMain cached
-
-        vault.sync(api.get("artists/$id", Artist.serializer()))
+        vault.resolve(id, forceRefresh) { api.get("artists/$id", Artist.serializer()) }
     }
 
     @Throws(Exception::class)
     suspend fun toggleFavorite(artist: Artist): Unit = onMain {
-        val wasFavorite = (vault[artist.id] ?: vault.sync(artist)).favorite
-        vault.update(artist.id) { it.copy(favorite = !wasFavorite) }
-
-        try {
-            api.post("favorites/toggle", buildJsonObject {
-                put("type", "artist")
-                put("id", artist.id)
-            })
-        } catch (error: Exception) {
-            vault.update(artist.id) { it.copy(favorite = wasFavorite) }
-            throw error
-        }
+        api.toggleFavorite(vault, artist, "artist", Artist::favorite) { copy(favorite = it) }
     }
 
     @Throws(Exception::class)
@@ -90,7 +71,7 @@ class ArtistStore internal constructor(
 
     internal fun sync(artists: List<Artist>): List<Artist> = vault.sync(artists)
 
-    internal fun reset() {
+    override fun reset() {
         vault.clear()
         pager.reset()
     }

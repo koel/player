@@ -15,7 +15,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -53,6 +52,7 @@ class PlayerController internal constructor(
     /** How many dB to turn a playable up or down so everything plays at about the same loudness. */
     private val normalizationGain: (Playable) -> Double = { 0.0 },
     private val episodeProgress: suspend (Episode) -> Double = { 0.0 },
+    private val radioNowPlaying: suspend (RadioStation) -> String? = { null },
     private val isOffline: () -> Boolean = { false },
     /**
      * How long a source is given to become playable before we give up on it. Without this, a
@@ -637,8 +637,7 @@ class PlayerController internal constructor(
     }
 
     private suspend fun fetchNowPlaying(station: RadioStation) {
-        val response = runCatching { api.get("radio/stations/${station.id}/now-playing") }.getOrNull() ?: return
-        val title = runCatching { response.jsonObject["stream_title"]?.jsonPrimitive?.contentOrNull }.getOrNull()
+        val title = runCatching { radioNowPlaying(station) }.getOrElse { return }
 
         if (radioStation?.id != station.id || title == radioStreamTitle) return
         radioStreamTitle = title

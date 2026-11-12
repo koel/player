@@ -1,12 +1,9 @@
 package phanan.koel.shared.stores
 
 import phanan.koel.shared.onMain
-import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.contentLength
 import io.ktor.http.encodeURLPath
-import io.ktor.http.isSuccess
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,7 +21,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import org.kotlincrypto.hash.sha2.SHA256
 import phanan.koel.shared.api.ApiClient
-import phanan.koel.shared.api.HttpResponseException
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.session.Session
@@ -42,7 +38,7 @@ class DownloadStore internal constructor(
     private val preferences: Preferences,
     documentsPath: String,
     scope: CoroutineScope,
-) {
+) : Resettable() {
     private val documents = Path(documentsPath)
     private val metadata = GetStorageContainer(documents, "Downloads")
     private val liveList = playableStore.vault.liveList()
@@ -153,15 +149,13 @@ class DownloadStore internal constructor(
     }
 
     /** Forgets the list on logout; files stay on disk for the user's next login, as in the Flutter app. */
-    internal fun reset() {
+    override fun reset() {
         owner = null
         setIds(emptyList())
     }
 
     private suspend fun fetchTo(url: String, file: Path, id: String) {
-        api.http.prepareGet(url).execute { response ->
-            if (!response.status.isSuccess()) throw HttpResponseException(response.status.value, response.bodyAsText())
-
+        api.stream(url) { response ->
             val size = response.contentLength()?.takeIf { it > 0 }
             var received = 0L
             val channel = response.bodyAsChannel()

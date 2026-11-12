@@ -2,10 +2,16 @@ package phanan.koel.shared.models
 
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonTransformingSerializer
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable(with = PlayableSerializer::class)
 sealed interface Playable {
@@ -27,10 +33,27 @@ sealed interface Playable {
     fun withPlayCount(playCount: Int): Playable
 }
 
+/** Payloads without a type, like those cached by early app versions, are songs. */
 internal object PlayableSerializer : JsonContentPolymorphicSerializer<Playable>(Playable::class) {
     override fun selectDeserializer(element: JsonElement): DeserializationStrategy<Playable> =
-        if (element.jsonObject["type"]?.jsonPrimitive?.content == "episodes") Episode.serializer() else Song.serializer()
+        when (val type = element.playableType) {
+            null, SONG_TYPE -> Song.serializer()
+            EPISODE_TYPE -> Episode.serializer()
+            else -> throw SerializationException("Unknown playable type \"$type\".")
+        }
 }
+
+/** Skips items of a type this app doesn't know, so one of them doesn't fail the whole list. */
+internal object PlayableListSerializer : JsonTransformingSerializer<List<Playable>>(ListSerializer(PlayableSerializer)) {
+    override fun transformDeserialize(element: JsonElement): JsonElement =
+        JsonArray(element.jsonArray.filter { it.playableType in setOf(null, SONG_TYPE, EPISODE_TYPE) })
+}
+
+private const val SONG_TYPE = "songs"
+private const val EPISODE_TYPE = "episodes"
+
+private val JsonElement.playableType: String?
+    get() = (jsonObject["type"] as? JsonPrimitive)?.contentOrNull
 
 fun Playable.matches(keywords: String): Boolean {
     val needle = keywords.lowercase()

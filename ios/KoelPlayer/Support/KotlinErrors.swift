@@ -11,8 +11,8 @@ extension Error {
         self is CancellationError || kotlinException is KotlinCancellationException
     }
 
-    /// The HTTP status when the Koel server rejected the request.
-    var httpStatus: Int? {
-        (kotlinException as? HttpResponseException).map { Int($0.statusCode) }
+    /// The Koel server rejected the credentials or session token.
+    var isUnauthorized: Bool {
+        (kotlinException as? HttpResponseException)?.isUnauthorized == true
     }
 }

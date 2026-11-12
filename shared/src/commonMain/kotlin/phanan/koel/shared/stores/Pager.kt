@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import phanan.koel.shared.api.Page
+import phanan.koel.shared.models.SortOrder
 
 /** A server-paginated list whose entities live in a [Vault]. */
 internal class Pager<T : Any>(
@@ -45,4 +46,32 @@ internal class Pager<T : Any>(
         nextPage = page
         hasMoreState.value = page != null
     }
+}
+
+/** A [Pager] over a list the user can sort by field and order. */
+internal class SortedPager<T : Any>(
+    vault: Vault<T>,
+    sortField: String,
+    private val fetch: suspend (page: Int, sortField: String, sortOrder: SortOrder) -> Page<T>,
+) {
+    var sortField: String = sortField
+        private set
+    var sortOrder: SortOrder = SortOrder.ASC
+        private set
+
+    private val pager = Pager(vault, vault.idOf) { page -> fetch(page, this.sortField, sortOrder) }
+
+    val items: StateFlow<List<T>> = pager.items
+    val hasMore: StateFlow<Boolean> = pager.hasMore
+
+    suspend fun loadMore() = pager.loadMore()
+
+    /** Without a [sortOrder], keeps the current one, or goes back to ascending when [sortField] changes. */
+    suspend fun refresh(sortField: String, sortOrder: SortOrder?) {
+        this.sortOrder = sortOrder ?: if (sortField == this.sortField) this.sortOrder else SortOrder.ASC
+        this.sortField = sortField
+        pager.refresh()
+    }
+
+    fun reset() = pager.reset()
 }

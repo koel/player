@@ -1,12 +1,15 @@
 package phanan.koel.shared.models
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.support.Fixtures
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -28,6 +31,19 @@ class ModelParsingTest {
     fun parsesSongsAndEpisodesByType() {
         assertIs<Song>(playable(Fixtures.song("s1")))
         assertIs<Episode>(playable(Fixtures.episode("e1")))
+        assertIs<Song>(playable(JsonObject(Fixtures.song("s1") - "type")))
+    }
+
+    @Test
+    fun rejectsAnUnknownPlayableTypeButSkipsItInAList() {
+        val unknown = Fixtures.song("x1").with("type" to "videos")
+
+        assertFailsWith<SerializationException> { playable(unknown) }
+        assertEquals(
+            listOf("s1", "e1"),
+            KoelJson.decodeFromJsonElement(PlayableListSerializer, JsonArray(listOf(Fixtures.song("s1"), unknown, Fixtures.episode("e1"))))
+                .map { it.id },
+        )
     }
 
     @Test

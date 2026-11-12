@@ -44,6 +44,7 @@ class PlaylistStoreTest {
 
         assertEquals(listOf("p1", "p2"), store.playlists.value.map { it.id })
         assertEquals(listOf("p1"), store.standardPlaylists.value.map { it.id })
+        assertNull(store.byId("old"))
     }
 
     @Test

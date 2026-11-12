@@ -19,5 +19,8 @@ internal fun JsonObject.int(key: String): Int? {
 internal fun JsonObject.obj(key: String): JsonObject? = get(key) as? JsonObject
 
 /** Empty when the key is missing or null, as on servers that predate it. */
+internal fun JsonObject.array(key: String): JsonArray = get(key) as? JsonArray ?: JsonArray(emptyList())
+
+/** Empty when the key is missing or null, as on servers that predate it. */
 internal fun <T> JsonObject.decodeList(key: String, serializer: KSerializer<T>): List<T> =
-    KoelJson.decodeFromJsonElement(ListSerializer(serializer), get(key) as? JsonArray ?: JsonArray(emptyList()))
+    KoelJson.decodeFromJsonElement(ListSerializer(serializer), array(key))

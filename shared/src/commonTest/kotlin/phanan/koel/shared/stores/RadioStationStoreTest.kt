@@ -149,6 +149,17 @@ class RadioStationStoreTest {
     }
 
     @Test
+    fun togglingFavoriteOfAStationFoundElsewhereRemembersIt() = runTest(UnconfinedTestDispatcher()) {
+        val station = KoelJson.decodeFromJsonElement(RadioStation.serializer(), Fixtures.radioStation("s1"))
+        h.on(HttpMethod.Post, "favorites/toggle") { "" }
+
+        store.toggleFavorite(station)
+
+        assertTrue(store.byId("s1")!!.favorite)
+        assertTrue(store.stations.value.isEmpty())
+    }
+
+    @Test
     fun togglingFavoriteRollsBackWhenTheServerRefuses() = runTest(UnconfinedTestDispatcher()) {
         val (station) = load(Fixtures.radioStation("s1", favorite = true))
         h.on(HttpMethod.Post, "favorites/toggle", status = 500) { "" }

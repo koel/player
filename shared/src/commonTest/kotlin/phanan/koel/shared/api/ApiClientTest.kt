@@ -6,10 +6,8 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import phanan.koel.shared.support.Harness
 import kotlin.test.Test
-import kotlin.test.assertFails
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 class ApiClientTest {
@@ -24,14 +22,21 @@ class ApiClientTest {
     }
 
     @Test
-    fun tellsAServerFailureFromAnUnreachableServer() = runTest {
+    fun namesWhatAnErrorStatusMeans() = runTest {
+        h.on(HttpMethod.Get, "me", status = 401) { "" }
+        h.on(HttpMethod.Post, "podcasts", status = 409) { "" }
+        h.on(HttpMethod.Get, "songs/s1/waveform", status = 404) { "" }
         h.on(HttpMethod.Get, "data", status = 503) { "" }
-        h.onRequest(HttpMethod.Get, "overview") { awaitCancellation() }
-        h.onRequest(HttpMethod.Get, "me") { throw IllegalStateException("Unable to resolve host") }
-        val api = ApiClient(h.engine, h.preferences, stallTimeout = 100.milliseconds)
 
-        assertTrue(assertFails { api.get("data") }.isServerFailure)
-        assertTrue(assertFails { api.get("overview") }.isServerFailure)
-        assertFalse(assertFails { api.get("me") }.isServerFailure)
+        val errors = listOf(
+            assertFailsWith<HttpResponseException> { h.api.get("me") },
+            assertFailsWith<HttpResponseException> { h.api.post("podcasts") },
+            assertFailsWith<HttpResponseException> { h.api.get("songs/s1/waveform") },
+            assertFailsWith<HttpResponseException> { h.api.get("data") },
+        )
+
+        assertEquals(listOf(true, false, false, false), errors.map { it.isUnauthorized })
+        assertEquals(listOf(false, true, false, false), errors.map { it.isConflict })
+        assertEquals(listOf(true, true, true, false), errors.map { it.isClientError })
     }
 }

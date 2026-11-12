@@ -7,19 +7,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.api.Page
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableListSerializer
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.models.SortOrder
 import kotlin.time.Duration
 
 /** Owns every song and episode the app has seen, plus the collections that list them. */
-class PlayableStore internal constructor(private val api: ApiClient) {
+class PlayableStore internal constructor(private val api: ApiClient) : Resettable() {
     internal val vault = Vault<Playable> { it.id }
 
     /** Song and episode lists per collection (album, artist, playlist, podcast), by ID. */
@@ -31,7 +31,7 @@ class PlayableStore internal constructor(private val api: ApiClient) {
         private set
 
     private val songPager = Pager(vault, Playable::id) { page ->
-        api.getPage("songs?page=$page&sort=$songSortField&order=${songSortOrder.value}", Playable.serializer())
+        api.getPage("songs?page=$page&sort=$songSortField&order=${songSortOrder.value}", PlayableListSerializer)
     }
 
     /** The paginated All Songs list. */
@@ -101,7 +101,7 @@ class PlayableStore internal constructor(private val api: ApiClient) {
     ): Page<Playable> = onMain {
         val result = api.getPage(
             "genres/$genreId/songs?page=$page&sort=$sortField&order=${sortOrder.value}",
-            Playable.serializer(),
+            PlayableListSerializer,
         )
         result.copy(items = vault.sync(result.items))
     }
@@ -119,7 +119,7 @@ class PlayableStore internal constructor(private val api: ApiClient) {
     ): List<Playable> = onMain { sync(api.get("queue/fetch?order=${sortOrder.value}&sort=$sortField&limit=$limit")) }
 
     internal fun sync(json: JsonElement): List<Playable> =
-        vault.sync(KoelJson.decodeFromJsonElement(ListSerializer(Playable.serializer()), json))
+        vault.sync(KoelJson.decodeFromJsonElement(PlayableListSerializer, json))
 
     internal fun sync(playables: List<Playable>): List<Playable> = vault.sync(playables)
 
@@ -148,7 +148,7 @@ class PlayableStore internal constructor(private val api: ApiClient) {
         vault.updateWhere({ it is Song && it.albumArtistId == artistId }) { (it as Song).copy(albumArtistName = name) }
     }
 
-    internal fun reset() {
+    override fun reset() {
         vault.clear()
         collections.value = emptyMap()
         songPager.reset()

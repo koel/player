@@ -2,14 +2,14 @@ package phanan.koel.shared.api
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.network.sockets.SocketTimeoutException
-import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -23,7 +23,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import phanan.koel.shared.json.KoelJson
@@ -32,16 +31,21 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 class HttpResponseException(val statusCode: Int, val body: String) :
-    Exception("Request failed with status code $statusCode.")
+    Exception("Request failed with status code $statusCode.") {
+    /** The credentials or session token were rejected. */
+    val isUnauthorized: Boolean get() = statusCode == 401
+
+    /** The request clashes with what the server already has, like subscribing to a podcast twice. */
+    val isConflict: Boolean get() = statusCode == 409
+
+    /** The server blames the request rather than itself. */
+    val isClientError: Boolean get() = statusCode in 400..499
+}
 
 class NoHostException : Exception("No Koel server is configured.")
 
 /** The user logged out or in while the request was in flight, so its response belongs to a session that is gone. */
 class SessionChangedException : Exception("The session changed while the request was in flight.")
-
-/** The server was reached but answered with an error or stopped answering, rather than not being reachable at all. */
-val Throwable.isServerFailure: Boolean
-    get() = this is HttpResponseException || this is HttpRequestTimeoutException || this is SocketTimeoutException
 
 /**
  * Requests fail once the server stops sending for [stallTimeout], not after a fixed total, so a large response on a
@@ -53,7 +57,7 @@ class ApiClient(
     private val preferences: Preferences,
     stallTimeout: Duration = 15.seconds,
 ) {
-    internal val http = HttpClient(engine) {
+    private val http = HttpClient(engine) {
         expectSuccess = false
         install(HttpTimeout) {
             connectTimeoutMillis = stallTimeout.inWholeMilliseconds
@@ -81,14 +85,21 @@ class ApiClient(
 
     internal suspend fun delete(path: String, apiToken: String?): JsonElement = request(HttpMethod.Delete, path, EMPTY_BODY, apiToken)
 
+    /** Streams [url] through [read], failing like the other requests when the server answers with an error. */
+    internal suspend fun <T> stream(url: String, read: suspend (HttpResponse) -> T): T =
+        http.prepareGet(url).execute { response ->
+            if (!response.status.isSuccess()) throw HttpResponseException(response.status.value, response.bodyAsText())
+            read(response)
+        }
+
     internal suspend fun <T> get(path: String, deserializer: DeserializationStrategy<T>): T =
         KoelJson.decodeFromJsonElement(deserializer, get(path))
 
     internal suspend fun <T> getList(path: String, serializer: KSerializer<T>): List<T> =
         get(path, ListSerializer(serializer))
 
-    internal suspend fun <T> getPage(path: String, deserializer: DeserializationStrategy<T>): Page<T> =
-        Page.parse(get(path), deserializer)
+    internal suspend fun <T> getPage(path: String, itemsDeserializer: DeserializationStrategy<List<T>>): Page<T> =
+        Page.parse(get(path), itemsDeserializer)
 
     private suspend fun request(
         method: HttpMethod,
@@ -132,9 +143,9 @@ class ApiClient(
 
 data class Page<T>(val items: List<T>, val nextPage: Int?) {
     companion object {
-        internal fun <T> parse(json: JsonElement, deserializer: DeserializationStrategy<T>): Page<T> {
+        internal fun <T> parse(json: JsonElement, itemsDeserializer: DeserializationStrategy<List<T>>): Page<T> {
             val root = json.jsonObject
-            val items = root.getValue("data").jsonArray.map { KoelJson.decodeFromJsonElement(deserializer, it) }
+            val items = KoelJson.decodeFromJsonElement(itemsDeserializer, root.getValue("data"))
             val hasNext = root["links"]?.jsonObject?.get("next").let { it != null && it !is JsonNull }
             val currentPage = root["meta"]?.jsonObject?.get("current_page")?.jsonPrimitive?.int ?: 1
             return Page(items, if (hasNext) currentPage + 1 else null)

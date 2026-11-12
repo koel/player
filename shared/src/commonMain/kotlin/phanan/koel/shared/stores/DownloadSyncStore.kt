@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableListSerializer
 import phanan.koel.shared.models.Song
 import kotlin.time.Duration.Companion.minutes
 
@@ -27,7 +27,7 @@ class DownloadSyncStore internal constructor(
     private val downloads: DownloadStore,
     private val playableStore: PlayableStore,
     private val scope: CoroutineScope,
-) {
+) : Resettable() {
     private val syncingState = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = syncingState.asStateFlow()
 
@@ -62,7 +62,7 @@ class DownloadSyncStore internal constructor(
         }
     }
 
-    internal fun reset() {
+    override fun reset() {
         scheduledSync?.cancel()
         lastSyncResultState.value = null
     }
@@ -71,7 +71,7 @@ class DownloadSyncStore internal constructor(
         val response = api.post("songs/by-ids", buildJsonObject {
             put("ids", JsonArray(local.map { JsonPrimitive(it.id) }))
         })
-        val remote = KoelJson.decodeFromJsonElement(ListSerializer(Playable.serializer()), response)
+        val remote = KoelJson.decodeFromJsonElement(PlayableListSerializer, response)
         val remoteIds = remote.map(Playable::id).toSet()
 
         val gone = local.filterNot { it.id in remoteIds }

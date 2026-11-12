@@ -1,6 +1,8 @@
 package phanan.koel.shared.api
 
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import phanan.koel.shared.storage.InMemoryKeyValueStore
@@ -37,7 +39,7 @@ class ApiClientTimeoutTest {
 
         val error = assertFails { api.get("data") }
 
-        assertTrue(error.isServerFailure)
+        assertTrue(error is HttpRequestTimeoutException || error is SocketTimeoutException)
         assertTrue(start.elapsedNow() < STALL_TIMEOUT * 5)
     }
 

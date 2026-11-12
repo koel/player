@@ -93,7 +93,7 @@ class AuthStore internal constructor(
         val user = try {
             api.get("me", User.serializer())
         } catch (error: HttpResponseException) {
-            if (error.statusCode != UNAUTHORIZED) throw error
+            if (!error.isUnauthorized) throw error
             forgetSession()
             onSessionRejected()
             return@onMain null
@@ -121,9 +121,5 @@ class AuthStore internal constructor(
         val json = response.jsonObject
         preferences.apiToken = (json["token"] as? JsonPrimitive)?.content
         preferences.audioToken = (json["audio-token"] as? JsonPrimitive)?.content
-    }
-
-    private companion object {
-        const val UNAUTHORIZED = 401
     }
 }

@@ -6,14 +6,10 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import phanan.koel.shared.api.ApiClient
+import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.json.decodeList
-import phanan.koel.shared.json.int
-import phanan.koel.shared.json.string
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
 import phanan.koel.shared.player.AudioEngine
@@ -21,8 +17,7 @@ import phanan.koel.shared.player.VolumeNormalizer
 import phanan.koel.shared.player.PlayerController
 import phanan.koel.shared.models.QueueState
 import phanan.koel.shared.session.Feature
-import phanan.koel.shared.session.SemanticVersion
-import phanan.koel.shared.session.ServerInfo
+import phanan.koel.shared.session.ServerInfoPayload
 import phanan.koel.shared.session.Session
 import phanan.koel.shared.storage.FlutterDataMigration
 import phanan.koel.shared.storage.KeyValueStore
@@ -43,6 +38,7 @@ import phanan.koel.shared.stores.PlaylistStore
 import phanan.koel.shared.stores.PodcastStore
 import phanan.koel.shared.stores.RadioStationStore
 import phanan.koel.shared.stores.RecentlyPlayedStore
+import phanan.koel.shared.stores.Resettable
 import phanan.koel.shared.stores.SearchStore
 
 /** Everything the native app talks to, wired together once per launch. */
@@ -64,22 +60,25 @@ class KoelCore internal constructor(
         onSessionRejected = ::forgetUserData,
         onUserConfirmed = { downloads.adoptFlutterDownloads() },
     )
-    val playables = PlayableStore(api)
-    val albums = AlbumStore(api, playables)
-    val artists = ArtistStore(api, playables, albums)
-    val genres = GenreStore(api)
-    val recentlyPlayed = RecentlyPlayedStore(api, playables)
-    val overview = OverviewStore(api, playables, albums, artists, recentlyPlayed)
-    val search = SearchStore(api, playables, albums, artists, preferences)
-    val mediaInfo = MediaInfoStore(api)
-    val favorites = FavoriteStore(api, playables)
-    val playlists = PlaylistStore(api, playables)
-    val playlistFolders = PlaylistFolderStore(api)
-    val podcasts = PodcastStore(api)
-    val radioStations = RadioStationStore(api)
-    val downloads = DownloadStore(api, playables, session, preferences, documentsPath, scope)
-    val downloadSync = DownloadSyncStore(api, downloads, playables, scope)
-    val playbackSettings = PlaybackSettingsStore(api, preferences, scope)
+
+    private val userDataStores = mutableListOf<Resettable>()
+
+    val playables = PlayableStore(api).clearedOnLogout()
+    val albums = AlbumStore(api, playables).clearedOnLogout()
+    val artists = ArtistStore(api, playables, albums).clearedOnLogout()
+    val genres = GenreStore(api).clearedOnLogout()
+    val recentlyPlayed = RecentlyPlayedStore(api, playables).clearedOnLogout()
+    val overview = OverviewStore(api, playables, albums, artists, recentlyPlayed).clearedOnLogout()
+    val mediaInfo = MediaInfoStore(api).clearedOnLogout()
+    val favorites = FavoriteStore(api, playables).clearedOnLogout()
+    val playlists = PlaylistStore(api, playables).clearedOnLogout()
+    val playlistFolders = PlaylistFolderStore(api).clearedOnLogout()
+    val podcasts = PodcastStore(api).clearedOnLogout()
+    val radioStations = RadioStationStore(api).clearedOnLogout()
+    val search = SearchStore(api, playables, albums, artists, podcasts, radioStations, preferences).clearedOnLogout()
+    val downloads = DownloadStore(api, playables, session, preferences, documentsPath, scope).clearedOnLogout()
+    val downloadSync = DownloadSyncStore(api, downloads, playables, scope).clearedOnLogout()
+    val playbackSettings = PlaybackSettingsStore(api, preferences, scope).clearedOnLogout()
 
     /** Set by the app while it runs without a server connection, so nothing waits on the network in vain. */
     var isOffline = false
@@ -98,6 +97,7 @@ class KoelCore internal constructor(
             VolumeNormalizer.gainDecibels(playable, session.isKoelPlus && playbackSettings.normalizeVolume.value)
         },
         episodeProgress = podcasts::episodeProgress,
+        radioNowPlaying = radioStations::nowPlaying,
         isOffline = { isOffline },
     )
 
@@ -120,7 +120,7 @@ class KoelCore internal constructor(
     suspend fun loadData(): Unit = onMain {
         val data = api.get("data").jsonObject
 
-        session.update(serverInfo(data))
+        session.update(KoelJson.decodeFromJsonElement(ServerInfoPayload.serializer(), data).toServerInfo())
         playlists.seed(data.decodeList("playlists", Playlist.serializer()))
         playlistFolders.seed(data.decodeList("playlist_folders", PlaylistFolder.serializer()))
         downloads.load()
@@ -141,31 +141,8 @@ class KoelCore internal constructor(
     private fun forgetUserData() {
         player.cleanUpUponLogout()
         session.update(null)
-
-        playables.reset()
-        albums.reset()
-        artists.reset()
-        genres.reset()
-        recentlyPlayed.reset()
-        overview.reset()
-        search.reset()
-        mediaInfo.reset()
-        favorites.reset()
-        playlists.reset()
-        playlistFolders.reset()
-        podcasts.reset()
-        radioStations.reset()
-        downloads.reset()
-        downloadSync.reset()
-        playbackSettings.reset()
+        userDataStores.forEach(Resettable::reset)
     }
 
-    private fun serverInfo(data: JsonObject) = ServerInfo(
-        version = SemanticVersion.parse(data.string("current_version").orEmpty()),
-        cdnUrl = data.string("cdn_url"),
-        transcoding = data["transcoding"]?.jsonPrimitive?.booleanOrNull ?: false,
-        useLastFm = data["use_last_fm"]?.jsonPrimitive?.booleanOrNull ?: false,
-        songCount = data.int("song_count") ?: 0,
-        koelPlus = (data["koel_plus"] as? JsonObject)?.get("active")?.jsonPrimitive?.booleanOrNull ?: false,
-    )
+    private fun <T : Resettable> T.clearedOnLogout(): T = also(userDataStores::add)
 }

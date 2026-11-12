@@ -163,6 +163,7 @@ class KoelCoreTest {
         assertNull(h.preferences.apiToken)
         assertNull(core.session.serverInfo.value)
         assertTrue(core.playlists.playlists.value.isEmpty())
+        assertTrue(core.playlistFolders.folders.value.isEmpty())
         assertTrue(core.player.state.value.queue.isEmpty())
         assertNull(core.playables.byId("s1"))
     }

@@ -12,13 +12,22 @@ import kotlinx.coroutines.flow.map
  * holds IDs and resolves them here, so an update (a favorite toggle, a rename) shows up in
  * every list at once.
  */
-internal class Vault<T : Any>(private val idOf: (T) -> String) {
+internal class Vault<T : Any>(val idOf: (T) -> String) {
     private val state = MutableStateFlow<Map<String, T>>(emptyMap())
     val entities: StateFlow<Map<String, T>> = state.asStateFlow()
 
     private val liveLists = mutableListOf<LiveList<T>>()
 
     operator fun get(id: String): T? = state.value[id]
+
+    fun observe(id: String): Flow<T?> = state.map { it[id] }.distinctUntilChanged()
+
+    /** The cached entity, or the one [fetch] returns when there is none or [forceRefresh] is set. */
+    suspend fun resolve(id: String, forceRefresh: Boolean, fetch: suspend () -> T): T {
+        val cached = state.value[id]
+        if (cached != null && !forceRefresh) return cached
+        return sync(fetch())
+    }
 
     fun sync(remote: List<T>): List<T> {
         val unique = remote.distinctBy(idOf)
@@ -27,6 +36,13 @@ internal class Vault<T : Any>(private val idOf: (T) -> String) {
     }
 
     fun sync(remote: T): T = sync(listOf(remote)).first()
+
+    /** Like [sync], but also drops every entity [remote] doesn't have. */
+    fun replaceAll(remote: List<T>): List<T> {
+        val unique = remote.distinctBy(idOf)
+        commit(unique.associateBy(idOf))
+        return unique
+    }
 
     fun update(id: String, transform: (T) -> T): T? {
         val updated = transform(state.value[id] ?: return null)
@@ -57,6 +73,8 @@ internal class LiveList<T : Any>(private val vault: Vault<T>) {
     private val itemsState = MutableStateFlow<List<T>>(emptyList())
     val items: StateFlow<List<T>> = itemsState.asStateFlow()
 
+    private val filteredViews = mutableListOf<Pair<(T) -> Boolean, MutableStateFlow<List<T>>>>()
+
     var ids: List<String> = emptyList()
         set(value) {
             field = value
@@ -80,8 +98,31 @@ internal class LiveList<T : Any>(private val vault: Vault<T>) {
         ids = others.take(index) + id + others.drop(index)
     }
 
+    /** Removes [id] right away, and puts it back where it was if [request] fails. */
+    suspend fun removeOptimistically(id: String, request: suspend () -> Unit) {
+        val index = ids.indexOf(id).coerceAtLeast(0)
+        remove(id)
+
+        try {
+            request()
+        } catch (error: Exception) {
+            insert(index, id)
+            throw error
+        }
+    }
+
+    /** The items that match [predicate], kept current like [items]. */
+    fun filtered(predicate: (T) -> Boolean): StateFlow<List<T>> {
+        val view = MutableStateFlow(itemsState.value.filter(predicate))
+        filteredViews += predicate to view
+        return view.asStateFlow()
+    }
+
     internal fun refresh() {
         val resolved = ids.mapNotNull(vault::get)
-        if (resolved != itemsState.value) itemsState.value = resolved
+        if (resolved == itemsState.value) return
+
+        itemsState.value = resolved
+        filteredViews.forEach { (predicate, view) -> view.value = resolved.filter(predicate) }
     }
 }

@@ -4,6 +4,7 @@ import phanan.koel.shared.onMain
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.jsonObject
 import phanan.koel.shared.api.ApiClient
+import phanan.koel.shared.json.array
 import phanan.koel.shared.json.decodeList
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
@@ -15,7 +16,7 @@ class OverviewStore internal constructor(
     private val albumStore: AlbumStore,
     private val artistStore: ArtistStore,
     private val recentlyPlayedStore: RecentlyPlayedStore,
-) {
+) : Resettable() {
     private val mostPlayedSongList = playableStore.vault.liveList()
     private val recentlyAddedSongList = playableStore.vault.liveList()
     private val recentlyAddedEpisodeList = playableStore.vault.liveList()
@@ -76,7 +77,7 @@ class OverviewStore internal constructor(
         val response = api.get("overview").jsonObject
 
         playableSections.forEach { (key, list) ->
-            list.ids = playableStore.sync(response.decodeList(key, Playable.serializer())).map(Playable::id)
+            list.ids = playableStore.sync(response.array(key)).map(Playable::id)
         }
         albumSections.forEach { (key, list) ->
             list.ids = albumStore.sync(response.decodeList(key, Album.serializer())).map(Album::id)
@@ -88,5 +89,5 @@ class OverviewStore internal constructor(
         recentlyPlayedStore.seed(recentlyPlayedSongs.value)
     }
 
-    internal fun reset() = allSections.forEach { it.ids = emptyList() }
+    override fun reset() = allSections.forEach { it.ids = emptyList() }
 }

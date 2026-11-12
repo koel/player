@@ -97,7 +97,7 @@ struct TwoFactorView: View {
                 app.didLogIn()
             } catch {
                 code = ""
-                errorMessage = error.httpStatus == 401
+                errorMessage = error.isUnauthorized
                     ? "Invalid authentication code."
                     : "There was a problem verifying the code. Please try again."
             }

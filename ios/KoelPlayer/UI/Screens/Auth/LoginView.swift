@@ -183,7 +183,7 @@ struct LoginView: View {
                 _ = try await app.core.auth.fetchCurrentUser()
                 app.didLogIn()
             } catch {
-                errorMessage = error.httpStatus == 401
+                errorMessage = error.isUnauthorized
                     ? "Invalid email or password."
                     : "There was a problem logging in. Please try again."
             }
@@ -200,7 +200,7 @@ struct LoginView: View {
                 _ = try await app.core.auth.fetchCurrentUser()
                 app.didLogIn()
             } catch {
-                errorMessage = error.httpStatus == 401
+                errorMessage = error.isUnauthorized
                     ? "Invalid login token."
                     : "There was a problem logging in. Please try again."
             }

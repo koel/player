@@ -22,6 +22,7 @@ import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.session.SemanticVersion
 import phanan.koel.shared.session.ServerInfo
 import phanan.koel.shared.stores.PlayableStore
+import phanan.koel.shared.stores.RadioStationStore
 import phanan.koel.shared.support.Fixtures
 import phanan.koel.shared.support.Harness
 import kotlin.random.Random
@@ -56,6 +57,7 @@ class PlayerControllerTest {
         crossfadeSeconds = { crossfadeSeconds },
         normalizationGain = { gains[it.id] ?: 0.0 },
         episodeProgress = { episodeProgress(it) },
+        radioNowPlaying = RadioStationStore(h.api)::nowPlaying,
         isOffline = { isOffline },
         random = Random(42),
     )

@@ -11,7 +11,7 @@ import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.RadioStation
 
-class RadioStationStore internal constructor(private val api: ApiClient) {
+class RadioStationStore internal constructor(private val api: ApiClient) : Resettable() {
     internal val vault = Vault<RadioStation> { it.id }
     private val list = vault.liveList()
 
@@ -60,33 +60,13 @@ class RadioStationStore internal constructor(private val api: ApiClient) {
     /** Removes the station right away, and puts it back if the server refuses. */
     @Throws(Exception::class)
     suspend fun remove(station: RadioStation): Unit = onMain {
-        val index = list.ids.indexOf(station.id).coerceAtLeast(0)
-        list.remove(station.id)
-
-        try {
-            api.delete("radio/stations/${station.id}")
-        } catch (error: Exception) {
-            list.insert(index, station.id)
-            throw error
-        }
-
+        list.removeOptimistically(station.id) { api.delete("radio/stations/${station.id}") }
         vault.remove(station.id)
     }
 
     @Throws(Exception::class)
     suspend fun toggleFavorite(station: RadioStation): Unit = onMain {
-        val wasFavorite = vault[station.id]?.favorite ?: station.favorite
-        vault.update(station.id) { it.copy(favorite = !wasFavorite) }
-
-        try {
-            api.post("favorites/toggle", buildJsonObject {
-                put("type", "radio-station")
-                put("id", station.id)
-            })
-        } catch (error: Exception) {
-            vault.update(station.id) { it.copy(favorite = wasFavorite) }
-            throw error
-        }
+        api.toggleFavorite(vault, station, "radio-station", RadioStation::favorite) { copy(favorite = it) }
     }
 
     /** The title the station is broadcasting right now, if it reports one. */
@@ -96,7 +76,9 @@ class RadioStationStore internal constructor(private val api: ApiClient) {
         response?.get("stream_title")?.jsonPrimitive?.contentOrNull
     }
 
-    internal fun reset() {
+    internal fun sync(stations: List<RadioStation>): List<RadioStation> = vault.sync(stations)
+
+    override fun reset() {
         list.ids = emptyList()
         vault.clear()
     }
