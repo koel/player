@@ -6,6 +6,7 @@ import phanan.koel.shared.models.EqualizerPreset
 class FakeAudioEngine : AudioEngine {
     override var listener: AudioEngineListener? = null
     override var position: Double = 0.0
+    override var canCrossfade = true
 
     val loadedUrls = mutableListOf<String>()
     var playCount = 0

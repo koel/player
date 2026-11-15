@@ -144,6 +144,11 @@ struct AVPlayerEngineTests {
         engine.stop()
     }
 
+    @Test func onlyAirPlayRulesOutACrossfade() {
+        #expect(!AVPlayerEngine(isOnAirPlay: { true }).canCrossfade)
+        #expect(AVPlayerEngine(isOnAirPlay: { false }).canCrossfade)
+    }
+
     @Test func airPlayCastsAudioSoTheReceiverShowsWhatIsPlaying() {
         #expect(!AudioDeck().player.allowsExternalPlayback)
     }

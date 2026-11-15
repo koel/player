@@ -13,18 +13,28 @@ final class AVPlayerEngine: NSObject, AudioEngine {
     private var volume: Float = 1
     private var equalizer = Equalizer.shared.default
     private let activateAudioSession: @MainActor () -> Void
+    private let isOnAirPlay: () -> Bool
 
     /// True from the start of a crossfade until the previous source has faded out.
     var isFading: Bool { outgoing != nil }
 
-    init(activateAudioSession: @escaping @MainActor () -> Void = AudioSession.activate) {
+    init(
+        activateAudioSession: @escaping @MainActor () -> Void = AudioSession.activate,
+        isOnAirPlay: @escaping () -> Bool = AudioSession.isOnAirPlay
+    ) {
         self.activateAudioSession = activateAudioSession
+        self.isOnAirPlay = isOnAirPlay
         super.init()
         listen(to: active)
     }
 
     var position: Double {
         active.position
+    }
+
+    /// AirPlay carries one player at a time, so a second deck would cut the first one off.
+    var canCrossfade: Bool {
+        !isOnAirPlay()
     }
 
     func load(url: String, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) {

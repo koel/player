@@ -8,4 +8,8 @@ enum AudioSession {
     static func activate() {
         try? AVAudioSession.sharedInstance().setActive(true)
     }
+
+    nonisolated static func isOnAirPlay() -> Bool {
+        AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+    }
 }

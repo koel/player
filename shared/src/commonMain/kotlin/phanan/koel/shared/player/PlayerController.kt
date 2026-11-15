@@ -459,7 +459,7 @@ class PlayerController internal constructor(
      */
     private fun crossfadeIfDue(playable: Playable, seconds: Double) {
         val duration = crossfadeSeconds()
-        if (duration <= 0 || !playable.supportsCrossfade || repeatMode == RepeatMode.ONE || !isPlaying) return
+        if (duration <= 0 || !engine.canCrossfade || !playable.supportsCrossfade || repeatMode == RepeatMode.ONE || !isPlaying) return
 
         val remaining = playable.length - seconds
         if (remaining > duration) {

@@ -136,6 +136,7 @@ private final class SlowArtwork {
 private final class InstantAudioEngine: NSObject, AudioEngine {
     var listener: (any AudioEngineListener)?
     var position: Double { 0 }
+    var canCrossfade: Bool { true }
 
     func load(url: String, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) { onReady() }
     func crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) { onReady() }

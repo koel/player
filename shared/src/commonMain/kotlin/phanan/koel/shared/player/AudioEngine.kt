@@ -9,6 +9,9 @@ interface AudioEngine {
     /** The playhead in seconds. */
     val position: Double
 
+    /** False while the output can carry only one source at a time, e.g. AirPlay. */
+    val canCrossfade: Boolean
+
     /** Loads an http(s) or file:// URL and reports once it can play, or why it can't. Never starts playback by itself: only [play] does. */
     fun load(url: String, onReady: () -> Unit, onFailure: (message: String) -> Unit)
 

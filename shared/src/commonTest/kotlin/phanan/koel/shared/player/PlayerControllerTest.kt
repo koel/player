@@ -1444,6 +1444,19 @@ class PlayerControllerTest {
     }
 
     @Test
+    fun noFadeWhileTheOutputCanCarryOnlyOneSong() = runTest(UnconfinedTestDispatcher()) {
+        crossfadeSeconds = 5
+        engine.canCrossfade = false
+        val player = player()
+        player.replaceQueue(songs("s1", "s2"), shuffle = false, autoPlay = true)
+
+        engine.playThrough(94.5, 95.0)
+
+        assertTrue(engine.crossfades.isEmpty())
+        assertEquals("s1", player.state.value.current?.id)
+    }
+
+    @Test
     fun aNextSongThatFailsToLoadLetsTheCurrentOnePlayOut() = runTest(UnconfinedTestDispatcher()) {
         crossfadeSeconds = 5
         val player = player()

@@ -52,6 +52,8 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
 
     override val position: Double get() = active.player.currentPosition / 1000.0
 
+    override val canCrossfade: Boolean get() = true
+
     private val ticker = Handler(Looper.getMainLooper())
     private val reportPosition = object : Runnable {
         override fun run() {
