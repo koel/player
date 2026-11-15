@@ -36,6 +36,8 @@ final class MockKoelServer: @unchecked Sendable {
     /// Holds back whole-file downloads (requests without a byte range), so they stay in progress.
     var downloadsSlowly = false
 
+    var loadsDataSlowly = false
+
     var rejectsSession = false
 
     var failsWithServerError = false
@@ -103,7 +105,8 @@ final class MockKoelServer: @unchecked Sendable {
             }
 
             let isDownload = request.path.hasPrefix("/play/") && request.headers["range"] == nil
-            let delay: TimeInterval = self.downloadsSlowly && isDownload ? 30 : 0
+            let isDataLoad = request.path.hasPrefix("/api/data")
+            let delay: TimeInterval = (self.downloadsSlowly && isDownload) || (self.loadsDataSlowly && isDataLoad) ? 30 : 0
             self.queue.asyncAfter(deadline: .now() + delay) {
                 connection.send(content: self.response(to: request), completion: .contentProcessed { _ in
                     connection.cancel()
@@ -147,8 +150,7 @@ final class MockKoelServer: @unchecked Sendable {
                 "song_count": songCount,
                 "playlists": [],
                 "playlist_folders": [],
-                "transcoding": false,
-                "use_last_fm": false,
+                "uses_last_fm": false,
             ])
         case ("GET", "/api/overview"):
             return json([

@@ -11,13 +11,14 @@ struct PlayableMenu: View {
         let isCurrent = app.player.isCurrent(playable)
 
         ControlGroup {
-            Button(
-                playable.favorite ? "Undo Favorite" : "Favorite",
-                systemImage: playable.favorite ? "heart.slash" : "heart"
-            ) {
-                PlayableActions(app: app).toggleFavorite(playable)
+            if app.serverActions.offersLibraryChanges {
+                Button(
+                    playable.favorite ? "Undo Favorite" : "Favorite",
+                    systemImage: playable.favorite ? "heart.slash" : "heart"
+                ) {
+                    PlayableActions(app: app).toggleFavorite(playable)
+                }
             }
-            .disabled(app.isOffline)
 
             Button("Details", systemImage: "text.quote") {
                 app.sheet = .details(playable)
@@ -27,11 +28,11 @@ struct PlayableMenu: View {
                 Button("Remove Download", systemImage: "arrow.down.circle.dotted", role: .destructive) {
                     app.core.downloads.remove(playable: playable)
                 }
-            } else {
+            } else if app.serverActions.offersServerLookups {
                 Button("Download", systemImage: "arrow.down.circle") {
                     PlayableActions(app: app).download(playable)
                 }
-                .disabled(app.isOffline || app.isDownloading(playable))
+                .disabled(app.isDownloading(playable))
             }
         }
 
@@ -48,14 +49,17 @@ struct PlayableMenu: View {
         }
 
         Section {
-            if let album = playable.albumLink {
-                goToButton(album)
+            if app.serverActions.offersServerLookups {
+                if let album = playable.albumLink {
+                    goToButton(album)
+                }
+                goToButton(playable.creatorLink)
             }
-            goToButton(playable.creatorLink)
-            Button("Add to a Playlist…", systemImage: "text.badge.plus") {
-                app.sheet = .addToPlaylist([playable])
+            if app.serverActions.offersLibraryChanges {
+                Button("Add to a Playlist…", systemImage: "text.badge.plus") {
+                    app.sheet = .addToPlaylist([playable])
+                }
             }
-            .disabled(app.isOffline)
         }
     }
 
@@ -63,7 +67,6 @@ struct PlayableMenu: View {
         Button(link.goToLabel, systemImage: systemImage(of: link)) {
             PlayableActions(app: app).goTo(link)
         }
-        .disabled(app.isOffline)
     }
 
     private func systemImage(of link: any PlayableLink) -> String {

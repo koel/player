@@ -76,15 +76,17 @@ struct PodcastMenu: View {
                     try await app.core.podcasts.toggleFavorite(podcast: podcast)
                 }
             }
-            Button("Refresh", systemImage: "arrow.clockwise") {
-                let podcast = podcast
-                Task { await actions.checkForNewEpisodes(podcast) }
+            if app.serverActions.offersServerLookups {
+                Button("Refresh", systemImage: "arrow.clockwise") {
+                    let podcast = podcast
+                    Task { await actions.checkForNewEpisodes(podcast) }
+                }
             }
-            .disabled(app.isOffline)
         }
 
-        Button("Unsubscribe", systemImage: "minus.circle", role: .destructive, action: onUnsubscribe)
-            .disabled(app.isOffline)
+        if app.serverActions.offersLibraryChanges {
+            Button("Unsubscribe", systemImage: "minus.circle", role: .destructive, action: onUnsubscribe)
+        }
     }
 }
 

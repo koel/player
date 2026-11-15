@@ -15,8 +15,9 @@ struct ArtistMenu: View {
                     try await app.core.artists.toggleFavorite(artist: artist)
                 }
             }
-            Button("Info", systemImage: "info.circle") { app.sheet = .artistInfo(artist) }
-                .disabled(app.isOffline)
+            if app.serverActions.offersServerLookups {
+                Button("Info", systemImage: "info.circle") { app.sheet = .artistInfo(artist) }
+            }
         }
 
         CollectionQueueMenuSection(queue: .artist(artist, app: app))

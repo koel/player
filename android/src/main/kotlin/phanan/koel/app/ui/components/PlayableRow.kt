@@ -1,6 +1,6 @@
 package phanan.koel.app.ui.components
 
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +45,7 @@ import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
+import phanan.koel.shared.ui.NowPlayingBars
 import java.time.Instant
 
 enum class PlayableRowStyle {
@@ -184,35 +184,35 @@ fun MoreButton(size: Dp = 32.dp, onClick: () -> Unit) {
     }
 }
 
-/** Bars that bounce on the item that is playing, and rest while it's paused, in the brand color. */
+/** Koel's bars, bouncing on the item that is playing and still while it's paused, in the brand color. */
 @Composable
 fun NowPlayingIndicator(isPlaying: Boolean = true, modifier: Modifier = Modifier) {
     val color = LocalBrandColor.current
-    val transition = rememberInfiniteTransition(label = "nowPlaying")
-    val phases = listOf(380, 520, 440).mapIndexed { index, period ->
-        transition.animateFloat(
-            initialValue = 0.3f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(period), RepeatMode.Reverse),
-            label = "bar$index",
-        )
-    }
-    val resting = listOf(0.45f, 0.8f, 0.6f)
+    val loopMillis = NowPlayingBars.loopMillis.toInt()
+    val loopPosition by rememberInfiniteTransition(label = "nowPlaying").animateFloat(
+        initialValue = 0f,
+        targetValue = loopMillis.toFloat(),
+        animationSpec = infiniteRepeatable(tween(loopMillis, easing = LinearEasing)),
+        label = "bars",
+    )
+    val elapsedMillis = if (isPlaying) loopPosition.toLong() else 0L
 
-    Canvas(modifier.size(18.dp).semantics { contentDescription = if (isPlaying) "Now playing" else "Paused" }) {
-        val barWidth = size.width / 5
-        phases.forEachIndexed { index, phase ->
-            val level = if (isPlaying) phase.value else resting[index]
-            val height = size.height * level
-            drawRoundRect(
-                color,
-                topLeft = Offset(barWidth * (index * 2), size.height - height),
-                size = Size(barWidth, height),
-                cornerRadius = CornerRadius(barWidth / 2),
-            )
+    Canvas(
+        modifier
+            .size(NowPlayingIndicatorWidth, NowPlayingIndicatorWidth * NowPlayingBars.ASPECT_RATIO.toFloat())
+            .semantics { contentDescription = if (isPlaying) "Now playing" else "Paused" },
+    ) {
+        val bars = NowPlayingBars.BAR_COUNT
+        val gap = size.width / (bars * NowPlayingBars.BAR_TO_GAP_RATIO.toFloat() + bars - 1)
+        val barWidth = gap * NowPlayingBars.BAR_TO_GAP_RATIO.toFloat()
+        for (bar in 0 until bars) {
+            val height = size.height * NowPlayingBars.height(bar, elapsedMillis).toFloat()
+            drawRect(color, topLeft = Offset(bar * (barWidth + gap), size.height - height), size = Size(barWidth, height))
         }
     }
 }
+
+private val NowPlayingIndicatorWidth = 18.dp
 
 /** Shows whether the playable is downloaded, and downloads it with a tap when it isn't. */
 @Composable

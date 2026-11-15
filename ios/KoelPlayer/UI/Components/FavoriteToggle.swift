@@ -24,13 +24,14 @@ struct EntityFavoriteButton: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Button(
-            favorite.isFavorite ? "Undo Favorite" : "Favorite",
-            systemImage: favorite.isFavorite ? "heart.slash" : "heart"
-        ) {
-            favorite.perform(app: app)
+        if app.serverActions.offersLibraryChanges {
+            Button(
+                favorite.isFavorite ? "Undo Favorite" : "Favorite",
+                systemImage: favorite.isFavorite ? "heart.slash" : "heart"
+            ) {
+                favorite.perform(app: app)
+            }
         }
-        .disabled(app.isOffline)
     }
 }
 

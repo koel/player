@@ -28,6 +28,7 @@ class ServerActionsTest {
         assertTrue(actions.offersDelete(station))
         assertTrue(actions.offersGoToArtist(album))
         assertTrue(actions.offersLibraryChanges)
+        assertTrue(actions.offersServerLookups)
     }
 
     @Test
@@ -51,5 +52,6 @@ class ServerActionsTest {
         assertFalse(actions.offersDelete(station))
         assertFalse(actions.offersGoToArtist(album))
         assertFalse(actions.offersLibraryChanges)
+        assertFalse(actions.offersServerLookups)
     }
 }

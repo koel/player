@@ -58,8 +58,10 @@ class EntityActions(private val app: AppModel) {
         )
     }
 
+    private val offersFavorites get() = supportsFavorites && app.serverActions.offersLibraryChanges
+
     private fun favoriteAction(isFavorite: Boolean, toggle: suspend () -> Unit) =
-        MenuAction(if (isFavorite) "Undo Favorite" else "Favorite", if (isFavorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder, isEnabled = !app.isOffline) {
+        MenuAction(if (isFavorite) "Undo Favorite" else "Favorite", if (isFavorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder) {
             attempt { toggle() }
         }
 
@@ -73,7 +75,7 @@ class EntityActions(private val app: AppModel) {
 
     /** [playables] are the album's songs when the screen has them; otherwise the queue actions fetch them. */
     fun albumMenu(album: Album, onEdit: (() -> Unit)?, playables: List<Playable>? = null): List<MenuAction> = buildList {
-        if (supportsFavorites) add(favoriteAction(album.favorite) { app.core.albums.toggleFavorite(album) })
+        if (offersFavorites) add(favoriteAction(album.favorite) { app.core.albums.toggleFavorite(album) })
         addAll(queueMenu(playables, albumSongs(album), startsSection = isNotEmpty()))
         val canGoToArtist = app.serverActions.offersGoToArtist(album)
         if (canGoToArtist) {
@@ -86,8 +88,8 @@ class EntityActions(private val app: AppModel) {
 
     /** [playables] are the artist's songs when the screen has them; otherwise the queue actions fetch them. */
     fun artistMenu(artist: Artist, onInfo: () -> Unit, onEdit: (() -> Unit)?, playables: List<Playable>? = null): List<MenuAction> = buildList {
-        if (supportsFavorites) add(favoriteAction(artist.favorite) { app.core.artists.toggleFavorite(artist) })
-        add(MenuAction("Info", Icons.Outlined.Info, isEnabled = !app.isOffline, opensFollowUp = true, onClick = onInfo))
+        if (offersFavorites) add(favoriteAction(artist.favorite) { app.core.artists.toggleFavorite(artist) })
+        if (app.serverActions.offersServerLookups) add(MenuAction("Info", Icons.Outlined.Info, opensFollowUp = true, onClick = onInfo))
         addAll(queueMenu(playables, artistSongs(artist), startsSection = true))
         if (onEdit != null && app.serverActions.offersEdit(artist)) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
     }
@@ -146,9 +148,13 @@ class EntityActions(private val app: AppModel) {
         val canPlay = episodes?.isNotEmpty() ?: true
         add(MenuAction(if (podcast.state.currentEpisodeId == null) "Play All" else "Continue", Icons.Default.PlayArrow, isEnabled = canPlay) { play(podcast, episodes = episodes) })
         add(MenuAction("Shuffle", Icons.Default.Shuffle, isEnabled = canPlay) { play(podcast, shuffled = true, episodes = episodes) })
-        if (supportsFavorites) add(favoriteAction(podcast.favorite) { app.core.podcasts.toggleFavorite(podcast) }.withSectionStart())
-        add(MenuAction("Refresh", Icons.Default.Refresh, isEnabled = !app.isOffline, startsSection = !supportsFavorites) { scope.launch { checkForNewEpisodes(podcast) } })
-        add(MenuAction("Unsubscribe", Icons.Default.RemoveCircleOutline, isDestructive = true, isEnabled = !app.isOffline, startsSection = true, opensFollowUp = true, onClick = onUnsubscribe))
+        if (offersFavorites) add(favoriteAction(podcast.favorite) { app.core.podcasts.toggleFavorite(podcast) }.withSectionStart())
+        if (app.serverActions.offersServerLookups) {
+            add(MenuAction("Refresh", Icons.Default.Refresh, startsSection = !offersFavorites) { scope.launch { checkForNewEpisodes(podcast) } })
+        }
+        if (app.serverActions.offersLibraryChanges) {
+            add(MenuAction("Unsubscribe", Icons.Default.RemoveCircleOutline, isDestructive = true, startsSection = true, opensFollowUp = true, onClick = onUnsubscribe))
+        }
     }
 
     fun isCurrent(station: RadioStation, state: PlaybackState = player.state.value) = state.radioStation?.id == station.id
@@ -168,7 +174,7 @@ class EntityActions(private val app: AppModel) {
         } else {
             add(MenuAction("Play", Icons.Default.PlayArrow) { play(station) })
         }
-        if (supportsFavorites) add(favoriteAction(station.favorite) { app.core.radioStations.toggleFavorite(station) })
+        if (offersFavorites) add(favoriteAction(station.favorite) { app.core.radioStations.toggleFavorite(station) })
         val canEdit = app.serverActions.offersEdit(station)
         if (canEdit) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
         if (app.serverActions.offersDelete(station)) add(MenuAction("Delete", Icons.Default.Delete, isDestructive = true, startsSection = !canEdit, opensFollowUp = true, onClick = onDelete))

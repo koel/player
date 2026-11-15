@@ -48,6 +48,7 @@ final class AudioDeck {
 
     init() {
         player.automaticallyWaitsToMinimizeStalling = true
+        player.allowsExternalPlayback = false
         observePlayer()
     }
 

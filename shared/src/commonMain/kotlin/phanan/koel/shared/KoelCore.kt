@@ -17,6 +17,7 @@ import phanan.koel.shared.player.VolumeNormalizer
 import phanan.koel.shared.player.PlayerController
 import phanan.koel.shared.models.QueueState
 import phanan.koel.shared.session.Feature
+import phanan.koel.shared.session.LosslessFormat
 import phanan.koel.shared.session.ServerInfoPayload
 import phanan.koel.shared.session.Session
 import phanan.koel.shared.storage.FlutterDataMigration
@@ -48,9 +49,10 @@ class KoelCore internal constructor(
     audioEngine: AudioEngine,
     httpEngine: HttpClientEngine,
     scope: CoroutineScope = MainScope(),
+    losslessFormats: List<LosslessFormat> = emptyList(),
 ) {
     val preferences = Preferences(keyValueStore)
-    val session = Session(preferences)
+    val session = Session(preferences, losslessFormats)
     private val api = ApiClient(httpEngine, preferences)
 
     val auth = AuthStore(

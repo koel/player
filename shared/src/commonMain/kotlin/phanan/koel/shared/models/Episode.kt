@@ -26,7 +26,6 @@ data class Episode(
     override val noun: String get() = "episode"
     override val supportsCrossfade: Boolean get() = false
     override val resumesWhereLeftOff: Boolean get() = true
-    override val canTranscode: Boolean get() = false
     override val hasWaveform: Boolean get() = false
     override val albumLink: PlayableLink.Album? get() = null
     override val creatorLink: PlayableLink get() = PlayableLink.Podcast(podcastId)

@@ -129,11 +129,25 @@ struct NowPlayingIndicator: View {
 
     @Environment(\.brandColor) private var brandColor
 
+    private static let width: CGFloat = 18
+
     var body: some View {
-        Image(systemName: "waveform")
-            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
-            .foregroundStyle(brandColor)
-            .accessibilityLabel(isPlaying ? "Now playing" : "Paused")
+        TimelineView(.animation(paused: !isPlaying)) { timeline in
+            let elapsedMillis = isPlaying ? Int64(timeline.date.timeIntervalSinceReferenceDate * 1000) : 0
+            Canvas { context, size in
+                let bars = CGFloat(NowPlayingBars.shared.BAR_COUNT)
+                let gap = size.width / (bars * NowPlayingBars.shared.BAR_TO_GAP_RATIO + bars - 1)
+                let barWidth = gap * NowPlayingBars.shared.BAR_TO_GAP_RATIO
+                for bar in 0..<NowPlayingBars.shared.BAR_COUNT {
+                    let height = size.height * NowPlayingBars.shared.height(bar: bar, elapsedMillis: elapsedMillis)
+                    let barRect = CGRect(x: CGFloat(bar) * (barWidth + gap), y: size.height - height, width: barWidth, height: height)
+                    context.fill(Path(barRect), with: .color(brandColor))
+                }
+            }
+        }
+        .frame(width: Self.width, height: Self.width * NowPlayingBars.shared.ASPECT_RATIO)
+        .accessibilityElement()
+        .accessibilityLabel(isPlaying ? "Now playing" : "Paused")
     }
 }
 

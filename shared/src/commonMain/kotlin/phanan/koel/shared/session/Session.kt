@@ -8,7 +8,10 @@ import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.storage.Preferences
 
 /** Server facts learned from `GET /data`; null until the app has loaded them. */
-class Session(private val preferences: Preferences) {
+class Session(
+    private val preferences: Preferences,
+    private val losslessFormats: List<LosslessFormat> = emptyList(),
+) {
     private val serverInfoState = MutableStateFlow<ServerInfo?>(null)
     val serverInfo: StateFlow<ServerInfo?> = serverInfoState.asStateFlow()
 
@@ -23,11 +26,10 @@ class Session(private val preferences: Preferences) {
     private val mediaHost: String
         get() = (serverInfo.value?.cdnUrl?.takeIf { it.isNotBlank() } ?: preferences.host.orEmpty()).trimEnd('/')
 
-    fun sourceUrl(playable: Playable): String {
-        val token = preferences.audioToken.orEmpty()
-        val transcodes = playable.canTranscode && serverInfo.value?.transcoding == true
-        return if (transcodes) "$mediaHost/play/${playable.id}/1/128?t=$token" else "$mediaHost/play/${playable.id}?t=$token"
-    }
+    /** Lossless files the device plays itself stream as they are; the server converts only what it can't play. */
+    fun sourceUrl(playable: Playable): String =
+        "$mediaHost/play/${playable.id}?t=${preferences.audioToken.orEmpty()}" +
+            losslessFormats.joinToString("") { "&lossless[]=${it.queryValue}" }
 
     fun radioStreamUrl(station: RadioStation): String =
         "${preferences.host.orEmpty()}/radio/stream/${station.id}?t=${preferences.audioToken.orEmpty()}"

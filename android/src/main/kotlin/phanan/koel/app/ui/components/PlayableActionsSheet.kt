@@ -54,7 +54,7 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
     val downloading by app.core.downloads.downloading.collectAsStateWithLifecycle()
     val isCurrent = state.current?.id == playable.id
     val isQueued = state.queue.any { it.id == playable.id }
-    val isOnline = !app.isOffline
+    val serverActions = app.serverActions
 
     fun run(action: () -> Unit) {
         onDismiss()
@@ -74,14 +74,18 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
         if (isQueued) add(MenuAction("Remove from Queue", Icons.Default.RemoveCircleOutline) { actions.removeFromQueue(playable) })
     }
     val navigationActions = buildList {
-        playable.albumLink?.let { album ->
-            add(MenuAction(album.goToLabel, Icons.Default.LibraryMusic, isEnabled = isOnline, startsSection = true) { leaveNowPlaying { actions.goTo(album) } })
+        if (serverActions.offersServerLookups) {
+            playable.albumLink?.let { album ->
+                add(MenuAction(album.goToLabel, Icons.Default.LibraryMusic, startsSection = true) { leaveNowPlaying { actions.goTo(album) } })
+            }
+            val creator = playable.creatorLink
+            add(MenuAction(creator.goToLabel, Icons.Default.Mic, startsSection = isEmpty()) { leaveNowPlaying { actions.goTo(creator) } })
         }
-        val creator = playable.creatorLink
-        add(MenuAction(creator.goToLabel, Icons.Default.Mic, isEnabled = isOnline, startsSection = isEmpty()) { leaveNowPlaying { actions.goTo(creator) } })
-        add(MenuAction("Add to a Playlist…", Icons.AutoMirrored.Filled.PlaylistAdd, isEnabled = isOnline, startsSection = isEmpty()) {
-            app.sheet = AppSheet.AddToPlaylist(listOf(playable))
-        })
+        if (serverActions.offersLibraryChanges) {
+            add(MenuAction("Add to a Playlist…", Icons.AutoMirrored.Filled.PlaylistAdd, startsSection = isEmpty()) {
+                app.sheet = AppSheet.AddToPlaylist(listOf(playable))
+            })
+        }
     }
 
     ActionsSheet(
@@ -89,16 +93,17 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
         queueActions + navigationActions,
         accessory = {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickAction(
-                    if (playable.favorite) "Undo Favorite" else "Favorite",
-                    if (playable.favorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder,
-                    isEnabled = isOnline,
-                ) { run { actions.toggleFavorite(playable) } }
+                if (serverActions.offersLibraryChanges) {
+                    QuickAction(
+                        if (playable.favorite) "Undo Favorite" else "Favorite",
+                        if (playable.favorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder,
+                    ) { run { actions.toggleFavorite(playable) } }
+                }
                 QuickAction("Details", Icons.Outlined.FormatQuote) { run { app.sheet = AppSheet.Details(playable) } }
                 if (playable.id in downloaded) {
                     QuickAction("Remove Download", Icons.Outlined.RemoveCircleOutline, isDestructive = true) { run { actions.removeDownload(playable) } }
-                } else {
-                    QuickAction("Download", Icons.Outlined.ArrowCircleDown, isEnabled = isOnline && playable.id !in downloading) {
+                } else if (serverActions.offersServerLookups) {
+                    QuickAction("Download", Icons.Outlined.ArrowCircleDown, isEnabled = playable.id !in downloading) {
                         run { actions.download(playable) }
                     }
                 }

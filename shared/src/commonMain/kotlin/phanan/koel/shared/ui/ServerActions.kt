@@ -7,8 +7,11 @@ import phanan.koel.shared.models.RadioStation
 
 /** Which server-backed actions the menus and swipes offer. Offline, they are hidden rather than left to fail. */
 class ServerActions(private val isOffline: Boolean) {
-    /** Renaming or deleting a playlist folder, unsubscribing from a podcast, undoing a favorite from a swipe. */
+    /** Favorites, adding to a playlist, renaming or deleting a playlist folder, unsubscribing from a podcast. */
     val offersLibraryChanges: Boolean get() = !isOffline
+
+    /** Info, Refresh, Download and Go to…, which need the server to answer. */
+    val offersServerLookups: Boolean get() = !isOffline
 
     fun offersEdit(album: Album): Boolean = album.canEdit && !isOffline
 

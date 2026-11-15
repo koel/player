@@ -144,6 +144,10 @@ struct AVPlayerEngineTests {
         engine.stop()
     }
 
+    @Test func airPlayCastsAudioSoTheReceiverShowsWhatIsPlaying() {
+        #expect(!AudioDeck().player.allowsExternalPlayback)
+    }
+
     @Test func aDecksLoudnessGainAddsToTheEqualizerPreamp() {
         let deck = AudioDeck()
         deck.setEqualizer(Equalizer.shared.default.withPreamp(decibels: -2))

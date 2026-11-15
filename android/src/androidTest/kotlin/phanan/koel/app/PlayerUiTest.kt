@@ -80,8 +80,10 @@ import phanan.koel.shared.models.SortOrder
 import phanan.koel.app.widgets.TogglePlaybackAction
 import phanan.koel.app.ui.search.SEARCH_SKELETON_TAG
 import phanan.koel.shared.models.Album
+import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Permissions
 import phanan.koel.shared.models.Playlist
+import phanan.koel.shared.models.Podcast
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.player.RepeatMode
 import phanan.koel.shared.models.Song
@@ -749,18 +751,51 @@ class PlayerUiTest {
         val album = Album("album-1", MockKoelServer.ALBUM_NAME, artistName = "Test Artist", permissions = allowed)
         val playlist = Playlist("playlist-1", MockKoelServer.PLAYLIST_NAME, permissions = allowed)
         val station = RadioStation("station-1", "Test Station", "https://radio.koel.test", permissions = allowed)
+        val artist = Artist("artist-1", "Test Artist", permissions = allowed)
+        val podcast = Podcast("podcast-1", "Test Podcast")
         val actions = app.entityActions
         fun menuLabels() = (
             actions.albumMenu(album, onEdit = {}) +
+                actions.artistMenu(artist, onInfo = {}, onEdit = {}) +
                 actions.playlistMenu(playlist, onEdit = {}, onMove = {}, onDelete = {}) +
-                actions.stationMenu(station, onEdit = {}, onDelete = {})
+                actions.stationMenu(station, onEdit = {}, onDelete = {}) +
+                actions.podcastMenu(podcast, onUnsubscribe = {})
             ).map { it.label }.toSet()
-        assertTrue(menuLabels().containsAll(listOf("Go to Artist", "Edit…", "Delete")))
+        val serverActions = setOf("Favorite", "Info", "Go to Artist", "Edit…", "Delete", "Refresh", "Unsubscribe")
+        assertTrue(menuLabels().containsAll(serverActions))
 
         runBlocking(Dispatchers.Main) { app.goOffline() }
         compose.waitUntil(5_000) { app.isOffline }
 
-        assertTrue(menuLabels().intersect(setOf("Go to Artist", "Edit…", "Move to Folder", "Delete")).isEmpty())
+        assertTrue(menuLabels().intersect(serverActions + "Move to Folder").isEmpty())
+        assertTrue(menuLabels().contains("Play Last"))
+    }
+
+    @Test
+    fun thePlayingSongShowsKoelsBars() {
+        openSongs()
+        compose.onAllNodesWithText(MockKoelServer.SONG_TITLES[1])[0].performClick()
+
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Now playing"), 15_000)
+        val bounds = compose.onAllNodes(hasContentDescription("Now playing"))[0].fetchSemanticsNode().size
+        assertTrue("The indicator isn't the wide row of bars", bounds.width > bounds.height)
+    }
+
+    @Test
+    fun anOfflineSongMenuHidesWhatNeedsTheServer() {
+        openSongs()
+        compose.onAllNodes(hasContentDescription("Download"))[0].performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Downloaded"), 15_000)
+
+        runBlocking(Dispatchers.Main) { app.goOffline() }
+        compose.waitUntil(5_000) { app.isOffline }
+        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
+        compose.onAllNodesWithText(MockKoelServer.SONG_TITLES[0])[0].performTouchInput { longClick() }
+
+        compose.waitUntilAtLeastOneExists(hasText("Details"), 5_000)
+        for (label in listOf("Favorite", "Undo Favorite", "Go to Album", "Go to Artist", "Add to a Playlist…")) {
+            compose.onNodeWithText(label).assertDoesNotExist()
+        }
     }
 
     @Test

@@ -72,7 +72,7 @@ class PlayerControllerTest {
     private fun url(playable: Playable) = h.session.sourceUrl(playable)
 
     private fun supportQueueSync() =
-        h.session.update(ServerInfo(SemanticVersion(7, 0, 0), cdnUrl = null, transcoding = false, useLastFm = false, songCount = 0))
+        h.session.update(ServerInfo(SemanticVersion(7, 0, 0), cdnUrl = null, useLastFm = false, songCount = 0))
 
     private fun acceptQueueSync() {
         h.on(HttpMethod.Put, "queue/state") { "" }

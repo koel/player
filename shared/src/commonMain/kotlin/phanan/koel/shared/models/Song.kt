@@ -47,7 +47,6 @@ data class Song(
     override val noun: String get() = "song"
     override val supportsCrossfade: Boolean get() = true
     override val resumesWhereLeftOff: Boolean get() = false
-    override val canTranscode: Boolean get() = true
     override val hasWaveform: Boolean get() = true
     override val albumLink: PlayableLink.Album get() = PlayableLink.Album(albumId)
     override val creatorLink: PlayableLink get() = PlayableLink.Artist(artistId)

@@ -288,6 +288,40 @@ final class PlayerUITests: XCTestCase {
         XCTAssertEqual(downloaded.frame.midX, iconCenterX, accuracy: 0.5, "The Downloaded check sits apart from where the Download button was")
     }
 
+    func testThePlayingSongShowsKoelsBars() {
+        openLibraryList(app, named: "Songs")
+        XCTAssertTrue(songRow(2).waitForExistence(timeout: 15))
+        songRow(2).tap()
+
+        let indicator = app.collectionViews.descendants(matching: .any)["Now playing"].firstMatch
+        XCTAssertTrue(indicator.waitForExistence(timeout: 15), "The playing song shows no indicator")
+        XCTAssertGreaterThan(indicator.frame.width, indicator.frame.height, "The indicator isn't the wide row of bars")
+    }
+
+    func testAnOfflineSongMenuHidesWhatNeedsTheServer() {
+        openLibraryList(app, named: "Songs")
+        let download = app.collectionViews.buttons["Download"].firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 15), "Songs have no Download button")
+        download.tap()
+        XCTAssertTrue(app.collectionViews.images["Downloaded"].firstMatch.waitForExistence(timeout: 15), "The first song never downloaded")
+
+        app.terminate()
+        server.loadsDataSlowly = true
+        app.launchEnvironment = [:]
+        app.launch()
+        let viewDownloads = app.buttons["View Downloads"]
+        XCTAssertTrue(viewDownloads.waitForExistence(timeout: 20), "No way to go offline while the data loads")
+        viewDownloads.tap()
+
+        XCTAssertTrue(songRow(1).waitForExistence(timeout: 10), "The downloaded song never showed offline")
+        songRow(1).press(forDuration: 1.2)
+
+        XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 5), "The long-press menu never appeared")
+        for label in ["Favorite", "Undo Favorite", "Go to Album", "Go to Artist", "Add to a Playlist…"] {
+            XCTAssertFalse(app.buttons[label].exists, "\(label) shows offline")
+        }
+    }
+
     func testDownloadsRememberTheirSort() {
         openLibraryList(app, named: "Songs")
         let download = app.collectionViews.buttons["Download"].firstMatch

@@ -38,7 +38,6 @@ sealed interface Playable {
     /** Whether it picks up where it was left off when played again. */
     val resumesWhereLeftOff: Boolean
 
-    val canTranscode: Boolean
     val hasWaveform: Boolean
 
     /** Null when it belongs to no album. */

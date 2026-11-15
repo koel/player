@@ -9,7 +9,6 @@ import phanan.koel.shared.json.FlexibleStringSerializer
 data class ServerInfo(
     val version: SemanticVersion,
     val cdnUrl: String?,
-    val transcoding: Boolean,
     val useLastFm: Boolean,
     val songCount: Int,
     val koelPlus: Boolean = false,
@@ -22,15 +21,13 @@ data class ServerInfo(
 internal data class ServerInfoPayload(
     @SerialName("current_version") @Serializable(FlexibleStringSerializer::class) val currentVersion: String = "",
     @SerialName("cdn_url") val cdnUrl: String? = null,
-    @Serializable(FlexibleBooleanSerializer::class) val transcoding: Boolean = false,
-    @SerialName("use_last_fm") @Serializable(FlexibleBooleanSerializer::class) val useLastFm: Boolean = false,
+    @SerialName("uses_last_fm") @Serializable(FlexibleBooleanSerializer::class) val useLastFm: Boolean = false,
     @SerialName("song_count") @Serializable(FlexibleIntSerializer::class) val songCount: Int? = null,
     @SerialName("koel_plus") val koelPlus: KoelPlusPayload? = null,
 ) {
     fun toServerInfo() = ServerInfo(
         version = SemanticVersion.parse(currentVersion),
         cdnUrl = cdnUrl,
-        transcoding = transcoding,
         useLastFm = useLastFm,
         songCount = songCount ?: 0,
         koelPlus = koelPlus?.active ?: false,
