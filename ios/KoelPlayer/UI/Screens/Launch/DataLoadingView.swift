@@ -39,7 +39,7 @@ struct DataLoadingView: View {
 
                         if hasDownloads {
                             Button("View Downloads", action: app.goOffline)
-                                .buttonStyle(.glass)
+                                .stateActionButtonStyle()
                         }
                     }
                 }

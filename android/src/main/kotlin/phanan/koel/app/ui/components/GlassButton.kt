@@ -19,7 +19,7 @@ import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelGlass
 import phanan.koel.app.ui.theme.KoelType
 
-/** iOS's glass capsule button. The large size is for Play and Shuffle. */
+/** iOS's glass capsule button. The large size is for Play and Shuffle, and the button under an empty, failed or offline message. */
 @Composable
 fun GlassButton(
     label: String,

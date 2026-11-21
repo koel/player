@@ -93,7 +93,7 @@ struct SystemMediaControlsTests {
             id: id, title: title, lyrics: "", length: 30, albumId: "album", albumName: "Album",
             artistId: "artist", artistName: "Artist", albumArtistId: "artist", albumArtistName: "Artist",
             albumCover: cover, track: 1, disc: 1, year: nil, genre: "", favorite: false, playCount: 0,
-            createdAt: "", type: "songs", loudness: nil, truePeak: nil
+            createdAt: "", type: "songs", loudness: nil, truePeak: nil, basename: nil
         )
     }
 

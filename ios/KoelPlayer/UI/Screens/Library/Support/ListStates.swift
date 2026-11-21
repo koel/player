@@ -63,7 +63,7 @@ struct RetryButton: View {
 
     var body: some View {
         Button(LoadFailure.shared.RETRY, action: action)
-            .buttonStyle(.glass)
+            .stateActionButtonStyle()
     }
 }
 
@@ -140,7 +140,7 @@ struct EmptyState: View {
         } actions: {
             if let action {
                 Button(action.label, action: action.perform)
-                    .buttonStyle(.glass)
+                    .stateActionButtonStyle()
             }
         }
     }

@@ -10,7 +10,7 @@ struct NoConnectionView: View {
             Text("Please connect to the internet and try again.")
         } actions: {
             Button("View downloaded songs", action: app.goOffline)
-                .buttonStyle(.glass)
+                .stateActionButtonStyle()
         }
         .background { BrandMeshBackground() }
     }

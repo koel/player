@@ -15,6 +15,7 @@ final class PlayerUITests: XCTestCase {
         if name.contains("SlowDownload") { server.downloadsSlowly = true }
         if name.contains("PlaylistFolder") { server.hasPlaylistFolders = true }
         if name.contains("PlaylistsThatFail") { server.failsPlaylists = true }
+        if name.contains("MediaBrowser") { server.usesMediaBrowser = true }
         try server.start()
         app = XCUIApplication()
         launchLoggedIn(app, to: server)
@@ -200,6 +201,37 @@ final class PlayerUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Edit Station"].waitForExistence(timeout: 5), "The Edit Station form never opened")
         XCTAssertEqual(app.textFields["Station Name"].value as? String, MockKoelServer.stationName)
+    }
+
+    func testTheMediaBrowserListsFoldersThenTheirFilesByName() {
+        openLibraryList(app, named: "Media Browser")
+        let folder = app.collectionViews.buttons[MockKoelServer.mediaFolderName]
+        XCTAssertTrue(folder.waitForExistence(timeout: 15), "The media browser never listed its folder")
+
+        folder.tap()
+
+        let file = app.collectionViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", "song-1.mp3")).firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: 15), "The folder never listed its files by name")
+        XCTAssertFalse(songRow(1).exists, "A file showed its tagged title instead of its name")
+    }
+
+    func testLongPressingAMediaBrowserFolderPlaysEverythingInIt() {
+        openLibraryList(app, named: "Media Browser")
+        let folder = app.collectionViews.buttons[MockKoelServer.mediaFolderName]
+        XCTAssertTrue(folder.waitForExistence(timeout: 15), "The media browser never listed its folder")
+
+        folder.press(forDuration: 1.2)
+        app.buttons["Play"].firstMatch.tap()
+
+        XCTAssertTrue(app.buttons["Pause"].firstMatch.waitForExistence(timeout: 15), "Playing the folder never started playback")
+        XCTAssertTrue(server.requestedPaths.contains("/api/songs/by-folders"), "Playing the folder didn't fetch the songs below it")
+    }
+
+    func testServersWithoutFoldersShowNoFolderBrowserInTheLibrary() {
+        select(tab: "Library", in: app)
+        XCTAssertTrue(app.collectionViews.buttons["Songs"].waitForExistence(timeout: 15))
+
+        XCTAssertFalse(app.collectionViews.buttons["Media Browser"].exists, "The Library offered the media browser on a server without it")
     }
 
     func testTheLibrarysRadioCanAddAStation() {
@@ -672,6 +704,7 @@ final class PlayerUITests: XCTestCase {
         openLibraryList(app, named: "Playlists")
         let retry = app.buttons["Retry"]
         XCTAssertTrue(retry.waitForExistence(timeout: 15), "A failed load didn't offer Retry")
+        XCTAssertGreaterThanOrEqual(retry.frame.height, 44, "Retry is smaller than a comfortable tap target")
 
         server.failsPlaylists = false
         retry.tap()

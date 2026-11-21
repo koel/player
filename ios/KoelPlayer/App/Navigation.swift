@@ -25,6 +25,7 @@ enum Route: Codable, Hashable {
     case playlist(id: String)
     case podcast(id: String)
     case genre(id: String, name: String)
+    case mediaBrowser(folderId: String?, name: String)
     case searchSongs(keywords: String)
 }
 

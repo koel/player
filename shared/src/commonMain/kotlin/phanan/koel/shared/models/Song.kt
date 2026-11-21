@@ -40,6 +40,8 @@ data class Song(
     val loudness: Double? = null,
     /** In dBTP, from Koel Plus's audio analysis. */
     @SerialName("true_peak") val truePeak: Double? = null,
+    /** The file's name, sent only by the media browser. */
+    val basename: String? = null,
 ) : Playable {
     override val artworkUrl: String? get() = albumCover
     override val subtitle: String get() = artistName

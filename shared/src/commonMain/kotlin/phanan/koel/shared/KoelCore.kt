@@ -30,6 +30,7 @@ import phanan.koel.shared.stores.DownloadStore
 import phanan.koel.shared.stores.DownloadSyncStore
 import phanan.koel.shared.stores.FavoriteStore
 import phanan.koel.shared.stores.GenreStore
+import phanan.koel.shared.stores.MediaBrowserStore
 import phanan.koel.shared.stores.MediaInfoStore
 import phanan.koel.shared.stores.OverviewStore
 import phanan.koel.shared.stores.PlayableStore
@@ -69,6 +70,7 @@ class KoelCore internal constructor(
     val albums = AlbumStore(api, playables).clearedOnLogout()
     val artists = ArtistStore(api, playables, albums).clearedOnLogout()
     val genres = GenreStore(api).clearedOnLogout()
+    val mediaBrowser = MediaBrowserStore(api, playables)
     val recentlyPlayed = RecentlyPlayedStore(api, playables).clearedOnLogout()
     val overview = OverviewStore(api, playables, albums, artists, recentlyPlayed).clearedOnLogout()
     val mediaInfo = MediaInfoStore(api).clearedOnLogout()

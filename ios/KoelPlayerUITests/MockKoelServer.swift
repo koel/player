@@ -45,6 +45,8 @@ final class MockKoelServer: @unchecked Sendable {
     var hasPlaylistFolders = false
 
     var failsPlaylists = false
+    /// Turns on the media browser, with one folder holding the first two songs.
+    var usesMediaBrowser = false
 
     private(set) var twoFactorCode: String?
 
@@ -151,6 +153,7 @@ final class MockKoelServer: @unchecked Sendable {
                 "playlists": [],
                 "playlist_folders": [],
                 "uses_last_fm": false,
+                "uses_media_browser": usesMediaBrowser,
             ])
         case ("GET", "/api/overview"):
             return json([
@@ -202,6 +205,15 @@ final class MockKoelServer: @unchecked Sendable {
             return json(hasPlaylistFolders ? [["type": "playlist-folders", "id": "folder-1", "name": Self.playlistFolderName]] : [])
         case ("PATCH", "/api/playlist-folders/folder-1"), ("DELETE", "/api/playlist-folders/folder-1"):
             return json([:])
+        case ("GET", "/api/browse/folders"):
+            let isInFolder = request.path.contains("folder=")
+            let folder: [String: Any] = ["type": "folders", "id": "media-folder-1", "parent_id": NSNull(), "name": Self.mediaFolderName, "is_uploads": false]
+            return json(["current": NSNull(), "ancestors": [], "subfolders": isInFolder ? [] : [folder]])
+        case ("GET", "/api/browse/songs"):
+            let files = request.path.contains("folder=") ? Array(songs.prefix(2)) : []
+            return json(["data": files.map { $0.merging(["basename": Self.fileName(of: $0)]) { _, new in new } }, "meta": ["next_cursor": NSNull()]])
+        case ("POST", "/api/songs/by-folders"):
+            return json(Array(songs.prefix(2)))
         case ("GET", "/api/radio/stations"):
             return json([])
         case ("GET", "/api/songs/recently-played"):
@@ -227,6 +239,12 @@ final class MockKoelServer: @unchecked Sendable {
 
     private var album: [String: Any] {
         ["type": "albums", "id": "album-1", "name": "Test Album", "artist_id": "artist-1", "artist_name": "Test Artist"]
+    }
+
+    static let mediaFolderName = "Music Folder"
+
+    static func fileName(of song: [String: Any]) -> String {
+        "\(song["id"] as? String ?? "song").mp3"
     }
 
     private var songs: [[String: Any]] {

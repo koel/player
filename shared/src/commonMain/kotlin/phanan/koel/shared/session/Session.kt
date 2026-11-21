@@ -19,6 +19,8 @@ class Session(
 
     val isKoelPlus: Boolean get() = serverInfo.value?.koelPlus == true
 
+    val usesMediaBrowser: Boolean get() = serverInfo.value?.usesMediaBrowser == true
+
     internal fun update(info: ServerInfo?) {
         serverInfoState.value = info
     }

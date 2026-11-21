@@ -80,7 +80,7 @@ private fun NoConnectionScreen() {
 
     LaunchBackdrop {
         StatusMessage(Icons.Default.WifiOff, "You are offline.", "Please connect to the internet and try again.")
-        GlassButton("View downloaded songs", onClick = app::goOffline)
+        GlassButton("View downloaded songs", onClick = app::goOffline, isLarge = true)
     }
 }
 
@@ -115,7 +115,7 @@ private fun DataLoadingScreen() {
                 LoadFailure.TITLE,
                 LoadFailure.MESSAGE,
             )
-            GlassButton(LoadFailure.RETRY, onClick = { attempt++ })
+            GlassButton(LoadFailure.RETRY, onClick = { attempt++ }, isLarge = true)
             TextButton(onClick = { app.logOut() }) {
                 Text("Log Out", color = MaterialTheme.colorScheme.error)
             }
@@ -124,7 +124,7 @@ private fun DataLoadingScreen() {
             AnimatedVisibility(isTakingLong) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
                     Text("This is taking longer than usual…", color = KoelColors.secondaryText, textAlign = TextAlign.Center)
-                    if (hasDownloads) GlassButton("View Downloads", onClick = app::goOffline)
+                    if (hasDownloads) GlassButton("View Downloads", onClick = app::goOffline, isLarge = true)
                 }
             }
         }

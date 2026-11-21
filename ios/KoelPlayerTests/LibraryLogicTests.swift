@@ -54,16 +54,21 @@ struct SortSettingTests {
 
 struct LibraryDestinationTests {
     @Test func hidesWhatTheServerCantDo() {
-        let destinations = LibraryDestination.visible(supportsPodcasts: false, supportsRadio: false)
+        let destinations = LibraryDestination.visible(supportsPodcasts: false, supportsRadio: false, usesMediaBrowser: false)
 
         #expect(!destinations.contains(.podcasts))
         #expect(!destinations.contains(.radio))
+        #expect(!destinations.contains(.mediaBrowser))
         #expect(destinations.first == .songs)
         #expect(destinations.last == .downloads)
     }
 
     @Test func showsEverythingOnNewServers() {
-        #expect(LibraryDestination.visible(supportsPodcasts: true, supportsRadio: true) == LibraryDestination.allCases)
+        #expect(LibraryDestination.visible(supportsPodcasts: true, supportsRadio: true, usesMediaBrowser: true) == LibraryDestination.allCases)
+    }
+
+    @Test func theMediaBrowserOpensAtTheTopOfTheLibrary() {
+        #expect(LibraryDestination.mediaBrowser.route == .mediaBrowser(folderId: nil, name: "Media Browser"))
     }
 
     @Test func radioOpensTheStations() {

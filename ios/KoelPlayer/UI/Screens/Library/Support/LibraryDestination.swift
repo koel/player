@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// The rows at the top of the Library tab, in Flutter's order.
 enum LibraryDestination: CaseIterable, Identifiable {
@@ -11,11 +11,14 @@ enum LibraryDestination: CaseIterable, Identifiable {
     case podcasts
     case radio
     case downloads
+    case mediaBrowser
 
     var id: Self { self }
 
-    static func visible(supportsPodcasts: Bool, supportsRadio: Bool) -> [LibraryDestination] {
-        allCases.filter { ($0 != .podcasts || supportsPodcasts) && ($0 != .radio || supportsRadio) }
+    static func visible(supportsPodcasts: Bool, supportsRadio: Bool, usesMediaBrowser: Bool) -> [LibraryDestination] {
+        allCases.filter {
+            ($0 != .podcasts || supportsPodcasts) && ($0 != .radio || supportsRadio) && ($0 != .mediaBrowser || usesMediaBrowser)
+        }
     }
 
     var title: String {
@@ -29,20 +32,22 @@ enum LibraryDestination: CaseIterable, Identifiable {
         case .podcasts: "Podcasts"
         case .radio: "Radio"
         case .downloads: "Downloaded"
+        case .mediaBrowser: MediaBrowserView.rootTitle
         }
     }
 
-    var systemImage: String {
+    var icon: Image {
         switch self {
-        case .songs: "music.note"
-        case .favorites: "heart"
-        case .playlists: "music.note.list"
-        case .artists: "music.microphone"
-        case .albums: "square.stack"
-        case .genres: "guitars"
-        case .podcasts: "mic"
-        case .radio: "dot.radiowaves.left.and.right"
-        case .downloads: "arrow.down.circle"
+        case .songs: Image(systemName: "music.note")
+        case .favorites: Image(systemName: "heart")
+        case .playlists: Image(systemName: "music.note.list")
+        case .artists: Image(systemName: "music.microphone")
+        case .albums: Image(systemName: "square.stack")
+        case .genres: Image(systemName: "guitars")
+        case .podcasts: Image(systemName: "mic")
+        case .radio: Image(systemName: "dot.radiowaves.left.and.right")
+        case .downloads: Image(systemName: "arrow.down.circle")
+        case .mediaBrowser: Image("FolderTree")
         }
     }
 
@@ -57,6 +62,7 @@ enum LibraryDestination: CaseIterable, Identifiable {
         case .podcasts: .podcasts
         case .radio: .radioStations
         case .downloads: .downloads
+        case .mediaBrowser: .mediaBrowser(folderId: nil, name: MediaBrowserView.rootTitle)
         }
     }
 }

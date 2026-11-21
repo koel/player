@@ -28,6 +28,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.click
@@ -731,6 +733,7 @@ class PlayerUiTest {
 
         server.failsLaterGenrePages = false
         list.performScrollToNode(hasText(LoadFailure.RETRY))
+        compose.onNode(hasClickAction() and hasText(LoadFailure.RETRY)).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText(LoadFailure.RETRY).performClick()
 
         compose.waitUntil(10_000) { runCatching { list.performScrollToNode(hasText(MockKoelServer.GENRE_LAST_PAGE_SONG)) }.isSuccess }

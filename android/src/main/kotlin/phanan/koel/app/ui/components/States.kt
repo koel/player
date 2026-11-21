@@ -96,7 +96,7 @@ fun ContentUnavailable(
         }
         action?.let {
             Spacer(Modifier.height(20.dp))
-            GlassButton(it.label, onClick = it.onClick)
+            GlassButton(it.label, onClick = it.onClick, isLarge = true)
         }
     }
 }

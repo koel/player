@@ -22,6 +22,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -101,6 +102,9 @@ class ApiClient(
     internal suspend fun <T> getPage(path: String, itemsDeserializer: DeserializationStrategy<List<T>>): Page<T> =
         Page.parse(get(path), itemsDeserializer)
 
+    internal suspend fun <T> getCursorPage(path: String, itemsDeserializer: DeserializationStrategy<List<T>>): CursorPage<T> =
+        CursorPage.parse(get(path), itemsDeserializer)
+
     private suspend fun request(
         method: HttpMethod,
         path: String,
@@ -149,6 +153,17 @@ data class Page<T>(val items: List<T>, val nextPage: Int?) {
             val hasNext = root["links"]?.jsonObject?.get("next").let { it != null && it !is JsonNull }
             val currentPage = root["meta"]?.jsonObject?.get("current_page")?.jsonPrimitive?.int ?: 1
             return Page(items, if (hasNext) currentPage + 1 else null)
+        }
+    }
+}
+
+data class CursorPage<T>(val items: List<T>, val nextCursor: String?) {
+    companion object {
+        internal fun <T> parse(json: JsonElement, itemsDeserializer: DeserializationStrategy<List<T>>): CursorPage<T> {
+            val root = json.jsonObject
+            val items = KoelJson.decodeFromJsonElement(itemsDeserializer, root.getValue("data"))
+            val nextCursor = root["meta"]?.jsonObject?.get("next_cursor")?.jsonPrimitive?.contentOrNull
+            return CursorPage(items, nextCursor)
         }
     }
 }

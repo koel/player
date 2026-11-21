@@ -25,7 +25,8 @@ private struct LibraryScreen: View {
     private var destinations: [LibraryDestination] {
         LibraryDestination.visible(
             supportsPodcasts: app.core.session.supports(feature: .podcasts),
-            supportsRadio: app.core.session.supports(feature: .radioStations)
+            supportsRadio: app.core.session.supports(feature: .radioStations),
+            usesMediaBrowser: app.core.session.usesMediaBrowser
         )
     }
 
@@ -37,7 +38,7 @@ private struct LibraryScreen: View {
             Group {
                 ForEach(destinations) { destination in
                     NavigationLink(value: destination.route) {
-                        Label(destination.title, systemImage: destination.systemImage)
+                        Label { Text(destination.title) } icon: { destination.icon }
                             .font(.title3)
                     }
                 }

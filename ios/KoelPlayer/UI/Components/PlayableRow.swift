@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct PlayableRow: View {
-    enum Style {
+    enum Style: Equatable {
         /// Artwork, title, artist (or podcast).
         case standard
         /// Track number instead of artwork, album name as the subtitle. For album screens.
@@ -13,6 +13,8 @@ struct PlayableRow: View {
         case podcast
         /// Like standard, without Play Next/Last or the Download and More buttons, as in Apple Music's queue.
         case queue
+        /// A music file icon and the file's name alone, for libraries without good tags. For the media browser.
+        case file(name: String)
     }
 
     /// Swiping a row out of a list it belongs to, such as Undo Favorite on Favorites.
@@ -33,7 +35,7 @@ struct PlayableRow: View {
             app.player.play(playable)
         } label: {
             HStack(spacing: 12) {
-                MediaRow(title: playable.title, subtitle: subtitle) {
+                MediaRow(title: title, subtitle: subtitle) {
                     PlayableRowLeading(playable: playable, style: style)
                 }
 
@@ -82,7 +84,11 @@ struct PlayableRow: View {
         .listRowInsets(RowLayout.insets)
     }
 
-    private var subtitle: String {
+    private var title: String {
+        if case .file(let name) = style { name } else { playable.title }
+    }
+
+    private var subtitle: String? {
         switch style {
         case .album, .artist:
             (playable as? Song)?.albumName ?? playable.subtitle
@@ -90,6 +96,8 @@ struct PlayableRow: View {
             playable.createdAt.iso8601Date?.episodeDateLabel ?? ""
         case .standard, .queue:
             playable.subtitle
+        case .file:
+            nil
         }
     }
 }
@@ -117,6 +125,16 @@ private struct PlayableRowLeading: View {
                 }
             }
             .frame(width: 24)
+        case .file:
+            Group {
+                if app.player.isCurrent(playable) {
+                    NowPlayingIndicator(isPlaying: app.player.isPlaying(playable))
+                } else {
+                    Image(systemName: "music.note")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: RowLayout.fileIconWidth)
         case .podcast:
             EmptyView()
         }
