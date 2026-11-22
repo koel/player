@@ -922,6 +922,9 @@ class PlayerUiTest {
         pickFromLongPressMenu(MockKoelServer.PLAYLIST_NAME, "Delete")
 
         compose.waitUntilAtLeastOneExists(hasText("Delete playlist?"), 5_000)
+        val titleTop = compose.onNodeWithText("Delete playlist?").fetchSemanticsNode().positionOnScreen.y
+        val screenHeight = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.heightPixels
+        assertTrue("The confirmation isn't a centered dialog", titleTop < screenHeight / 2)
     }
 
     @Test

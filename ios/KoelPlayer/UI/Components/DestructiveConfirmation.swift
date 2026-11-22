@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Centered alerts like Flutter's, as a confirmation dialog points at whatever view it's attached to.
 extension View {
     /// Asks before deleting or unsubscribing from `item`, which is set by a swipe, menu or button.
     func destructiveConfirmation<Item>(
@@ -9,13 +10,9 @@ extension View {
         message: @escaping (Item) -> String,
         action: @escaping (Item) -> Void
     ) -> some View {
-        confirmationDialog(
-            title,
-            isPresented: item.isPresent,
-            titleVisibility: .visible,
-            presenting: item.wrappedValue
-        ) { confirmed in
+        alert(title, isPresented: item.isPresent, presenting: item.wrappedValue) { confirmed in
             Button(actionLabel, role: .destructive) { action(confirmed) }
+            Button("Cancel", role: .cancel) {}
         } message: { confirmed in
             Text(message(confirmed))
         }
@@ -29,8 +26,9 @@ extension View {
         message: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) {
+        alert(title, isPresented: isPresented) {
             Button(actionLabel, role: .destructive, action: action)
+            Button("Cancel", role: .cancel) {}
         } message: {
             if let message { Text(message) }
         }

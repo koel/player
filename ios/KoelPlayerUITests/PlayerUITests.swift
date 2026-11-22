@@ -354,6 +354,25 @@ final class PlayerUITests: XCTestCase {
         }
     }
 
+    func testALaunchThatFailsOffersTheDownloads() {
+        openLibraryList(app, named: "Songs")
+        let download = app.collectionViews.buttons["Download"].firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 15), "Songs have no Download button")
+        download.tap()
+        XCTAssertTrue(app.collectionViews.images["Downloaded"].firstMatch.waitForExistence(timeout: 15), "The first song never downloaded")
+
+        app.terminate()
+        server.failsWithServerError = true
+        app.launchEnvironment = [:]
+        app.launch()
+        XCTAssertTrue(app.buttons["Retry"].waitForExistence(timeout: 30), "The failed launch never offered Retry")
+        let viewDownloads = app.buttons["View Downloads"]
+        XCTAssertTrue(viewDownloads.exists, "The failed launch didn't offer the downloads")
+        viewDownloads.tap()
+
+        XCTAssertTrue(songRow(1).waitForExistence(timeout: 10), "The downloaded song never showed offline")
+    }
+
     func testDownloadsRememberTheirSort() {
         openLibraryList(app, named: "Songs")
         let download = app.collectionViews.buttons["Download"].firstMatch
@@ -376,7 +395,8 @@ final class PlayerUITests: XCTestCase {
         XCTAssertEqual(songRow(1).frame.minY > songRow(2).frame.minY, wasFirstSongOnTop, "Downloaded forgot its sort")
 
         app.navigationBars.buttons["Remove all"].tap()
-        app.buttons["Remove all downloads"].firstMatch.tap()
+        XCTAssertTrue(app.alerts["Remove all downloads?"].waitForExistence(timeout: 5), "Remove all didn't ask in a centered alert")
+        app.alerts.buttons["Remove all downloads"].tap()
     }
 
     func testListsLoadInTheirSavedSortAfterARelaunch() {

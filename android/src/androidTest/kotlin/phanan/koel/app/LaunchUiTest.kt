@@ -20,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
+import phanan.koel.shared.models.Song
 import phanan.koel.shared.ui.LoadFailure
 
 @OptIn(ExperimentalTestApi::class)
@@ -83,6 +84,23 @@ class LaunchUiTest {
 
         compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
         assertEquals(MockKoelServer.EMAIL, app.core.auth.currentUser.value?.email)
+    }
+
+    @Test
+    fun aFailingLaunchOffersTheDownloads() {
+        val title = MockKoelServer.SONG_TITLES.first()
+        launchLoggedIn()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
+        runBlocking(Dispatchers.Main) { app.core.downloads.download(Song("song-1", title)) }
+        scenario.close()
+
+        server.failsRequests = true
+        runBlocking(Dispatchers.Main) { app.reconnect() }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntilAtLeastOneExists(hasText(LoadFailure.RETRY), 30_000)
+        compose.onNodeWithText("View Downloads").performClick()
+
+        compose.waitUntilAtLeastOneExists(hasText(title), 10_000)
     }
 
     @Test

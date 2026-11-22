@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -262,16 +264,18 @@ fun PickerRow(
     }
 }
 
+private val ConfirmDialogShape = RoundedCornerShape(24.dp)
+
 /**
- * Asks before something that can't be undone, like deleting a playlist, from the bottom of the
- * screen as iOS does: the title, the message, the red action and Cancel.
+ * Asks before something that can't be undone, like deleting a playlist, in a centered dialog as iOS
+ * and the Flutter app do: the title, the message, the red action and Cancel.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmDialog(title: String, message: String? = null, confirmLabel: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = KoelColors.menu) {
+    BasicAlertDialog(onDismissRequest = onDismiss) {
         Column(
-            Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            Modifier.background(KoelColors.menu, ConfirmDialogShape).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SheetTitle(title)

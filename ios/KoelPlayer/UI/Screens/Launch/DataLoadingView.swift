@@ -24,6 +24,10 @@ struct DataLoadingView: View {
                     Text(LoadFailure.shared.MESSAGE)
                 } actions: {
                     RetryButton { attempt += 1 }
+                    if hasDownloads {
+                        Button("View Downloads", action: app.goOffline)
+                            .stateActionButtonStyle()
+                    }
                     Button("Log Out", role: .destructive) {
                         Task { await app.logOut() }
                     }

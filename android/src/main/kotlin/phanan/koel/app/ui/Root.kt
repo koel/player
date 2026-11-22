@@ -116,6 +116,7 @@ private fun DataLoadingScreen() {
                 LoadFailure.MESSAGE,
             )
             GlassButton(LoadFailure.RETRY, onClick = { attempt++ }, isLarge = true)
+            if (hasDownloads) GlassButton("View Downloads", onClick = app::goOffline, isLarge = true)
             TextButton(onClick = { app.logOut() }) {
                 Text("Log Out", color = MaterialTheme.colorScheme.error)
             }
