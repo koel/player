@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -14,6 +15,7 @@ import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Equalizer
 import phanan.koel.shared.models.User
 import phanan.koel.shared.storage.Preferences
+import phanan.koel.shared.support.Fixtures
 import phanan.koel.shared.support.Harness
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -165,6 +167,41 @@ class PlaybackSettingsStoreTest {
 
         assertFalse(store.normalizeVolume.value)
         assertTrue(h.requests.isEmpty())
+    }
+
+    @Test
+    fun songsAndEpisodesKeepTheirOwnSpeedOnTheServer() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Patch, "me/preferences") { "" }
+        val store = store()
+        val song = PlayableStore(h.api).sync(JsonArray(listOf(Fixtures.song("s1")))).single()
+        val episode = PlayableStore(h.api).sync(JsonArray(listOf(Fixtures.episode("e1")))).single()
+
+        store.seed(user("""{"music_playback_speed":1.25,"podcast_playback_speed":1.5}""").preferences)
+        assertTrue(store.supportsPlaybackSpeed.value)
+        assertEquals(1.25, store.playbackSpeed(song))
+        assertEquals(1.5, store.playbackSpeed(episode))
+
+        store.setPlaybackSpeed(episode, 2.0)
+        advanceTimeBy(600)
+        runCurrent()
+
+        assertEquals(1.25, store.playbackSpeed(song))
+        assertEquals(2.0, store.playbackSpeed(episode))
+        val request = h.requests.single()
+        assertEquals("podcast_playback_speed", request.json.getValue("key").jsonPrimitive.content)
+        assertEquals(JsonPrimitive(2.0), request.json.getValue("value"))
+    }
+
+    @Test
+    fun serversBeforePlaybackSpeedPlayEverythingAtNormalSpeed() = runTest(UnconfinedTestDispatcher()) {
+        h.preferences.musicPlaybackSpeed = 1.5
+        val store = store()
+        val song = PlayableStore(h.api).sync(JsonArray(listOf(Fixtures.song("s1")))).single()
+
+        store.seed(user("""{"crossfade_duration":0}""").preferences)
+
+        assertFalse(store.supportsPlaybackSpeed.value)
+        assertEquals(1.0, store.playbackSpeed(song))
     }
 
     @Test

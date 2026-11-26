@@ -28,6 +28,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -473,6 +474,27 @@ class PlayerUiTest {
 
         compose.waitUntilAtLeastOneExists(hasText("Equalizer"), 5_000)
         compose.onNodeWithText("Crossfade").assertExists()
+    }
+
+    @Test
+    fun aPlaybackSpeedPickedInNowPlayingIsSavedForSongs() {
+        server.keepsPlaybackSpeed = true
+        runBlocking(Dispatchers.Main) { app.core.auth.fetchCurrentUser() }
+        openQueue()
+
+        compose.onNodeWithContentDescription("Playback speed").assertTextEquals("1.0×").performClick()
+        compose.onNodeWithText("1.5×").performClick()
+
+        compose.onNodeWithContentDescription("Playback speed").assertTextEquals("1.5×")
+        compose.waitUntil(5_000) { server.savedPreferences["music_playback_speed"] == 1.5 }
+    }
+
+    @Test
+    fun olderServersOfferNoSpeedControl() {
+        openQueue()
+
+        compose.onNodeWithContentDescription("Choose Output").assertExists()
+        compose.onNodeWithContentDescription("Playback speed").assertDoesNotExist()
     }
 
     @Test

@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlaybackSpeed
 import phanan.koel.shared.models.QueueState
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.session.Feature
@@ -35,6 +36,7 @@ class PlayerController internal constructor(
     private val crossfadeSeconds: () -> Int = { 0 },
     /** How many dB to turn a playable up or down so everything plays at about the same loudness. */
     private val normalizationGain: (Playable) -> Double = { 0.0 },
+    private val playbackSpeed: (Playable) -> Double = { PlaybackSpeed.NORMAL },
     episodeProgress: suspend (Episode) -> Double = { 0.0 },
     radioNowPlaying: suspend (RadioStation) -> String? = { null },
     isOffline: () -> Boolean = { false },
@@ -228,6 +230,14 @@ class PlayerController internal constructor(
         engine.setNormalizationGain(normalizationGain(playable))
     }
 
+    /** Applies a changed speed setting to what is playing. */
+    fun refreshPlaybackSpeed() {
+        if (isRadioMode) return
+        val playable = currentPlayable() ?: return
+        engine.setSpeed(playbackSpeed(playable))
+        publish()
+    }
+
     /** Where an episode was left off, in seconds; null if it never played here. */
     fun rememberedPosition(playableId: String): Double? = episodes[playableId]
 
@@ -281,6 +291,7 @@ class PlayerController internal constructor(
 
         val generation = ++loadGeneration
         engine.setNormalizationGain(0.0)
+        engine.setSpeed(PlaybackSpeed.NORMAL)
         val outcome = loadSource(session.radioStreamUrl(station))
         if (generation != loadGeneration) return
 
@@ -434,6 +445,7 @@ class PlayerController internal constructor(
     private suspend fun load(playable: Playable): LoadOutcome? {
         val generation = beginLoad(playable)
         engine.setNormalizationGain(normalizationGain(playable))
+        engine.setSpeed(playbackSpeed(playable))
         val outcome = loadSource(sourceUrlOf(playable))
         return outcome.takeIf { generation == loadGeneration }
     }
@@ -454,14 +466,14 @@ class PlayerController internal constructor(
     }
 
     /**
-     * Starts the next item [crossfadeSeconds] before the current one ends, when both support it. After a seek into
-     * that window, the fade takes what's left of the current item.
+     * Starts the next item [crossfadeSeconds] of real time before the current one ends, when both support it. After a
+     * seek into that window, the fade takes what's left of the current item.
      */
     private fun crossfadeIfDue(playable: Playable, seconds: Double) {
         val duration = crossfadeSeconds()
         if (duration <= 0 || !engine.canCrossfade || !playable.supportsCrossfade || repeatMode == RepeatMode.ONE || !isPlaying) return
 
-        val remaining = playable.length - seconds
+        val remaining = (playable.length - seconds) / playbackSpeed(playable)
         if (remaining > duration) {
             if (crossfadingFromId == playable.id) crossfadingFromId = null
             return
@@ -480,7 +492,7 @@ class PlayerController internal constructor(
         val generation = ++loadGeneration
         pendingCrossfadeGeneration = generation
         val outcome = awaitLoad(sourceLoadTimeout) { onReady, onFailure ->
-            engine.crossfade(sourceUrlOf(next), seconds, normalizationGain(next), onReady, onFailure)
+            engine.crossfade(sourceUrlOf(next), seconds, normalizationGain(next), playbackSpeed(next), onReady, onFailure)
         }
         if (generation != loadGeneration) return
 
@@ -600,6 +612,7 @@ class PlayerController internal constructor(
             volume = volume,
             radioStation = radio.station,
             radioStreamTitle = radio.streamTitle,
+            speed = currentPlayable()?.takeUnless { isRadioMode }?.let(playbackSpeed) ?: PlaybackSpeed.NORMAL,
         )
     }
 

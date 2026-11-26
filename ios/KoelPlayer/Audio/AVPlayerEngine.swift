@@ -47,7 +47,7 @@ final class AVPlayerEngine: NSObject, AudioEngine {
         active.load(sourceUrl, equalizer: equalizer, onReady: onReady, onFailure: onFailure)
     }
 
-    func crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) {
+    func crossfade(url: String, seconds: Double, gainDecibels: Double, speed: Double, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) {
         guard let sourceUrl = URL(string: url) else {
             onFailure("Invalid URL: \(url)")
             return
@@ -57,6 +57,7 @@ final class AVPlayerEngine: NSObject, AudioEngine {
         let deck = makeDeck()
         deck.fadeLevel = 0
         deck.normalizationGain = gainDecibels
+        deck.speed = Float(speed)
         incoming = deck
 
         deck.load(sourceUrl, equalizer: equalizer) { [weak self, weak deck] in
@@ -110,6 +111,10 @@ final class AVPlayerEngine: NSObject, AudioEngine {
         active.normalizationGain = decibels
     }
 
+    func setSpeed(speed: Double) {
+        active.speed = Float(speed)
+    }
+
     func setEqualizer(preset: EqualizerPreset) {
         equalizer = preset
         for deck in decks {
@@ -145,7 +150,7 @@ final class AVPlayerEngine: NSObject, AudioEngine {
 
         fade = Task { [weak self] in
             while !Task.isCancelled {
-                let progress = Float(min(deck.position / seconds, 1))
+                let progress = Float(min(deck.position / Double(deck.speed) / seconds, 1))
                 deck.fadeLevel = sin(progress * .pi / 2)
                 previous.fadeLevel = cos(progress * .pi / 2)
                 if progress >= 1 { break }

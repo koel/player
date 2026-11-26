@@ -47,9 +47,18 @@ class FakeAudioEngine : AudioEngine {
         normalizationGain = decibels
     }
 
-    override fun crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit) {
+    var speed: Double = 1.0
+        private set
+    val crossfadeSpeeds = mutableListOf<Double>()
+
+    override fun setSpeed(speed: Double) {
+        this.speed = speed
+    }
+
+    override fun crossfade(url: String, seconds: Double, gainDecibels: Double, speed: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit) {
         crossfades += url to seconds
         crossfadeGains += gainDecibels
+        crossfadeSpeeds += speed
         stalledLoad = null
         when {
             failEveryLoad || url in failingUrls -> onFailure("404")

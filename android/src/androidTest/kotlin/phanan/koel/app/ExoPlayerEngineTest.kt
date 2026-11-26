@@ -61,7 +61,7 @@ class ExoPlayerEngineTest {
         onMain { engine.play() }
         waitUntil { engine.player.isPlaying }
 
-        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile().toURI().toString(), 0.5, 3.0, onReady, onFailure) }
+        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile().toURI().toString(), 0.5, 3.0, 1.5, onReady, onFailure) }
 
         assertEquals("ready", outcome)
         assertTrue(onMain { engine.isFading })
@@ -71,6 +71,20 @@ class ExoPlayerEngineTest {
         assertFalse(onMain { engine.isFading })
         assertTrue(onMain { engine.player.isPlaying })
         assertEquals(3.0, onMain { engine.activeEqualizer.preamp }, 0.0)
+        assertEquals(1.5f, onMain { engine.player.playbackParameters.speed })
+        onMain { engine.stop() }
+    }
+
+    @Test
+    fun theChosenSpeedKeepsThePitchAndCarriesOverToTheNextSource() {
+        val engine = onMain { ExoPlayerEngine(context) }
+
+        onMain { engine.setSpeed(1.75) }
+        assertEquals("ready", awaitLoad { onReady, onFailure -> engine.load(toneFile().toURI().toString(), onReady, onFailure) })
+
+        val parameters = onMain { engine.player.playbackParameters }
+        assertEquals(1.75f, parameters.speed)
+        assertEquals(1f, parameters.pitch)
         onMain { engine.stop() }
     }
 
@@ -125,7 +139,7 @@ class ExoPlayerEngineTest {
         assertEquals("ready", awaitLoad { onReady, onFailure -> engine.load(toneFile(seconds = 20).toURI().toString(), onReady, onFailure) })
         onMain { engine.play() }
         waitUntil { engine.player.isPlaying }
-        assertEquals("ready", awaitLoad { onReady, onFailure -> engine.crossfade(toneFile(seconds = 20).toURI().toString(), 10.0, 0.0, onReady, onFailure) })
+        assertEquals("ready", awaitLoad { onReady, onFailure -> engine.crossfade(toneFile(seconds = 20).toURI().toString(), 10.0, 0.0, 1.0, onReady, onFailure) })
 
         onMain { engine.player.pause() }
 
@@ -160,7 +174,7 @@ class ExoPlayerEngineTest {
         waitUntil { engine.player.isPlaying }
 
         val outcome = awaitLoad { onReady, onFailure ->
-            engine.crossfade(toneFile().toURI().toString(), 0.5, 0.0, onReady, onFailure)
+            engine.crossfade(toneFile().toURI().toString(), 0.5, 0.0, 1.0, onReady, onFailure)
             interrupt(engine)
         }
 

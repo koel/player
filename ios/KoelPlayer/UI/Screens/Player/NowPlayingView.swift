@@ -200,6 +200,11 @@ struct NowPlayingView: View {
             }
             Spacer()
 
+            if let current = state.current, !state.isRadioMode, app.core.playbackSettings.supportsPlaybackSpeed.value.boolValue {
+                PlaybackSpeedMenu(playable: current, speed: state.speed, settings: app.core.playbackSettings)
+                Spacer()
+            }
+
             if !state.isRadioMode {
                 Button { app.player.rotateRepeatMode() } label: {
                     Image(systemName: state.repeatMode == .one ? "repeat.1" : "repeat")

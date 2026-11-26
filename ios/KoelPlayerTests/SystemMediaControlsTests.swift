@@ -139,7 +139,7 @@ private final class InstantAudioEngine: NSObject, AudioEngine {
     var canCrossfade: Bool { true }
 
     func load(url: String, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) { onReady() }
-    func crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) { onReady() }
+    func crossfade(url: String, seconds: Double, gainDecibels: Double, speed: Double, onReady: @escaping () -> Void, onFailure: @escaping (String) -> Void) { onReady() }
     func cancelCrossfade() {}
     func play() {}
     func pause() {}
@@ -147,5 +147,6 @@ private final class InstantAudioEngine: NSObject, AudioEngine {
     func seek(seconds: Double) {}
     func setVolume(volume: Double) {}
     func setNormalizationGain(decibels: Double) {}
+    func setSpeed(speed: Double) {}
     func setEqualizer(preset: EqualizerPreset) {}
 }

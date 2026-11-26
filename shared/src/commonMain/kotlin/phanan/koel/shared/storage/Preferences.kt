@@ -51,6 +51,14 @@ class Preferences(private val store: KeyValueStore) {
         get() = store.get("normalizeVolume")?.toBooleanStrictOrNull() ?: true
         set(value) = store.set("normalizeVolume", value.toString())
 
+    var musicPlaybackSpeed: Double
+        get() = store.get("musicPlaybackSpeed")?.toDoubleOrNull() ?: 1.0
+        set(value) = store.set("musicPlaybackSpeed", value.toString())
+
+    var podcastPlaybackSpeed: Double
+        get() = store.get("podcastPlaybackSpeed")?.toDoubleOrNull() ?: 1.0
+        set(value) = store.set("podcastPlaybackSpeed", value.toString())
+
     var recentSearches: List<String>
         get() = store.get("recentSearches")?.let { runCatching { KoelJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }.orEmpty()
         set(value) = store.set("recentSearches", value.takeIf { it.isNotEmpty() }?.let { KoelJson.encodeToString(ListSerializer(String.serializer()), it) })

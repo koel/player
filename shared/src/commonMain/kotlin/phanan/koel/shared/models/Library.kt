@@ -135,4 +135,7 @@ data class UserPreferences(
     @SerialName("equalizer_presets") val equalizerPresets: List<EqualizerPreset>? = null,
     @SerialName("crossfade_duration") val crossfadeDuration: Int? = null,
     @SerialName("normalize_volume") val normalizeVolume: Boolean? = null,
+    /** Absent on servers before playback speed came out. */
+    @SerialName("music_playback_speed") val musicPlaybackSpeed: Double? = null,
+    @SerialName("podcast_playback_speed") val podcastPlaybackSpeed: Double? = null,
 )

@@ -14,15 +14,18 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.json.KoelJson
+import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Equalizer
 import phanan.koel.shared.models.EqualizerPreset
+import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlaybackSpeed
 import phanan.koel.shared.models.UserPreferences
 import phanan.koel.shared.onMain
 import phanan.koel.shared.storage.Preferences
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** The equalizer and crossfade, kept with the user's preferences on the server so they follow them to Koel web and back. */
+/** The equalizer, crossfade and playback speed, kept with the user's preferences on the server so they follow them to Koel web and back. */
 class PlaybackSettingsStore internal constructor(
     private val api: ApiClient,
     private val preferences: Preferences,
@@ -55,6 +58,17 @@ class PlaybackSettingsStore internal constructor(
 
     private var serverKeepsNormalizeVolume = false
 
+    private val musicSpeedState = MutableStateFlow(preferences.musicPlaybackSpeed)
+    val musicPlaybackSpeed: StateFlow<Double> = musicSpeedState.asStateFlow()
+
+    private val podcastSpeedState = MutableStateFlow(preferences.podcastPlaybackSpeed)
+    val podcastPlaybackSpeed: StateFlow<Double> = podcastSpeedState.asStateFlow()
+
+    private val supportsPlaybackSpeedState = MutableStateFlow(false)
+
+    /** Servers before playback speed came out don't keep one, so the control stays hidden. */
+    val supportsPlaybackSpeed: StateFlow<Boolean> = supportsPlaybackSpeedState.asStateFlow()
+
     private val equalizerKey: String get() = if (canSavePresetsState.value) CURRENT_EQUALIZER_KEY else OLD_EQUALIZER_KEY
 
     private val pendingSyncs = mutableMapOf<String, Job>()
@@ -79,6 +93,31 @@ class PlaybackSettingsStore internal constructor(
         preferences.normalizeVolume = enabled
         markUnsynced(NORMALIZE_VOLUME_KEY)
         if (serverKeepsNormalizeVolume) sync(NORMALIZE_VOLUME_KEY, NORMALIZE_VOLUME_KEY, JsonPrimitive(enabled))
+    }
+
+    /** Episodes and songs each keep their own speed. */
+    fun playbackSpeed(playable: Playable): Double = when {
+        !supportsPlaybackSpeedState.value -> PlaybackSpeed.NORMAL
+        playable is Episode -> podcastSpeedState.value
+        else -> musicSpeedState.value
+    }
+
+    fun setPlaybackSpeed(playable: Playable, speed: Double) {
+        if (playable is Episode) setPodcastSpeed(speed) else setMusicSpeed(speed)
+    }
+
+    private fun setMusicSpeed(speed: Double) {
+        musicSpeedState.value = speed
+        preferences.musicPlaybackSpeed = speed
+        markUnsynced(MUSIC_SPEED_KEY)
+        sync(MUSIC_SPEED_KEY, MUSIC_SPEED_KEY, JsonPrimitive(speed))
+    }
+
+    private fun setPodcastSpeed(speed: Double) {
+        podcastSpeedState.value = speed
+        preferences.podcastPlaybackSpeed = speed
+        markUnsynced(PODCAST_SPEED_KEY)
+        sync(PODCAST_SPEED_KEY, PODCAST_SPEED_KEY, JsonPrimitive(speed))
     }
 
     /** Saves the current setting under [name] and makes it the current preset. */
@@ -138,6 +177,25 @@ class PlaybackSettingsStore internal constructor(
                 preferences.normalizeVolume = it
             }
         }
+
+        supportsPlaybackSpeedState.value = serverPreferences.musicPlaybackSpeed != null
+        if (!supportsPlaybackSpeedState.value) return
+        if (MUSIC_SPEED_KEY in unsynced) {
+            setMusicSpeed(musicSpeedState.value)
+        } else {
+            serverPreferences.musicPlaybackSpeed?.let {
+                musicSpeedState.value = it
+                preferences.musicPlaybackSpeed = it
+            }
+        }
+        if (PODCAST_SPEED_KEY in unsynced) {
+            setPodcastSpeed(podcastSpeedState.value)
+        } else {
+            serverPreferences.podcastPlaybackSpeed?.let {
+                podcastSpeedState.value = it
+                preferences.podcastPlaybackSpeed = it
+            }
+        }
     }
 
     override fun reset() {
@@ -154,6 +212,11 @@ class PlaybackSettingsStore internal constructor(
         serverKeepsNormalizeVolume = false
         preferences.normalizeVolume = true
         normalizeVolumeState.value = true
+        supportsPlaybackSpeedState.value = false
+        preferences.musicPlaybackSpeed = PlaybackSpeed.NORMAL
+        musicSpeedState.value = PlaybackSpeed.NORMAL
+        preferences.podcastPlaybackSpeed = PlaybackSpeed.NORMAL
+        podcastSpeedState.value = PlaybackSpeed.NORMAL
     }
 
     private fun markUnsynced(setting: String) {
@@ -181,6 +244,8 @@ class PlaybackSettingsStore internal constructor(
         private const val OLD_EQUALIZER_KEY = "equalizer"
         private const val CROSSFADE_KEY = "crossfade_duration"
         private const val NORMALIZE_VOLUME_KEY = "normalize_volume"
+        private const val MUSIC_SPEED_KEY = "music_playback_speed"
+        private const val PODCAST_SPEED_KEY = "podcast_playback_speed"
         private const val EQUALIZER_SETTING = "equalizer"
     }
 }

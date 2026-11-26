@@ -16,12 +16,12 @@ interface AudioEngine {
     fun load(url: String, onReady: () -> Unit, onFailure: (message: String) -> Unit)
 
     /**
-     * Loads [url] next to what is playing, [gainDecibels] louder or quieter, and once it can play, fades one into
-     * the other over [seconds]. From
+     * Loads [url] next to what is playing, [gainDecibels] louder or quieter and at [speed], and once it can play,
+     * fades one into the other over [seconds] of real time. From
      * [onReady] on, [url] is the current source; the one before fades out without reporting anything more.
      * [load], [stop] or [cancelCrossfade] call off a crossfade that hasn't finished.
      */
-    fun crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit)
+    fun crossfade(url: String, seconds: Double, gainDecibels: Double, speed: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit)
 
     /** Discards a [crossfade] source that hasn't become ready, without calling back; the current source plays on. */
     fun cancelCrossfade()
@@ -39,6 +39,9 @@ interface AudioEngine {
 
     /** Turns the current source, and those [load]ed after it, up or down by [decibels] to even out loudness. */
     fun setNormalizationGain(decibels: Double)
+
+    /** Plays the current source, and those [load]ed after it, [speed] times as fast, at the same pitch. */
+    fun setSpeed(speed: Double)
 
     /** Applies to everything played from now on, and to what is playing right away. */
     fun setEqualizer(preset: EqualizerPreset)

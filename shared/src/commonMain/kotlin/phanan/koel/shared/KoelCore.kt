@@ -102,6 +102,7 @@ class KoelCore internal constructor(
         normalizationGain = { playable ->
             VolumeNormalizer.gainDecibels(playable, session.isKoelPlus && playbackSettings.normalizeVolume.value)
         },
+        playbackSpeed = playbackSettings::playbackSpeed,
         episodeProgress = podcasts::episodeProgress,
         radioNowPlaying = radioStations::nowPlaying,
         isOffline = { isOffline },
@@ -112,6 +113,10 @@ class KoelCore internal constructor(
         scope.launch { playbackSettings.equalizer.collect(audioEngine::setEqualizer) }
         scope.launch {
             combine(session.serverInfo, playbackSettings.normalizeVolume) { _, _ -> }.collect { player.refreshNormalization() }
+        }
+        scope.launch {
+            combine(playbackSettings.musicPlaybackSpeed, playbackSettings.podcastPlaybackSpeed) { _, _ -> }
+                .collect { player.refreshPlaybackSpeed() }
         }
     }
 

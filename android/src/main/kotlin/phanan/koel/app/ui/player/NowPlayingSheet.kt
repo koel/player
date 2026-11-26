@@ -35,13 +35,17 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.SpeakerGroup
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -98,6 +102,7 @@ import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.player.PlaybackState
+import phanan.koel.shared.models.PlaybackSpeed
 import phanan.koel.shared.player.RepeatMode
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -291,6 +296,7 @@ private fun BottomBar(state: PlaybackState) {
     val app = LocalAppModel.current
     val context = LocalContext.current
     val current = state.current
+    val supportsPlaybackSpeed by app.core.playbackSettings.supportsPlaybackSpeed.collectAsStateWithLifecycle()
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { app.sheet = AppSheet.PlaybackSettings }) {
@@ -306,7 +312,35 @@ private fun BottomBar(state: PlaybackState) {
         } else {
             Spacer(Modifier.size(BottomBarButtonSize))
         }
+        if (current != null && !state.isRadioMode && supportsPlaybackSpeed) PlaybackSpeedButton(current, state.speed)
         if (!state.isRadioMode) RepeatButton(state.repeatMode) else Spacer(Modifier.size(BottomBarButtonSize))
+    }
+}
+
+/** Songs and episodes each keep their own speed. */
+@Composable
+private fun PlaybackSpeedButton(playable: Playable, speed: Double) {
+    val settings = LocalAppModel.current.core.playbackSettings
+    var isOpen by remember { mutableStateOf(false) }
+    Box {
+        TextButton(
+            onClick = { isOpen = true },
+            modifier = Modifier.semantics { contentDescription = "Playback speed" },
+        ) {
+            Text(PlaybackSpeed.label(speed), color = KoelColors.secondaryText, fontWeight = FontWeight.SemiBold)
+        }
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            PlaybackSpeed.choices.forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(PlaybackSpeed.label(choice)) },
+                    trailingIcon = { if (choice == speed) Icon(Icons.Default.Check, contentDescription = "Selected") },
+                    onClick = {
+                        isOpen = false
+                        settings.setPlaybackSpeed(playable, choice)
+                    },
+                )
+            }
+        }
     }
 }
 

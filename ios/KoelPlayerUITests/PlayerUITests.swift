@@ -17,6 +17,7 @@ final class PlayerUITests: XCTestCase {
         if name.contains("PlaylistsThatFail") { server.failsPlaylists = true }
         if name.contains("MediaBrowser") { server.usesMediaBrowser = true }
         if name.contains("MoodMix") { server.usesMoodMixes = true }
+        if name.contains("PlaybackSpeed") { server.keepsPlaybackSpeed = true }
         try server.start()
         app = XCUIApplication()
         launchLoggedIn(app, to: server)
@@ -594,6 +595,27 @@ final class PlayerUITests: XCTestCase {
         let order = ["Playback settings", "AirPlay", "Lyrics and Details"]
             .sorted { app.buttons[$0].firstMatch.frame.minX < app.buttons[$1].firstMatch.frame.minX }
         XCTAssertEqual(order, ["Playback settings", "AirPlay", "Lyrics and Details"])
+    }
+
+    func testAPlaybackSpeedPickedInNowPlayingIsSavedForSongs() {
+        openNowPlaying()
+        let speed = app.buttons["Playback speed"].firstMatch
+        XCTAssertTrue(speed.waitForExistence(timeout: 5), "Now Playing showed no playback speed")
+        XCTAssertEqual(speed.value as? String, "1.0×")
+
+        speed.tap()
+        app.buttons["1.5×"].firstMatch.tap()
+
+        wait(for: [expectation(for: NSPredicate(format: "value == %@", "1.5×"), evaluatedWith: speed)], timeout: 5)
+        let saved = NSPredicate { _, _ in self.server.savedPreferences["music_playback_speed"] as? Double == 1.5 }
+        wait(for: [expectation(for: saved, evaluatedWith: nil)], timeout: 5)
+    }
+
+    func testOlderServersOfferNoSpeedControl() {
+        openNowPlaying()
+
+        XCTAssertTrue(app.buttons["AirPlay"].exists)
+        XCTAssertFalse(app.buttons["Playback speed"].exists, "A server without playback speed offered one")
     }
 
     func testTheDetailsSheetShowsTheSongOnTheLeftAndSwitchesTabs() {

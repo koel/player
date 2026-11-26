@@ -67,6 +67,13 @@ class MockKoelServer(private val audio: ByteArray) {
     @Volatile
     var usesMediaBrowser = false
 
+    /** Keeps a playback speed for songs and one for episodes, as servers since playback speed came out do. */
+    @Volatile
+    var keepsPlaybackSpeed = false
+
+    /** The latest value saved under each preference key. */
+    val savedPreferences: MutableMap<String, Any> = java.util.concurrent.ConcurrentHashMap()
+
     /** Every mood mix but Sad holds the first three songs. */
     @Volatile
     var usesMoodMixes = false
@@ -116,7 +123,11 @@ class MockKoelServer(private val audio: ByteArray) {
                 json(user(), delaySeconds = if (checksLoginSlowly) SLOW_LOGIN_CHECK_SECONDS else 0)
             }
             "DELETE" to "/api/me" -> json(JSONObject(), delaySeconds = if (logsOutSlowly) SLOW_LOGOUT_SECONDS else 0)
-            "PATCH" to "/api/me/preferences" -> json(JSONObject())
+            "PATCH" to "/api/me/preferences" -> {
+                val update = JSONObject(request.body?.utf8() ?: "{}")
+                savedPreferences[update.getString("key")] = update.get("value")
+                json(JSONObject())
+            }
             "POST" to "/api/me/equalizer-presets" -> json(JSONObject(request.body?.utf8() ?: "{}").put("id", "saved-preset-2"))
             "DELETE" to "/api/me/equalizer-presets/$SAVED_PRESET_ID" -> json(JSONObject())
             "GET" to "/api/data" -> json(
@@ -191,6 +202,7 @@ class MockKoelServer(private val audio: ByteArray) {
                 .put("gains", JSONArray(List(10) { 3 }))
             preferences.put("equalizer_presets", JSONArray().put(savedPreset))
         }
+        if (keepsPlaybackSpeed) preferences.put("music_playback_speed", 1).put("podcast_playback_speed", 1)
         val abilities = if (canManageRadioStations) JSONArray().put("manage radio stations") else JSONArray()
         return JSONObject().put("type", "users").put("id", "user-1").put("name", "Tester").put("email", EMAIL).put("avatar", "")
             .put("preferences", preferences).put("abilities", abilities)

@@ -42,6 +42,7 @@ class PlayerControllerTest {
     private val registeredPlays = mutableListOf<Playable>()
     private var crossfadeSeconds = 0
     private val gains = mutableMapOf<String, Double>()
+    private val speeds = mutableMapOf<String, Double>()
     private var episodeProgress: suspend (Episode) -> Double = { 0.0 }
     private var isOffline = false
 
@@ -56,6 +57,7 @@ class PlayerControllerTest {
         onPlayRegistered = { registeredPlays += it },
         crossfadeSeconds = { crossfadeSeconds },
         normalizationGain = { gains[it.id] ?: 0.0 },
+        playbackSpeed = { speeds[it.id] ?: 1.0 },
         episodeProgress = { episodeProgress(it) },
         radioNowPlaying = RadioStationStore(h.api)::nowPlaying,
         isOffline = { isOffline },
@@ -1366,6 +1368,39 @@ class PlayerControllerTest {
         assertEquals(listOf(url(queue[1]) to 5.0), engine.crossfades)
         assertEquals("s2", player.state.value.current?.id)
         assertEquals(0.0, player.position.value)
+    }
+
+    @Test
+    fun aFasterSongStartsFadingAtTheSameRealTimeBeforeItsEnd() = runTest(UnconfinedTestDispatcher()) {
+        crossfadeSeconds = 5
+        speeds["s1"] = 2.0
+        speeds["s2"] = 1.5
+        val player = player()
+        val queue = songs("s1", "s2")
+        player.replaceQueue(queue, shuffle = false, autoPlay = true)
+        assertEquals(2.0, engine.speed)
+
+        engine.playThrough(85.0, 90.0)
+
+        assertEquals(listOf(url(queue[1]) to 5.0), engine.crossfades)
+        assertEquals(listOf(1.5), engine.crossfadeSpeeds)
+        assertEquals(1.5, player.state.value.speed)
+    }
+
+    @Test
+    fun aChangedSpeedAppliesToWhatIsPlayingButNotToRadio() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Get, "radio/stations/r1/now-playing") { "{}" }
+        val player = player()
+        player.replaceQueue(songs("s1"), shuffle = false, autoPlay = true)
+
+        speeds["s1"] = 1.75
+        player.refreshPlaybackSpeed()
+        assertEquals(1.75, engine.speed)
+        assertEquals(1.75, player.state.value.speed)
+
+        player.playRadio(station("r1"))
+        assertEquals(1.0, engine.speed)
+        assertEquals(1.0, player.state.value.speed)
     }
 
     @Test

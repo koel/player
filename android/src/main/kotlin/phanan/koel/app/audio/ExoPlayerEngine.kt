@@ -67,11 +67,12 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
         active.load(url, onReady, onFailure)
     }
 
-    override fun crossfade(url: String, seconds: Double, gainDecibels: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit) {
+    override fun crossfade(url: String, seconds: Double, gainDecibels: Double, speed: Double, onReady: () -> Unit, onFailure: (message: String) -> Unit) {
         callOffCrossfade()
         val deck = makeDeck().apply {
             fadeLevel = 0f
             normalizationGain = gainDecibels
+            this.speed = speed.toFloat()
         }
         incoming = deck
         deck.load(
@@ -128,6 +129,10 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
         active.normalizationGain = decibels
     }
 
+    override fun setSpeed(speed: Double) {
+        active.speed = speed.toFloat()
+    }
+
     override fun setEqualizer(preset: EqualizerPreset) {
         equalizer = preset
         decks.forEach { it.applyEqualizer() }
@@ -166,7 +171,7 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
         outgoing = previous
         fadeStep = object : Runnable {
             override fun run() {
-                val progress = (deck.player.currentPosition / (seconds * 1000)).coerceAtMost(1.0)
+                val progress = (deck.player.currentPosition / deck.speed / (seconds * 1000)).coerceAtMost(1.0)
                 deck.fadeLevel = sin(progress * PI / 2).toFloat()
                 previous.fadeLevel = cos(progress * PI / 2).toFloat()
                 if (progress >= 1.0) finishFade() else ticker.postDelayed(this, FADE_STEP_MS)
@@ -233,6 +238,11 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
                 field = value
                 applyEqualizer()
             }
+
+        /** How many times as fast as normal this player plays, on every source it loads. */
+        var speed: Float
+            get() = player.playbackParameters.speed
+            set(value) = player.setPlaybackSpeed(value)
 
         fun applyEqualizer() {
             equalizerProcessor.preset = equalizer.louderBy(normalizationGain)

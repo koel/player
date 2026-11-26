@@ -20,6 +20,14 @@ final class AudioDeck {
         didSet { applyVolume() }
     }
 
+    /// How many times as fast as normal the source plays, from now on and on the next [load].
+    var speed: Float = 1 {
+        didSet {
+            player.defaultRate = speed
+            if isPlaying { player.rate = speed }
+        }
+    }
+
     var position: Double {
         player.currentTime().seconds.finiteOrZero
     }

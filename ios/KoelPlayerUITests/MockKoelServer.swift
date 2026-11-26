@@ -50,7 +50,15 @@ final class MockKoelServer: @unchecked Sendable {
     /// Turns on mood mixes; every mix but Sad holds the first three songs.
     var usesMoodMixes = false
 
+    /// Keeps a playback speed for songs and one for episodes, as servers since playback speed came out do.
+    var keepsPlaybackSpeed = false
+
     private(set) var twoFactorCode: String?
+
+    private var preferenceUpdates: [String: Any] = [:]
+
+    /// The latest value saved under each preference key.
+    var savedPreferences: [String: Any] { queue.sync { preferenceUpdates } }
 
     private var requests: [String] = []
 
@@ -227,7 +235,11 @@ final class MockKoelServer: @unchecked Sendable {
             var preset = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] ?? [:]
             preset["id"] = "custom-preset-1"
             return json(preset)
-        case ("PUT", _), ("PATCH", "/api/me/preferences"), ("POST", "/api/interaction/play"), ("POST", "/api/interaction/like"), ("POST", "/api/favorites/toggle"):
+        case ("PATCH", "/api/me/preferences"):
+            let update = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any]
+            if let key = update?["key"] as? String { preferenceUpdates[key] = update?["value"] }
+            return json([:])
+        case ("PUT", _), ("POST", "/api/interaction/play"), ("POST", "/api/interaction/like"), ("POST", "/api/favorites/toggle"):
             return json([:])
         case ("DELETE", _) where path.hasPrefix("/api/me/equalizer-presets/"):
             return json([:])
@@ -237,7 +249,11 @@ final class MockKoelServer: @unchecked Sendable {
     }
 
     private var user: [String: Any] {
-        let preferences: [String: Any] = keepsEqualizerPresets ? ["equalizer_presets": []] : [:]
+        var preferences: [String: Any] = keepsEqualizerPresets ? ["equalizer_presets": []] : [:]
+        if keepsPlaybackSpeed {
+            preferences["music_playback_speed"] = 1
+            preferences["podcast_playback_speed"] = 1
+        }
         let abilities = canManageRadioStations ? ["manage radio stations"] : []
         return ["type": "users", "id": "user-1", "name": "Tester", "email": Self.email, "avatar": "", "preferences": preferences, "abilities": abilities]
     }

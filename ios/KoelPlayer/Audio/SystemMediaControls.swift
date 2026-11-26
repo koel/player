@@ -103,7 +103,7 @@ final class SystemMediaControls {
             return
         }
 
-        let rate = state.isPlaying && !state.isBuffering ? 1.0 : 0.0
+        let rate = state.isAdvancing ? state.speed : 0.0
         var nowPlaying = info.metadata
         nowPlaying[MPNowPlayingInfoPropertyPlaybackRate] = rate
         nowPlaying[MPNowPlayingInfoPropertyIsLiveStream] = isRadio

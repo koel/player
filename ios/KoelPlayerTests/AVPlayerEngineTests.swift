@@ -78,7 +78,7 @@ struct AVPlayerEngineTests {
         try #require(listener.playingStates.contains(true))
 
         let outcome = await withCheckedContinuation { continuation in
-            engine.crossfade(url: second.absoluteString, seconds: 0.5, gainDecibels: 0, onReady: { continuation.resume(returning: "ready") }, onFailure: { continuation.resume(returning: "failed: \($0)") })
+            engine.crossfade(url: second.absoluteString, seconds: 0.5, gainDecibels: 0, speed: 1, onReady: { continuation.resume(returning: "ready") }, onFailure: { continuation.resume(returning: "failed: \($0)") })
         }
         #expect(outcome == "ready")
         #expect(engine.isFading)
@@ -95,7 +95,7 @@ struct AVPlayerEngineTests {
         let engine = try await Self.playingEngine()
         var outcomes: [String] = []
 
-        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
+        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, speed: 1, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
         engine.seek(seconds: 1)
         try await Task.sleep(for: .seconds(1))
 
@@ -108,7 +108,7 @@ struct AVPlayerEngineTests {
         let engine = try await Self.playingEngine()
         var outcomes: [String] = []
 
-        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
+        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, speed: 1, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
         engine.pause()
         try await Task.sleep(for: .seconds(1))
 
@@ -121,7 +121,7 @@ struct AVPlayerEngineTests {
         let engine = try await Self.playingEngine()
         var outcomes: [String] = []
 
-        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
+        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, speed: 1, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
         engine.active.player.pause()
         try await Task.sleep(for: .seconds(1))
 
@@ -134,7 +134,7 @@ struct AVPlayerEngineTests {
         let engine = try await Self.playingEngine()
         var outcomes: [String] = []
 
-        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
+        engine.crossfade(url: try Self.makeToneFile(seconds: 3).absoluteString, seconds: 0.5, gainDecibels: 0, speed: 1, onReady: { outcomes.append("ready") }, onFailure: { outcomes.append("failed: \($0)") })
         engine.cancelCrossfade()
         try await Task.sleep(for: .seconds(1))
 
@@ -161,6 +161,21 @@ struct AVPlayerEngineTests {
 
         #expect(deck.effectiveEqualizer.preamp == 1)
         #expect(deck.effectiveEqualizer.gains == Equalizer.shared.default.gains)
+    }
+
+    @Test func playsAtTheChosenSpeedAndKeepsItForTheNextSource() async throws {
+        let engine = try await Self.playingEngine()
+
+        engine.setSpeed(speed: 1.5)
+        #expect(engine.active.player.rate == 1.5)
+
+        let next = try Self.makeToneFile()
+        await withCheckedContinuation { continuation in
+            engine.load(url: next.absoluteString, onReady: { continuation.resume() }, onFailure: { _ in continuation.resume() })
+        }
+        engine.play()
+        #expect(engine.active.player.rate == 1.5)
+        engine.stop()
     }
 
     private static func playingEngine() async throws -> AVPlayerEngine {

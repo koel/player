@@ -1,6 +1,7 @@
 package phanan.koel.shared.player
 
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlaybackSpeed
 import phanan.koel.shared.models.RadioStation
 
 data class PlaybackState(
@@ -15,6 +16,7 @@ data class PlaybackState(
     val volume: Double = 0.7,
     val radioStation: RadioStation? = null,
     val radioStreamTitle: String? = null,
+    val speed: Double = PlaybackSpeed.NORMAL,
 ) {
     val isRadioMode: Boolean get() = radioStation != null
 
