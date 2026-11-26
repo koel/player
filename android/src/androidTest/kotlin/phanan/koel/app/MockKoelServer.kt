@@ -63,6 +63,10 @@ class MockKoelServer(private val audio: ByteArray) {
     @Volatile
     var hasPlaylistFolders = false
 
+    /** Every mood mix but Sad holds the first three songs. */
+    @Volatile
+    var usesMoodMixes = false
+
     @Volatile
     var extraPlaylistFolderCount = 0
 
@@ -117,7 +121,8 @@ class MockKoelServer(private val audio: ByteArray) {
                     .put("cdn_url", host)
                     .put("song_count", SONG_TITLES.size)
                     .put("playlists", JSONArray().put(playlist))
-                    .put("playlist_folders", JSONArray()),
+                    .put("playlist_folders", JSONArray())
+                    .put("uses_mood_mixes", usesMoodMixes),
             )
             "GET" to "/api/overview" -> json(
                 JSONObject()
@@ -149,6 +154,8 @@ class MockKoelServer(private val audio: ByteArray) {
             "GET" to "/api/genres" -> json(JSONArray().put(genre))
             "GET" to "/api/genres/genre-1/songs" -> genreSongs(request)
             "GET" to "/api/songs/recently-played" -> json(songs(4))
+            "GET" to "/api/mood-mixes/chill" -> json(songs(3))
+            "GET" to "/api/mood-mixes/sad" -> json(JSONArray())
             "GET" to "/api/songs/favorite" -> json(songs(FAVORITE_COUNT))
             "GET" to "/api/search" -> json(JSONObject().put("songs", songs(SEARCH_RESULT_COUNT)), delaySeconds = SEARCH_DELAY_SECONDS)
             "GET" to "/api/search/songs" -> json(songs())

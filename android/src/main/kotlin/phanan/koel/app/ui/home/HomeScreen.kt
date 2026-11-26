@@ -55,6 +55,7 @@ fun HomeScreen() {
     val overview = app.core.overview
     val user by app.core.auth.currentUser.collectAsStateWithLifecycle()
     val recentlyPlayed by app.core.recentlyPlayed.items.collectAsStateWithLifecycle()
+    val serverInfo by app.core.session.serverInfo.collectAsStateWithLifecycle()
     val blocks = HomeBlock.ordered(user?.preferences?.homeBlocksOrder.orEmpty())
     val blockItems = blocks.associateWith { block -> block.collectItems(overview) }
     val isEmpty = recentlyPlayed.isEmpty() && blockItems.values.all { it.isEmpty }
@@ -92,6 +93,7 @@ fun HomeScreen() {
                     Column { recentlyPlayed.take(4).forEach { PlayableRow(it, hasQueueSwipes = false) } }
                 }
             }
+            if (serverInfo?.usesMoodMixes == true) item(key = "mood-mixes") { MoodMixSection() }
             blocks.forEach { block ->
                 val items = blockItems.getValue(block)
                 if (!items.isEmpty) item(key = block.name) { BlockShelf(block, items) }

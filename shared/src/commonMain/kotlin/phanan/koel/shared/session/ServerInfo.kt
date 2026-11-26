@@ -13,6 +13,7 @@ data class ServerInfo(
     val songCount: Int,
     val koelPlus: Boolean = false,
     val usesMediaBrowser: Boolean = false,
+    val usesMoodMixes: Boolean = false,
 ) {
     fun supports(feature: Feature): Boolean = version >= feature.minimumVersion
 }
@@ -26,6 +27,7 @@ internal data class ServerInfoPayload(
     @SerialName("song_count") @Serializable(FlexibleIntSerializer::class) val songCount: Int? = null,
     @SerialName("koel_plus") val koelPlus: KoelPlusPayload? = null,
     @SerialName("uses_media_browser") @Serializable(FlexibleBooleanSerializer::class) val usesMediaBrowser: Boolean = false,
+    @SerialName("uses_mood_mixes") @Serializable(FlexibleBooleanSerializer::class) val usesMoodMixes: Boolean = false,
 ) {
     fun toServerInfo() = ServerInfo(
         version = SemanticVersion.parse(currentVersion),
@@ -34,6 +36,7 @@ internal data class ServerInfoPayload(
         songCount = songCount ?: 0,
         koelPlus = koelPlus?.active ?: false,
         usesMediaBrowser = usesMediaBrowser,
+        usesMoodMixes = usesMoodMixes,
     )
 }
 

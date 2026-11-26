@@ -142,6 +142,45 @@ class PlayerUiTest {
     }
 
     @Test
+    fun aMoodMixTilePlaysAFreshPickOfThatMood() {
+        showMoodMixes()
+
+        moodMixTile("Chill").performClick()
+
+        compose.waitUntil(15_000) { app.core.player.state.value.isPlaying }
+        assertEquals(1, server.requestCount("/api/mood-mixes/chill"))
+    }
+
+    @Test
+    fun aMoodMixWithoutAnalyzedSongsSaysSo() {
+        showMoodMixes()
+
+        moodMixTile("Sad").performClick()
+
+        compose.waitUntilAtLeastOneExists(hasText("Not enough analyzed songs for this mood yet."), 10_000)
+        assertTrue(!app.core.player.state.value.isPlaying)
+    }
+
+    @Test
+    fun serversThatDontAnalyzeSongsOfferNoMixes() {
+        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 15_000)
+
+        compose.onNodeWithText("Mood Mixes").assertDoesNotExist()
+    }
+
+    private fun showMoodMixes() {
+        server.usesMoodMixes = true
+        runBlocking(Dispatchers.Main) { app.core.loadData() }
+        compose.waitUntilAtLeastOneExists(hasText("Mood Mixes"), 10_000)
+    }
+
+    private fun moodMixTile(title: String): SemanticsNodeInteraction {
+        val tile = hasContentDescription("Play the $title mix")
+        compose.onAllNodes(hasScrollToNodeAction).onFirst().performScrollToNode(tile)
+        return compose.onNode(tile)
+    }
+
+    @Test
     fun longPressingASongShowsItsMenu() {
         openSongs()
 

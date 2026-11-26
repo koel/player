@@ -47,6 +47,8 @@ final class MockKoelServer: @unchecked Sendable {
     var failsPlaylists = false
     /// Turns on the media browser, with one folder holding the first two songs.
     var usesMediaBrowser = false
+    /// Turns on mood mixes; every mix but Sad holds the first three songs.
+    var usesMoodMixes = false
 
     private(set) var twoFactorCode: String?
 
@@ -154,6 +156,7 @@ final class MockKoelServer: @unchecked Sendable {
                 "playlist_folders": [],
                 "uses_last_fm": false,
                 "uses_media_browser": usesMediaBrowser,
+                "uses_mood_mixes": usesMoodMixes,
             ])
         case ("GET", "/api/overview"):
             return json([
@@ -212,6 +215,8 @@ final class MockKoelServer: @unchecked Sendable {
         case ("GET", "/api/browse/songs"):
             let files = request.path.contains("folder=") ? Array(songs.prefix(2)) : []
             return json(["data": files.map { $0.merging(["basename": Self.fileName(of: $0)]) { _, new in new } }, "meta": ["next_cursor": NSNull()]])
+        case ("GET", _) where path.hasPrefix("/api/mood-mixes/"):
+            return json(path.hasSuffix("/sad") ? [] : Array(songs.prefix(3)))
         case ("POST", "/api/songs/by-folders"):
             return json(Array(songs.prefix(2)))
         case ("GET", "/api/radio/stations"):

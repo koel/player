@@ -21,6 +21,8 @@ class Session(
 
     val usesMediaBrowser: Boolean get() = serverInfo.value?.usesMediaBrowser == true
 
+    val usesMoodMixes: Boolean get() = serverInfo.value?.usesMoodMixes == true
+
     internal fun update(info: ServerInfo?) {
         serverInfoState.value = info
     }

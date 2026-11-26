@@ -16,6 +16,7 @@ final class PlayerUITests: XCTestCase {
         if name.contains("PlaylistFolder") { server.hasPlaylistFolders = true }
         if name.contains("PlaylistsThatFail") { server.failsPlaylists = true }
         if name.contains("MediaBrowser") { server.usesMediaBrowser = true }
+        if name.contains("MoodMix") { server.usesMoodMixes = true }
         try server.start()
         app = XCUIApplication()
         launchLoggedIn(app, to: server)
@@ -225,6 +226,42 @@ final class PlayerUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["Pause"].firstMatch.waitForExistence(timeout: 15), "Playing the folder never started playback")
         XCTAssertTrue(server.requestedPaths.contains("/api/songs/by-folders"), "Playing the folder didn't fetch the songs below it")
+    }
+
+    func testAMoodMixTilePlaysAFreshPickOfThatMood() {
+        let chill = moodMixTile("Chill")
+        XCTAssertTrue(chill.waitForExistence(timeout: 15), "Home never showed the mood mixes")
+
+        chill.tap()
+
+        XCTAssertTrue(app.buttons["Pause"].firstMatch.waitForExistence(timeout: 15), "The mix never started playing")
+        XCTAssertTrue(server.requestedPaths.contains("/api/mood-mixes/chill"), "The tile didn't fetch its mix")
+    }
+
+    func testAMoodMixWithoutAnalyzedSongsSaysSo() {
+        let sad = moodMixTile("Sad")
+        XCTAssertTrue(sad.waitForExistence(timeout: 15), "Home never showed the mood mixes")
+
+        sad.tap()
+
+        XCTAssertTrue(app.staticTexts["Not enough analyzed songs for this mood yet."].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Pause"].exists, "An empty mix started playback")
+    }
+
+    func testServersThatDontAnalyzeSongsOfferNoMixes() {
+        let recentlyPlayed = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", MockKoelServer.songTitles[0])).firstMatch
+        XCTAssertTrue(recentlyPlayed.waitForExistence(timeout: 15), "Home never loaded")
+
+        XCTAssertFalse(app.staticTexts["Mood Mixes"].exists, "Home offered mood mixes on a server without them")
+    }
+
+    private func moodMixTile(_ title: String) -> XCUIElement {
+        let tile = app.buttons["Play the \(title) mix"]
+        _ = app.staticTexts["Mood Mixes"].waitForExistence(timeout: 15)
+        for _ in 0..<4 where !tile.isHittable {
+            app.swipeUp()
+        }
+        return tile
     }
 
     func testServersWithoutFoldersShowNoFolderBrowserInTheLibrary() {

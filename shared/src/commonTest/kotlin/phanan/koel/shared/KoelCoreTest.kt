@@ -38,9 +38,10 @@ class KoelCoreTest {
     private fun TestScope.core() =
         KoelCore(h.keyValueStore, temporaryDirectory().toString(), FakeAudioEngine(), h.engine, backgroundScope)
 
-    private fun dataResponse(version: String = "v8.1.0", usesMediaBrowser: Boolean? = null) = buildJsonObject {
+    private fun dataResponse(version: String = "v8.1.0", usesMediaBrowser: Boolean? = null, usesMoodMixes: Boolean? = null) = buildJsonObject {
         put("current_version", version)
         usesMediaBrowser?.let { put("uses_media_browser", it) }
+        usesMoodMixes?.let { put("uses_mood_mixes", it) }
         put("cdn_url", "https://cdn.koel.test/")
         put("supports_transcoding", true)
         put("uses_last_fm", true)
@@ -125,6 +126,21 @@ class KoelCoreTest {
         h.on(HttpMethod.Get, "data") { dataResponse(usesMediaBrowser = true) }
         core.loadData()
         assertTrue(core.session.usesMediaBrowser)
+    }
+
+    @Test
+    fun onlyServersThatAnalyzeSongsOfferMoodMixes() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Put, "queue/state") { "" }
+        h.on(HttpMethod.Put, "queue/playback-status") { "" }
+        val core = core()
+
+        h.on(HttpMethod.Get, "data") { dataResponse() }
+        core.loadData()
+        assertFalse(core.session.usesMoodMixes)
+
+        h.on(HttpMethod.Get, "data") { dataResponse(usesMoodMixes = true) }
+        core.loadData()
+        assertTrue(core.session.usesMoodMixes)
     }
 
     @Test

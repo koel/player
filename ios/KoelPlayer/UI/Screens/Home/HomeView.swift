@@ -26,6 +26,7 @@ private struct HomeScreen: View {
             } else {
                 LazyVStack(alignment: .leading, spacing: SectionHeader.sectionGap) {
                     RecentlyPlayedSection(playables: feed.recentlyPlayed)
+                    MoodMixSection()
                     ForEach(feed.blocks, id: \.self) { block in
                         HomeBlockCarousel(block: block, items: feed.items(for: block))
                     }
