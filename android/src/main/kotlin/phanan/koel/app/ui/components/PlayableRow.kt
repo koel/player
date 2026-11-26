@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.outlined.ArrowCircleDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +60,11 @@ enum class PlayableRowStyle {
     Episode,
     /** For the queue under Now Playing: no queue swipes, no download or "…" buttons. */
     Queue,
+    /** A note icon and the file's name alone, for the media browser. */
+    File,
 }
+
+private val FileIconWidth = 24.dp
 
 private val TrackNumberFontSize = 14.sp
 
@@ -75,6 +80,7 @@ fun PlayableRow(
     modifier: Modifier = Modifier,
     style: PlayableRowStyle = PlayableRowStyle.Standard,
     hasQueueSwipes: Boolean = style != PlayableRowStyle.Queue,
+    fileName: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -85,7 +91,7 @@ fun PlayableRow(
         if (hasQueueSwipes) listOf(SwipeAction.playLast { app.actions.playLast(playable) }) else emptyList()
 
     SwipeActions(leading, trailingSwipes) {
-        PlayableRowContent(playable, modifier, style, trailing, onClick)
+        PlayableRowContent(playable, modifier, style, fileName, trailing, onClick)
     }
 }
 
@@ -95,6 +101,7 @@ private fun PlayableRowContent(
     playable: Playable,
     modifier: Modifier,
     style: PlayableRowStyle,
+    fileName: String?,
     trailing: (@Composable () -> Unit)?,
     onClick: (() -> Unit)?,
 ) {
@@ -111,6 +118,7 @@ private fun PlayableRowContent(
                 when (style) {
                     PlayableRowStyle.Album -> RowInsets.trackNumber
                     PlayableRowStyle.Episode -> RowInsets.plain
+                    PlayableRowStyle.File -> RowLayout.horizontalPadding + FileIconWidth + RowLayout.artworkTextGap
                     else -> RowInsets.song
                 },
             )
@@ -136,6 +144,13 @@ private fun PlayableRowContent(
                 }
             }
             PlayableRowStyle.Episode -> Unit
+            PlayableRowStyle.File -> Box(Modifier.width(FileIconWidth), contentAlignment = Alignment.Center) {
+                if (isCurrent) {
+                    NowPlayingIndicator(isPlaying)
+                } else {
+                    Icon(Icons.Default.MusicNote, contentDescription = null, tint = KoelColors.secondaryText)
+                }
+            }
             else -> ArtworkWithOverlay(RowLayout.artworkSize, isOverlaid = isCurrent, artwork = { Artwork(playable.artworkUrl, size = RowLayout.artworkSize, cornerRadius = RowLayout.artworkCornerRadius) }) {
                 NowPlayingIndicator(isPlaying)
             }
@@ -143,18 +158,20 @@ private fun PlayableRowContent(
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                playable.title,
+                if (style == PlayableRowStyle.File) fileName ?: playable.title else playable.title,
                 style = MaterialTheme.typography.bodyLarge.merge(KoelType.callout),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                subtitle(playable, style),
-                style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
-                color = KoelColors.secondaryText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (style != PlayableRowStyle.File) {
+                Text(
+                    subtitle(playable, style),
+                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
+                    color = KoelColors.secondaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

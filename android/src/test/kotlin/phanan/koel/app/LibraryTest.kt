@@ -39,7 +39,7 @@ class SectionIndexTest {
 class LibraryDestinationTest {
     @Test
     fun hidesWhatTheServerCantDo() {
-        val destinations = LibraryDestination.visible(supportsPodcasts = false, supportsRadio = false, isOffline = false)
+        val destinations = LibraryDestination.visible(supportsPodcasts = false, supportsRadio = false, usesMediaBrowser = false, isOffline = false)
 
         assertFalse(LibraryDestination.Podcasts in destinations)
         assertFalse(LibraryDestination.Radio in destinations)
@@ -47,8 +47,16 @@ class LibraryDestinationTest {
     }
 
     @Test
+    fun theMediaBrowserComesLastOnServersThatUseIt() {
+        val destinations = LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, usesMediaBrowser = true, isOffline = false)
+
+        assertEquals(LibraryDestination.MediaBrowser, destinations.last())
+        assertEquals(Route.MediaBrowser(folderId = null, name = "Media Browser"), LibraryDestination.MediaBrowser.route)
+    }
+
+    @Test
     fun radioOpensTheStations() {
-        assertTrue(LibraryDestination.Radio in LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, isOffline = false))
+        assertTrue(LibraryDestination.Radio in LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, usesMediaBrowser = false, isOffline = false))
         assertEquals(Route.RadioStations, LibraryDestination.Radio.route)
     }
 
@@ -56,7 +64,7 @@ class LibraryDestinationTest {
     fun offlineOnlyDownloadsRemain() {
         assertEquals(
             listOf(LibraryDestination.Downloads),
-            LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, isOffline = true),
+            LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, usesMediaBrowser = true, isOffline = true),
         )
     }
 }

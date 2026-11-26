@@ -22,6 +22,7 @@ import phanan.koel.app.ui.components.MenuAction
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
+import phanan.koel.shared.models.Folder
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.Podcast
@@ -93,6 +94,10 @@ class EntityActions(private val app: AppModel) {
         addAll(queueMenu(playables, artistSongs(artist), startsSection = true))
         if (onEdit != null && app.serverActions.offersEdit(artist)) add(MenuAction("Edit…", Icons.Default.Edit, startsSection = true, opensFollowUp = true, onClick = onEdit))
     }
+
+    /** Every song in [folder] and the folders below it. */
+    fun folderMenu(folder: Folder): List<MenuAction> =
+        queueMenu(playables = null, fetch = { app.core.mediaBrowser.fetchSongsUnder(folder) }, startsSection = false)
 
     /** Queues every song of [playlists] at the end, as the Flutter swipe did. */
     fun queue(playlists: List<Playlist>) = attempt {

@@ -142,6 +142,44 @@ class PlayerUiTest {
     }
 
     @Test
+    fun theMediaBrowserListsFoldersThenTheirFilesByName() {
+        openMediaBrowser()
+
+        compose.onNodeWithText(MockKoelServer.MEDIA_FOLDER_NAME).performClick()
+
+        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.fileName("song-1")), 15_000)
+        compose.onNodeWithText(MockKoelServer.SONG_TITLES[0]).assertDoesNotExist()
+    }
+
+    @Test
+    fun longPressingAMediaBrowserFolderPlaysEverythingInIt() {
+        openMediaBrowser()
+
+        compose.onNodeWithText(MockKoelServer.MEDIA_FOLDER_NAME).performTouchInput { longClick() }
+        compose.waitUntilAtLeastOneExists(hasText("Play Last"), 5_000)
+        compose.onNodeWithText("Play").performClick()
+
+        compose.waitUntil(15_000) { app.core.player.state.value.isPlaying }
+        assertEquals(1, server.requestCount("/api/songs/by-folders"))
+    }
+
+    @Test
+    fun serversWithoutFoldersShowNoFolderBrowserInTheLibrary() {
+        openLibrary("Songs")
+        compose.onNodeWithText("Library").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Downloaded"), 5_000)
+
+        compose.onNodeWithText("Media Browser").assertDoesNotExist()
+    }
+
+    private fun openMediaBrowser() {
+        server.usesMediaBrowser = true
+        runBlocking(Dispatchers.Main) { app.core.loadData() }
+        openLibrary("Media Browser")
+        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.MEDIA_FOLDER_NAME), 15_000)
+    }
+
+    @Test
     fun aMoodMixTilePlaysAFreshPickOfThatMood() {
         showMoodMixes()
 

@@ -66,6 +66,7 @@ import phanan.koel.app.ui.home.HomeScreen
 import phanan.koel.app.ui.library.AlbumsScreen
 import phanan.koel.app.ui.library.ArtistSongsScreen
 import phanan.koel.app.ui.library.GenreScreen
+import phanan.koel.app.ui.library.MediaBrowserScreen
 import phanan.koel.app.ui.library.GenresScreen
 import phanan.koel.app.ui.library.PodcastsScreen
 import phanan.koel.app.ui.library.RadioStationsScreen
@@ -216,6 +217,7 @@ private fun Destination(route: Route) {
         is Route.ArtistSongs -> ArtistSongsScreen(route.id)
         is Route.Genre -> GenreScreen(route.id, route.name)
         is Route.SearchSongs -> SearchSongsScreen(route.keywords)
+        is Route.MediaBrowser -> MediaBrowserScreen(route.folderId, route.name)
         Route.Genres -> GenresScreen()
         Route.Podcasts -> PodcastsScreen()
         Route.RadioStations -> RadioStationsScreen()

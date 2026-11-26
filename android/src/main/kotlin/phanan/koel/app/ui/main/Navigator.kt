@@ -32,6 +32,9 @@ sealed interface Route {
     data class Podcast(val id: String) : Route
     data class Genre(val id: String, val name: String) : Route
     data class SearchSongs(val keywords: String) : Route
+
+    /** A folder of the server's library; no [folderId] is the top. */
+    data class MediaBrowser(val folderId: String?, val name: String) : Route
 }
 
 /** One back stack per tab, like the iOS app, kept in [store] so the app reopens where it was. */
@@ -115,6 +118,7 @@ class Navigator(private val store: KeyValueStore? = null) {
             is Route.Podcast -> JSONArray(listOf("Podcast", route.id))
             is Route.Genre -> JSONArray(listOf("Genre", route.id, route.name))
             is Route.SearchSongs -> JSONArray(listOf("SearchSongs", route.keywords))
+            is Route.MediaBrowser -> JSONArray(listOf("MediaBrowser", route.folderId.orEmpty(), route.name))
             else -> JSONArray(listOf(route.toString()))
         }
 
@@ -128,6 +132,7 @@ class Navigator(private val store: KeyValueStore? = null) {
                 "Podcast" -> Route.Podcast(argument)
                 "Genre" -> Route.Genre(argument, saved.optString(2))
                 "SearchSongs" -> Route.SearchSongs(argument)
+                "MediaBrowser" -> Route.MediaBrowser(argument.ifEmpty { null }, saved.optString(2))
                 else -> pushableObjects.firstOrNull { it.toString() == saved.optString(0) }
             }
         }

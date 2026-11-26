@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ArrowCircleDown
 import androidx.compose.material.icons.outlined.AutoAwesomeMotion
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -63,15 +64,16 @@ enum class LibraryDestination(val title: String, val icon: ImageVector, val rout
     Genres("Genres", Icons.Outlined.Piano, Route.Genres),
     Podcasts("Podcasts", Icons.Outlined.Mic, Route.Podcasts),
     Radio("Radio", Icons.Default.CellTower, Route.RadioStations),
-    Downloads("Downloaded", Icons.Outlined.ArrowCircleDown, Route.Downloads);
+    Downloads("Downloaded", Icons.Outlined.ArrowCircleDown, Route.Downloads),
+    MediaBrowser(MediaBrowserTitle, Icons.Outlined.AccountTree, Route.MediaBrowser(folderId = null, name = MediaBrowserTitle));
 
     companion object {
-        /** Podcasts and radio only show when the server has them; offline, only downloads can play. */
-        fun visible(supportsPodcasts: Boolean, supportsRadio: Boolean, isOffline: Boolean): List<LibraryDestination> =
+        /** Podcasts, radio and the media browser only show when the server has them; offline, only downloads can play. */
+        fun visible(supportsPodcasts: Boolean, supportsRadio: Boolean, usesMediaBrowser: Boolean, isOffline: Boolean): List<LibraryDestination> =
             if (isOffline) {
                 listOf(Downloads)
             } else {
-                entries.filter { (it != Podcasts || supportsPodcasts) && (it != Radio || supportsRadio) }
+                entries.filter { (it != Podcasts || supportsPodcasts) && (it != Radio || supportsRadio) && (it != MediaBrowser || usesMediaBrowser) }
             }
     }
 }
@@ -82,6 +84,7 @@ fun LibraryScreen() {
     val destinations = LibraryDestination.visible(
         supportsPodcasts = app.core.session.supports(Feature.PODCASTS),
         supportsRadio = app.core.session.supports(Feature.RADIO_STATIONS),
+        usesMediaBrowser = app.core.session.usesMediaBrowser,
         isOffline = app.isOffline,
     )
     val recentlyAddedAlbums by app.core.overview.recentlyAddedAlbums.collectAsStateWithLifecycle()

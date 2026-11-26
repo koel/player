@@ -63,6 +63,10 @@ class MockKoelServer(private val audio: ByteArray) {
     @Volatile
     var hasPlaylistFolders = false
 
+    /** One media folder holding the first two songs, as files named after their ids. */
+    @Volatile
+    var usesMediaBrowser = false
+
     /** Every mood mix but Sad holds the first three songs. */
     @Volatile
     var usesMoodMixes = false
@@ -122,7 +126,8 @@ class MockKoelServer(private val audio: ByteArray) {
                     .put("song_count", SONG_TITLES.size)
                     .put("playlists", JSONArray().put(playlist))
                     .put("playlist_folders", JSONArray())
-                    .put("uses_mood_mixes", usesMoodMixes),
+                    .put("uses_mood_mixes", usesMoodMixes)
+                    .put("uses_media_browser", usesMediaBrowser),
             )
             "GET" to "/api/overview" -> json(
                 JSONObject()
@@ -155,6 +160,18 @@ class MockKoelServer(private val audio: ByteArray) {
             "GET" to "/api/genres/genre-1/songs" -> genreSongs(request)
             "GET" to "/api/songs/recently-played" -> json(songs(4))
             "GET" to "/api/mood-mixes/chill" -> json(songs(3))
+            "GET" to "/api/browse/folders" -> json(
+                JSONObject()
+                    .put("current", JSONObject.NULL)
+                    .put("ancestors", JSONArray())
+                    .put("subfolders", if (request.url.queryParameter("folder") == null) JSONArray().put(mediaFolder) else JSONArray()),
+            )
+            "GET" to "/api/browse/songs" -> json(
+                JSONObject()
+                    .put("data", if (request.url.queryParameter("folder") == null) JSONArray() else mediaFiles())
+                    .put("meta", JSONObject().put("next_cursor", JSONObject.NULL)),
+            )
+            "POST" to "/api/songs/by-folders" -> json(songs(2))
             "GET" to "/api/mood-mixes/sad" -> json(JSONArray())
             "GET" to "/api/songs/favorite" -> json(songs(FAVORITE_COUNT))
             "GET" to "/api/search" -> json(JSONObject().put("songs", songs(SEARCH_RESULT_COUNT)), delaySeconds = SEARCH_DELAY_SECONDS)
@@ -240,6 +257,19 @@ class MockKoelServer(private val audio: ByteArray) {
         },
     )
 
+    private val mediaFolder = JSONObject()
+        .put("type", "folders")
+        .put("id", "media-folder-1")
+        .put("parent_id", JSONObject.NULL)
+        .put("name", MEDIA_FOLDER_NAME)
+        .put("is_uploads", false)
+
+    private fun mediaFiles(): JSONArray {
+        val files = songs(2)
+        for (index in 0 until files.length()) files.getJSONObject(index).let { it.put("basename", fileName(it.getString("id"))) }
+        return files
+    }
+
     private fun songs(limit: Int = SONG_TITLES.size) = JSONArray(
         SONG_TITLES.take(limit).mapIndexed { index, title -> song("song-${index + 1}", title, index + 1) },
     )
@@ -294,6 +324,9 @@ class MockKoelServer(private val audio: ByteArray) {
         const val PLAYLIST_SONG_COUNT = 5
         const val PODCAST_TITLE = "Test Podcast"
         const val GENRE_NAME = "Test Genre"
+        const val MEDIA_FOLDER_NAME = "Music Folder"
+
+        fun fileName(songId: String) = "$songId.mp3"
         const val GENRE_FIRST_PAGE_SIZE = 120
         const val GENRE_LAST_PAGE_SONG = "Later Song"
         const val GENRE_OTHER_SORT_SONG = "Sorted Otherwise"
