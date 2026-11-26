@@ -4,13 +4,17 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import androidx.annotation.OptIn
 import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import androidx.media3.session.MediaController
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
@@ -55,6 +59,7 @@ class PlaybackService : MediaLibraryService() {
         val tree = MediaTree(app, packageName)
         session = MediaLibrarySession.Builder(this, ControllerBackedPlayer(app.engine.player, app.core.player), LibraryCallback(tree))
             .setSessionActivity(openApp)
+            .setMediaButtonPreferences(listOf(stopButton))
             .build()
         app.engine.onPlayerChanged = { player -> session?.player = ControllerBackedPlayer(player, app.core.player) }
         scope.launch {
@@ -107,9 +112,35 @@ class PlaybackService : MediaLibraryService() {
         }
 
         private const val PLAYBACK_START_TIMEOUT_MS = 5_000L
+
+        /** A custom command, as the system's media controls leave out a plain Stop. */
+        val STOP = SessionCommand("phanan.koel.app.STOP", Bundle.EMPTY)
+
+        @OptIn(UnstableApi::class)
+        private val stopButton = CommandButton.Builder(CommandButton.ICON_STOP)
+            .setDisplayName("Stop")
+            .setSessionCommand(STOP)
+            .build()
     }
 
     private inner class LibraryCallback(private val tree: MediaTree) : MediaLibrarySession.Callback {
+        @OptIn(UnstableApi::class)
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
+            MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(STOP).build())
+                .build()
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (customCommand != STOP) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            (application as KoelApplication).app.core.player.stop()
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,

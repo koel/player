@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.isRoot
@@ -974,6 +975,22 @@ class PlayerUiTest {
 
             runBlocking(Dispatchers.Main) { app.core.player.stopRadio() }
             compose.waitUntil(10_000) { canSkip() }
+        } finally {
+            runBlocking(Dispatchers.Main) { session.release() }
+        }
+    }
+
+    @Test
+    fun theMediaNotificationOffersStop() {
+        val session = runBlocking(Dispatchers.Main) { PlaybackService.connect(context).await() }
+        try {
+            playFavorites()
+            compose.waitUntil(15_000) { app.core.player.state.value.isPlaying }
+            val stop = runBlocking(Dispatchers.Main) { session.mediaButtonPreferences.single { it.displayName == "Stop" } }
+
+            runBlocking(Dispatchers.Main) { session.sendCustomCommand(stop.sessionCommand!!, Bundle.EMPTY).await() }
+
+            compose.waitUntil(5_000) { !app.core.player.state.value.isPlaying }
         } finally {
             runBlocking(Dispatchers.Main) { session.release() }
         }
