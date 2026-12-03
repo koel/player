@@ -47,7 +47,7 @@ class MediaRequests internal constructor(
     /** False when nothing matched. */
     @Throws(Exception::class)
     suspend fun play(request: MediaRequest): Boolean = onMain {
-        if (request.namesNothing && player.state.value.queue.isNotEmpty()) {
+        if (request.namesNothing && player.hasSomethingToResume) {
             player.play()
             return@onMain true
         }
@@ -74,7 +74,7 @@ class MediaRequests internal constructor(
                 MediaKind.PLAYLIST -> playlist(name)
                 MediaKind.GENRE -> genre(name)
                 MediaKind.RADIO_STATION -> station(name)
-                MediaKind.PODCAST -> podcast(name)
+                MediaKind.PODCAST -> podcast(name) ?: song(name, request.artist)
                 MediaKind.ANY -> anything(name, request.artist)
             }
         }
@@ -83,6 +83,8 @@ class MediaRequests internal constructor(
             else -> match
         }
     }
+
+    private val PlayerController.hasSomethingToResume get() = state.value.let { it.queue.isNotEmpty() || it.isRadioMode }
 
     private val MediaRequest.namesNothing get() = name.isNullOrBlank() && artist.isNullOrBlank() && genre.isNullOrBlank()
 
@@ -126,7 +128,8 @@ class MediaRequests internal constructor(
         if (RECENTLY_PLAYED_NAMES.any { it.matches(spokenName) }) return MediaMatch.Playables(recentlyPlayed.fetch(), shuffle = false)
 
         playlists.fetchAll()
-        val playlist = playlists.playlists.value.named(spokenName, exactOnly) { it.name }
+        val all = playlists.playlists.value
+        val playlist = all.firstOrNull { it.name.matches(name) } ?: all.named(spokenName, exactOnly) { it.name }
         return playlist?.let { MediaMatch.Playables(playables.fetchForPlaylist(it.id), shuffle = false) }
     }
 
@@ -144,7 +147,7 @@ class MediaRequests internal constructor(
     private suspend fun podcast(name: String, exactOnly: Boolean = false): MediaMatch? {
         podcasts.fetchAll()
         val podcast = podcasts.podcasts.value.named(name, exactOnly) { it.title } ?: return null
-        val episodes = playables.fetchForPodcast(podcast.id).sortedByDescending { it.createdAt }
+        val episodes = playables.fetchForPodcast(podcast.id, forceRefresh = true).sortedByDescending { it.createdAt }
         return MediaMatch.Playables(episodes, shuffle = false)
     }
 

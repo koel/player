@@ -9,11 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.media3.session.MediaController
 import com.google.common.util.concurrent.ListenableFuture
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import phanan.koel.app.audio.PlaybackService
 import phanan.koel.app.audio.SpokenSearch
-import phanan.koel.app.audio.play
 import phanan.koel.app.ui.Root
 import phanan.koel.app.ui.theme.KoelTheme
 
@@ -46,9 +43,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun playIfSpoken(intent: Intent) {
-        val spoken = SpokenSearch.of(intent) ?: return
-        val app = (application as KoelApplication).app
-        lifecycleScope.launch { runCatching { app.play(spoken) } }
+        SpokenSearch.of(intent)?.let { (application as KoelApplication).app.playInBackground(it) }
     }
 
     override fun onStart() {

@@ -194,12 +194,41 @@ class MediaRequestsTest {
     }
 
     @Test
+    fun aPodcastRequestPicksUpEpisodesAddedSinceTheLastOne() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Get, "podcasts") { Fixtures.list(Fixtures.podcast("p1", "The Daily")) }
+        h.on(HttpMethod.Get, "podcasts/p1/episodes") { Fixtures.list(Fixtures.episode("e1", createdAt = "2026-01-01T00:00:00Z")) }
+        val requests = requests().first
+        requests.resolve(MediaRequest(MediaKind.PODCAST, name = "The Daily"))
+        h.on(HttpMethod.Get, "podcasts/p1/episodes") {
+            Fixtures.list(Fixtures.episode("e1", createdAt = "2026-01-01T00:00:00Z"), Fixtures.episode("e2", createdAt = "2026-02-01T00:00:00Z"))
+        }
+
+        assertEquals(listOf("e2", "e1"), requests.ids(MediaRequest(MediaKind.PODCAST, name = "The Daily")))
+    }
+
+    @Test
+    fun aPodcastRequestNamingAnEpisodePlaysThatEpisode() = runTest(UnconfinedTestDispatcher()) {
+        nothingElseNamedSo()
+        h.on(HttpMethod.Get, "search/songs") { Fixtures.list(Fixtures.episode("e1", title = "Episode 42")) }
+
+        assertEquals(listOf("e1"), requests().first.ids(MediaRequest(MediaKind.PODCAST, name = "Episode 42")))
+    }
+
+    @Test
     fun aGenreGetsRandomSongsFromTheServer() = runTest(UnconfinedTestDispatcher()) {
         h.on(HttpMethod.Get, "genres") { Fixtures.list(Fixtures.genre("g1", "Jazz")) }
         h.on(HttpMethod.Get, "genres/g1/songs/queue") { songs("s1") }
 
         assertEquals(listOf("s1"), requests().first.ids(MediaRequest(genre = "jazz")))
         assertEquals("genres/g1/songs/queue?limit=500&random=1", h.requests.last().path)
+    }
+
+    @Test
+    fun aPlaylistNamedWithMyIsFoundBeforeOneWithout() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Get, "playlists") { Fixtures.list(Fixtures.playlist("p1", "Way"), Fixtures.playlist("p2", "My Way")) }
+        h.on(HttpMethod.Get, "playlists/p2/songs") { songs("s2") }
+
+        assertEquals(listOf("s2"), requests().first.ids(MediaRequest(MediaKind.PLAYLIST, name = "My Way")))
     }
 
     @Test
@@ -268,6 +297,19 @@ class MediaRequestsTest {
         assertTrue(requests.play(MediaRequest()))
 
         assertEquals(listOf("s1"), player.state.value.queue.map { it.id })
+        assertTrue(h.requestsTo(HttpMethod.Get, "queue/fetch").isEmpty())
+    }
+
+    @Test
+    fun namingNothingResumesAPausedRadioStation() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Get, "radio/stations") { Fixtures.list(Fixtures.radioStation("r1", name = "Jazz FM")) }
+        val (requests, player) = requests()
+        requests.play(MediaRequest(MediaKind.RADIO_STATION, name = "Jazz FM"))
+        player.pause()
+
+        assertTrue(requests.play(MediaRequest()))
+
+        assertEquals("r1", player.state.value.radioStation?.id)
         assertTrue(h.requestsTo(HttpMethod.Get, "queue/fetch").isEmpty())
     }
 
