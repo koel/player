@@ -22,6 +22,8 @@ struct AddToPlaylistView: View {
                                 add(to: playlist)
                             } label: {
                                 PlaylistRow(playlist: playlist)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(.rect)
                             }
                             .buttonStyle(.plain)
                         }

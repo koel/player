@@ -214,6 +214,8 @@ final class MockKoelServer: @unchecked Sendable {
             return json([["type": "playlists", "id": "playlist-1", "name": Self.playlistName, "folder_id": "folder-1", "permissions": ["edit": true, "delete": true]]])
         case ("GET", "/api/playlist-folders"):
             return json(hasPlaylistFolders ? [["type": "playlist-folders", "id": "folder-1", "name": Self.playlistFolderName]] : [])
+        case ("POST", "/api/playlists/playlist-1/songs"):
+            return json([:])
         case ("PATCH", "/api/playlist-folders/folder-1"), ("DELETE", "/api/playlist-folders/folder-1"):
             return json([:])
         case ("GET", "/api/browse/folders"):

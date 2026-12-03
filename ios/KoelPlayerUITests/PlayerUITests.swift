@@ -39,6 +39,26 @@ final class PlayerUITests: XCTestCase {
         attachScreenshot(of: app, named: "Song menu")
     }
 
+    func testTappingAnywhereOnAPlaylistRowAddsTheSongToIt() {
+        openLibraryList(app, named: "Playlists")
+        XCTAssertTrue(app.staticTexts[MockKoelServer.playlistName].waitForExistence(timeout: 15), "The playlists never loaded")
+        openLibraryList(app, named: "Songs")
+        let song = app.cells.element(boundBy: 2)
+        XCTAssertTrue(song.waitForExistence(timeout: 15))
+        song.press(forDuration: 1.2)
+        app.buttons["Add to a Playlist…"].firstMatch.tap()
+
+        let playlistName = app.staticTexts[MockKoelServer.playlistName].firstMatch
+        XCTAssertTrue(playlistName.waitForExistence(timeout: 10), "The playlist isn't offered")
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: window.frame.width * 0.85, dy: playlistName.frame.midY))
+            .tap()
+
+        let added = NSPredicate { _, _ in self.server.requestedPaths.contains("/api/playlists/playlist-1/songs") }
+        wait(for: [expectation(for: added, evaluatedWith: nil)], timeout: 5)
+    }
+
     func testTheLibraryShowsTheAlbumsAddedLast() {
         selectRoot(ofTab: "Library", in: app)
         let album = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Test Album")).firstMatch
