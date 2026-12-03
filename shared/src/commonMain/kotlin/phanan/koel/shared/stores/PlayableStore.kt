@@ -107,6 +107,11 @@ class PlayableStore internal constructor(private val api: ApiClient) : Resettabl
     }
 
     @Throws(Exception::class)
+    suspend fun fetchRandomForGenre(genreId: String, limit: Int = 500): List<Playable> = onMain {
+        sync(api.get("genres/$genreId/songs/queue?limit=$limit&random=1"))
+    }
+
+    @Throws(Exception::class)
     suspend fun fetchRandom(limit: Int = 500): List<Playable> = onMain {
         sync(api.get("queue/fetch?order=rand&limit=$limit"))
     }
