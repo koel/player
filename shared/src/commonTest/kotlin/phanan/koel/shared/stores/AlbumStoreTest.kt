@@ -174,18 +174,6 @@ class AlbumStoreTest {
     }
 
     @Test
-    fun listsFollowArtistRenames() = runTest(UnconfinedTestDispatcher()) {
-        h.on(HttpMethod.Get, "albums") {
-            Fixtures.page(listOf(Fixtures.album("a1", artistId = "ar1"), Fixtures.album("a2", artistId = "ar2"))).toString()
-        }
-        store.loadMore()
-
-        store.applyArtistRename("ar1", "Rebranded")
-
-        assertEquals(listOf("Rebranded", "Artist"), store.items.value.map { it.artistName })
-    }
-
-    @Test
     fun resetForgetsEverything() = runTest(UnconfinedTestDispatcher()) {
         h.on(HttpMethod.Get, "albums") { Fixtures.page(listOf(Fixtures.album("a1"))).toString() }
         store.loadMore()

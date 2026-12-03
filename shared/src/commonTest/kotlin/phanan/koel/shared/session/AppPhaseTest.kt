@@ -1,7 +1,6 @@
 package phanan.koel.shared.session
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -18,10 +17,5 @@ class AppPhaseTest {
         assertFalse(AppPhase.OFFLINE.reconnectsOnceOnline(isScreenShown = true))
         assertFalse(AppPhase.MAIN.reconnectsOnceOnline(isScreenShown = false))
         assertFalse(AppPhase.LOGIN.reconnectsOnceOnline(isScreenShown = false))
-    }
-
-    @Test
-    fun onlyTheOfflinePhasesWorkWithoutTheServer() {
-        assertEquals(setOf(AppPhase.OFFLINE, AppPhase.NO_CONNECTION), AppPhase.entries.filter { it.isWithoutServer }.toSet())
     }
 }

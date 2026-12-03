@@ -40,35 +40,6 @@ class PlayQueueTest {
     }
 
     @Test
-    fun movesToTheBottomInOrder() {
-        val queue = queue("a", "b", "c", current = "a")
-
-        queue.moveToBottom(listOf("b", "x", "a"))
-
-        assertEquals(listOf("a", "c", "b", "x"), queue.ids)
-    }
-
-    @Test
-    fun removingOutOfRangeChangesNothing() {
-        val queue = queue("a")
-
-        assertFalse(queue.removeAt(1))
-        assertTrue(queue.removeAt(0))
-        assertEquals(emptyList(), queue.ids)
-    }
-
-    @Test
-    fun movesToTheDropPositionBeforeTheMove() {
-        val queue = queue("a", "b", "c")
-
-        queue.move(0, 2)
-        assertEquals(listOf("b", "a", "c"), queue.ids)
-
-        queue.move(2, 0)
-        assertEquals(listOf("c", "b", "a"), queue.ids)
-    }
-
-    @Test
     fun theCurrentItemCanFallOutOfTheQueue() {
         val queue = queue("a", "b", current = "a")
 

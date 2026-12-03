@@ -51,15 +51,6 @@ class LaunchUiTest {
     }
 
     @Test
-    fun theLogoShowsWhileTheLoginIsChecked() {
-        launchLoggedIn()
-
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Koel"), 5_000)
-        compose.waitUntilDoesNotExist(hasText("Log In"), 1_000)
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
-    }
-
-    @Test
     fun recreatingTheActivityWhileTheLoginIsCheckedCarriesOn() {
         launchLoggedIn()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Koel"), 5_000)

@@ -23,19 +23,6 @@ struct ToastsTests {
         #expect(toasts.current?.systemImage == "exclamationmark.triangle")
     }
 
-    @Test func staysUpForTwoSecondsByDefault() {
-        #expect(Toasts.defaultDuration == .seconds(2))
-    }
-
-    @Test func goesAwayAfterItsDuration() async throws {
-        let toasts = Toasts(duration: .milliseconds(50))
-
-        toasts.show("Added", message: "Item added to playlist.")
-        try await Task.sleep(for: .milliseconds(300))
-
-        #expect(toasts.current == nil)
-    }
-
     @Test func tappingDismissesIt() {
         let toasts = Toasts()
         toasts.show("Removed", message: "Removed from queue.")

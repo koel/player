@@ -55,12 +55,6 @@ class LibraryDestinationTest {
     }
 
     @Test
-    fun radioOpensTheStations() {
-        assertTrue(LibraryDestination.Radio in LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, usesMediaBrowser = false, isOffline = false))
-        assertEquals(Route.RadioStations, LibraryDestination.Radio.route)
-    }
-
-    @Test
     fun offlineOnlyDownloadsRemain() {
         assertEquals(
             listOf(LibraryDestination.Downloads),

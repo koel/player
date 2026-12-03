@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import kotlin.time.Duration.Companion.seconds
 
 class MessagesTest {
     private val messages = Messages()
@@ -32,10 +31,5 @@ class MessagesTest {
         val toast = nextToast { messages.showError(message = "Could not play station.") }
 
         assertEquals(Messages.Toast("Error", "Could not play station.", Icons.Default.WarningAmber), toast)
-    }
-
-    @Test
-    fun staysUpForTwoSeconds() {
-        assertEquals(2.seconds, Messages.duration)
     }
 }

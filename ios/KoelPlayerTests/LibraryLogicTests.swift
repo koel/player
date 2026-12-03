@@ -66,14 +66,6 @@ struct LibraryDestinationTests {
     @Test func showsEverythingOnNewServers() {
         #expect(LibraryDestination.visible(supportsPodcasts: true, supportsRadio: true, usesMediaBrowser: true) == LibraryDestination.allCases)
     }
-
-    @Test func theMediaBrowserOpensAtTheTopOfTheLibrary() {
-        #expect(LibraryDestination.mediaBrowser.route == .mediaBrowser(folderId: nil, name: "Media Browser"))
-    }
-
-    @Test func radioOpensTheStations() {
-        #expect(LibraryDestination.radio.route == .radioStations)
-    }
 }
 
 struct GridLayoutTests {

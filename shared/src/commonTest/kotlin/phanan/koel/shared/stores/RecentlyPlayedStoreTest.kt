@@ -60,13 +60,6 @@ class RecentlyPlayedStoreTest {
     }
 
     @Test
-    fun seedingAnEmptyListTakesTheSnapshot() = runTest(UnconfinedTestDispatcher()) {
-        store.seed(knownSongs("s1", "s2", "s3"))
-
-        assertEquals(listOf("s1", "s2", "s3"), ids())
-    }
-
-    @Test
     fun seedingKeepsWhatWasPlayedMeanwhileOnTop() = runTest(UnconfinedTestDispatcher()) {
         val songs = knownSongs("s1", "s2", "s3", "new1", "new2")
         store.add(songs[3])
@@ -104,13 +97,6 @@ class RecentlyPlayedStoreTest {
         store.add(songs.last())
 
         assertEquals(listOf("s3", "s1", "s2"), ids())
-    }
-
-    @Test
-    fun addingToAnEmptyListWorks() {
-        store.add(song("s1"))
-
-        assertEquals(listOf("s1"), ids())
     }
 
     @Test

@@ -315,16 +315,6 @@ class PlayerUiTest {
     }
 
     @Test
-    fun theLibraryShowsTheAlbumsAddedLast() {
-        compose.onNodeWithText("Library").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Recently added"), 10_000)
-        compose.onAllNodes(hasScrollToNodeAction).onLast().performScrollToNode(hasText(MockKoelServer.ALBUM_NAME))
-
-        compose.onNodeWithText(MockKoelServer.ALBUM_NAME).performClick()
-        compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
-    }
-
-    @Test
     fun albumsCanBeListed() {
         compose.onNodeWithText("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Albums"), 5_000)

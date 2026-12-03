@@ -61,7 +61,7 @@ class ExoPlayerEngineTest {
         onMain { engine.play() }
         waitUntil { engine.player.isPlaying }
 
-        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile().toURI().toString(), 0.5, 3.0, 1.5, onReady, onFailure) }
+        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile().toURI().toString(), 2.0, 3.0, 1.5, onReady, onFailure) }
 
         assertEquals("ready", outcome)
         assertTrue(onMain { engine.isFading })

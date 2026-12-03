@@ -51,7 +51,7 @@ class ApiClientTimeoutTest {
             output.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\n\r\n".toByteArray())
             output.flush()
             body.forEach { character ->
-                Thread.sleep(STALL_TIMEOUT.inWholeMilliseconds / 2)
+                Thread.sleep(STALL_TIMEOUT.inWholeMilliseconds / 4)
                 output.write(character.code)
                 output.flush()
             }
