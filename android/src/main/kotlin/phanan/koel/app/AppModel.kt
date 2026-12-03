@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import phanan.koel.app.audio.ExoPlayerEngine
+import phanan.koel.app.audio.SpokenSearch
+import phanan.koel.app.audio.play
 import phanan.koel.app.storage.PreferencesKeyValueStore
 import phanan.koel.app.ui.components.PlayableActions
 import phanan.koel.app.ui.library.EntityActions
@@ -182,6 +184,9 @@ class AppModel(private val context: Context) {
         runCatching { core.logout() }
         clearSession()
     }
+
+    /** Runs on the app's scope, so the activity being recreated while the library loads can't drop the request. */
+    fun playInBackground(spoken: SpokenSearch): Job = scope.launch { runCatching { play(spoken) } }
 
     private suspend fun clearSession() {
         widgetSnapshotState.value = WidgetSnapshot()

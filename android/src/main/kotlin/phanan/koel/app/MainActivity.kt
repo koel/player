@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.media3.session.MediaController
 import com.google.common.util.concurrent.ListenableFuture
 import phanan.koel.app.audio.PlaybackService
+import phanan.koel.app.audio.SpokenSearch
 import phanan.koel.app.ui.Root
 import phanan.koel.app.ui.theme.KoelTheme
 
@@ -24,7 +25,10 @@ class MainActivity : ComponentActivity() {
         )
 
         val app = (application as KoelApplication).app
-        if (savedInstanceState == null) app.pendingLaunch = LaunchAction.Request.of(intent)
+        if (savedInstanceState == null) {
+            app.pendingLaunch = LaunchAction.Request.of(intent)
+            playIfSpoken(intent)
+        }
         setContent {
             KoelTheme {
                 Root(app)
@@ -35,6 +39,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         LaunchAction.Request.of(intent)?.let { (application as KoelApplication).app.pendingLaunch = it }
+        playIfSpoken(intent)
+    }
+
+    private fun playIfSpoken(intent: Intent) {
+        SpokenSearch.of(intent)?.let { (application as KoelApplication).app.playInBackground(it) }
     }
 
     override fun onStart() {

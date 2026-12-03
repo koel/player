@@ -33,6 +33,8 @@ struct MainView: View {
                 .navigationTransition(.zoom(sourceID: "now-playing", in: nowPlayingTransition))
         }
         .appSheets(isFrontmost: !app.isNowPlayingPresented)
+        .task { PlayMediaIntentHandler.requestPermission() }
+        .task { await KoelAppShortcuts.followPlaylists(of: app) }
     }
 
     private func stack(for tab: AppTab, @ViewBuilder root: () -> some View) -> some View {

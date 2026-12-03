@@ -1,3 +1,4 @@
+import Intents
 @preconcurrency import Shared
 import UIKit
 
@@ -164,6 +165,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #endif
         _ = AppModel.shared
         return true
+    }
+
+    func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
+        intent is INPlayMediaIntent ? PlayMediaIntentHandler() : nil
     }
 
     func application(

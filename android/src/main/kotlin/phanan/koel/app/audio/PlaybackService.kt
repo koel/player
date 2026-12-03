@@ -168,7 +168,10 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<MediaItem>> =
             Futures.immediateFuture(LibraryResult.ofItem(tree.itemById(mediaId), null))
 
-        /** Picking something in Android Auto hands it to the core, which plays it like a tap in the app. */
+        /**
+         * Picking something in Android Auto hands it to the core, which plays it like a tap in the app. So does asking
+         * Google Assistant to "play … on Koel", which comes as a search.
+         */
         override fun onSetMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -176,7 +179,10 @@ class PlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
-            mediaItems.getOrNull(startIndex.coerceAtLeast(0))?.let { runCatching { tree.play(it.mediaId) } }
+            mediaItems.getOrNull(startIndex.coerceAtLeast(0))?.let { item ->
+                val spoken = SpokenSearch.of(item)
+                runCatching { if (spoken != null) (application as KoelApplication).app.play(spoken) else tree.play(item.mediaId) }
+            }
             MediaSession.MediaItemsWithStartPosition(mediaItems, startIndex, startPositionMs)
         }
     }

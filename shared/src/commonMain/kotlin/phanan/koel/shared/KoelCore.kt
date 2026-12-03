@@ -13,6 +13,7 @@ import phanan.koel.shared.json.decodeList
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
 import phanan.koel.shared.player.AudioEngine
+import phanan.koel.shared.player.MediaRequests
 import phanan.koel.shared.player.VolumeNormalizer
 import phanan.koel.shared.player.PlayerController
 import phanan.koel.shared.models.QueueState
@@ -107,6 +108,8 @@ class KoelCore internal constructor(
         radioNowPlaying = radioStations::nowPlaying,
         isOffline = { isOffline },
     )
+
+    val mediaRequests = MediaRequests(search, playables, playlists, genres, favorites, recentlyPlayed, radioStations, podcasts, player)
 
     init {
         scope.launch { auth.currentUser.filterNotNull().collect { playbackSettings.seed(it.preferences) } }

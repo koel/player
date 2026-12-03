@@ -52,6 +52,7 @@ object Fixtures {
         title: String = "Episode $id",
         podcastId: String = "podcast-1",
         length: Double = 1800.0,
+        createdAt: String = "2024-01-01T00:00:00Z",
     ): JsonObject = buildJsonObject {
         put("type", "episodes")
         put("id", id)
@@ -63,17 +64,24 @@ object Fixtures {
         put("episode_description", "About $title")
         put("episode_image", "https://koel.test/img/$id.jpg")
         put("episode_link", "https://example.com/$id")
-        put("created_at", "2024-01-01T00:00:00Z")
+        put("created_at", createdAt)
     }
 
-    fun album(id: String, name: String = "Album $id", artistId: String = "artist-1", canEdit: Boolean = false, favorite: Boolean = false) =
+    fun album(
+        id: String,
+        name: String = "Album $id",
+        artistId: String = "artist-1",
+        artistName: String = "Artist",
+        canEdit: Boolean = false,
+        favorite: Boolean = false,
+    ) =
         buildJsonObject {
             put("type", "albums")
             put("id", id)
             put("name", name)
             put("cover", "https://koel.test/img/$id.jpg")
             put("artist_id", artistId)
-            put("artist_name", "Artist")
+            put("artist_name", artistName)
             put("year", 2020)
             put("favorite", favorite)
             putJsonObject("permissions") { put("edit", canEdit) }
