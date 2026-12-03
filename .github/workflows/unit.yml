@@ -28,12 +28,18 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts') }}
+          restore-keys: konan-${{ runner.os }}-
       - run: ./gradlew :shared:iosSimulatorArm64Test
       - name: Swift tests
         run: |
           SIMULATOR_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcodebuild test -project ios/KoelPlayer.xcodeproj -scheme KoelPlayer \
-            -destination "id=$SIMULATOR_ID" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+            -destination "id=$SIMULATOR_ID" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            ${{ github.event_name == 'pull_request' && '-skip-testing:KoelPlayerUITests' || '' }}
   native-android:
     runs-on: ubuntu-latest
     steps:
