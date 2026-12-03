@@ -1,3 +1,0 @@
-[submodule ".flutter"]
-	path = flutter/.flutter
-	url = https://github.com/flutter/flutter.git

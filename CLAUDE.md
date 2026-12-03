@@ -13,7 +13,7 @@
 
 ## Tests
 - Every change must be programmatically tested. Write a new test or update an existing test, then run the affected tests to make sure they pass.
-- Don't run `flutter test` / `flutter analyze` on every edit — only before committing or when explicitly asked.
+- Don't run the full test suites on every edit — only before committing or when explicitly asked.
 - Prefer behaviour tests that exercise a real round-trip (mocked HTTP client + state assertions) over literal-pin tests that just assert a hardcoded string against another hardcoded string.
 
 ## Comments on Existing Code
