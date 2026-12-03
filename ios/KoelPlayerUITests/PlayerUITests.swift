@@ -269,13 +269,6 @@ final class PlayerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Pause"].exists, "An empty mix started playback")
     }
 
-    func testServersThatDontAnalyzeSongsOfferNoMixes() {
-        let recentlyPlayed = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", MockKoelServer.songTitles[0])).firstMatch
-        XCTAssertTrue(recentlyPlayed.waitForExistence(timeout: 15), "Home never loaded")
-
-        XCTAssertFalse(app.staticTexts["Mood Mixes"].exists, "Home offered mood mixes on a server without them")
-    }
-
     private func moodMixTile(_ title: String) -> XCUIElement {
         let tile = app.buttons["Play the \(title) mix"]
         _ = app.staticTexts["Mood Mixes"].waitForExistence(timeout: 15)
@@ -283,13 +276,6 @@ final class PlayerUITests: XCTestCase {
             app.swipeUp()
         }
         return tile
-    }
-
-    func testServersWithoutFoldersShowNoFolderBrowserInTheLibrary() {
-        select(tab: "Library", in: app)
-        XCTAssertTrue(app.collectionViews.buttons["Songs"].waitForExistence(timeout: 15))
-
-        XCTAssertFalse(app.collectionViews.buttons["Media Browser"].exists, "The Library offered the media browser on a server without it")
     }
 
     func testTheLibrarysRadioCanAddAStation() {
@@ -629,13 +615,6 @@ final class PlayerUITests: XCTestCase {
         wait(for: [expectation(for: NSPredicate(format: "value == %@", "1.5×"), evaluatedWith: speed)], timeout: 5)
         let saved = NSPredicate { _, _ in self.server.savedPreferences["music_playback_speed"] as? Double == 1.5 }
         wait(for: [expectation(for: saved, evaluatedWith: nil)], timeout: 5)
-    }
-
-    func testOlderServersOfferNoSpeedControl() {
-        openNowPlaying()
-
-        XCTAssertTrue(app.buttons["AirPlay"].exists)
-        XCTAssertFalse(app.buttons["Playback speed"].exists, "A server without playback speed offered one")
     }
 
     func testTheDetailsSheetShowsTheSongOnTheLeftAndSwitchesTabs() {

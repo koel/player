@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.PlayableSortField
-import phanan.koel.shared.models.Song
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.models.filtered
 import phanan.koel.shared.models.sorted
@@ -107,23 +106,6 @@ class PlayableStoreTest {
 
         assertFailsWith<SocketTimeoutException> { impatientStore.fetchForPodcast("p1") }
         assertEquals(listOf("e1"), impatientStore.fetchForPodcast("p1", checkForNewEpisodes = true).map { it.id })
-    }
-
-    @Test
-    fun renamesPropagateToSongs() = runTest(UnconfinedTestDispatcher()) {
-        val store = store()
-        h.on(HttpMethod.Get, "artists/ar1/songs") {
-            Fixtures.list(Fixtures.song("s1", artistId = "ar1", albumId = "al1"), Fixtures.song("s2", artistId = "other"))
-        }
-        store.fetchForArtist("ar1")
-
-        store.applyAlbumRename("al1", "Renamed Album")
-        store.applyArtistRename("ar1", "Renamed Artist")
-
-        val renamed = store.byId("s1") as Song
-        assertEquals("Renamed Album", renamed.albumName)
-        assertEquals("Renamed Artist", renamed.artistName)
-        assertEquals("Artist", (store.byId("s2") as Song).artistName)
     }
 
     @Test

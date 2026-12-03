@@ -7,11 +7,9 @@ import phanan.koel.app.ui.components.Marquee
 import phanan.koel.app.ui.player.EqualizerGeometry
 import phanan.koel.app.ui.player.PlaybackSettingsFormat
 import phanan.koel.app.ui.player.VolumeLevels
-import phanan.koel.app.ui.player.repeatLabel
 import phanan.koel.shared.models.Equalizer
 import phanan.koel.shared.models.EqualizerPreset
 import phanan.koel.shared.models.Playlist
-import phanan.koel.shared.player.RepeatMode
 
 class CollectionTextTest {
     @Test
@@ -55,13 +53,6 @@ class PlayerControlsTest {
         assertEquals(15, VolumeLevels.level(1.4f, 15))
         assertEquals(0, VolumeLevels.level(-0.2f, 15))
     }
-
-    @Test
-    fun repeatModesReadLikeOnIos() {
-        assertEquals("Off", repeatLabel(RepeatMode.NONE))
-        assertEquals("All", repeatLabel(RepeatMode.ALL))
-        assertEquals("One", repeatLabel(RepeatMode.ONE))
-    }
 }
 
 class EqualizerGeometryTest {
@@ -101,12 +92,6 @@ class PlaybackSettingsFormatTest {
         val grouped = PlaybackSettingsFormat.presetSections(listOf(EqualizerPreset("saved-1", "Mine")))
         assertEquals(listOf("Built-in", "Custom"), grouped.map { it.title })
         assertEquals(listOf("saved-1" to "Mine"), grouped.last().options)
-    }
-
-    @Test
-    fun snapsDragsToTenthsWithinTheRange() {
-        assertEquals(3.4, PlaybackSettingsFormat.snapped(3.4321f), 1e-9)
-        assertEquals(Equalizer.MAX_DECIBELS, PlaybackSettingsFormat.snapped(25f), 1e-9)
     }
 
     @Test

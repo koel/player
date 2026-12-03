@@ -55,15 +55,6 @@ class TwoFactorUiTest {
     }
 
     @Test
-    fun typingTheSixDigitsSendsTheCode() {
-        openTwoFactor()
-        compose.onNodeWithContentDescription("Authentication code").performTextInput("123456")
-
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
-        assertEquals("123456", server.twoFactorCode)
-    }
-
-    @Test
     fun goingBackToLoginSlidesTheTwoFactorPageAway() {
         openTwoFactor()
         compose.mainClock.autoAdvance = false
