@@ -209,7 +209,7 @@ class MediaRequestsTest {
     @Test
     fun aPodcastRequestNamingAnEpisodePlaysThatEpisode() = runTest(UnconfinedTestDispatcher()) {
         nothingElseNamedSo()
-        h.on(HttpMethod.Get, "search/songs") { Fixtures.list(Fixtures.episode("e1", title = "Episode 42")) }
+        h.on(HttpMethod.Get, "search/songs") { Fixtures.list(Fixtures.song("s1", "Episode 42"), Fixtures.episode("e1", title = "Episode 42")) }
 
         assertEquals(listOf("e1"), requests().first.ids(MediaRequest(MediaKind.PODCAST, name = "Episode 42")))
     }

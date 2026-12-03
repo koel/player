@@ -1,5 +1,6 @@
 package phanan.koel.shared.player
 
+import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.onMain
@@ -74,7 +75,7 @@ class MediaRequests internal constructor(
                 MediaKind.PLAYLIST -> playlist(name)
                 MediaKind.GENRE -> genre(name)
                 MediaKind.RADIO_STATION -> station(name)
-                MediaKind.PODCAST -> podcast(name) ?: song(name, request.artist)
+                MediaKind.PODCAST -> podcast(name) ?: episode(name)
                 MediaKind.ANY -> anything(name, request.artist)
             }
         }
@@ -149,6 +150,11 @@ class MediaRequests internal constructor(
         val podcast = podcasts.podcasts.value.named(name, exactOnly) { it.title } ?: return null
         val episodes = playables.fetchForPodcast(podcast.id, forceRefresh = true).sortedByDescending { it.createdAt }
         return MediaMatch.Playables(episodes, shuffle = false)
+    }
+
+    private suspend fun episode(name: String): MediaMatch? {
+        val found = search.searchPlayables(name).filterIsInstance<Episode>()
+        return (found.firstOrNull { it.title.matches(name) } ?: found.firstOrNull())?.let { MediaMatch.Playables(listOf(it), shuffle = false) }
     }
 
     private suspend fun albumSongs(albumId: String) = MediaMatch.Playables(playables.fetchForAlbum(albumId), shuffle = false)
