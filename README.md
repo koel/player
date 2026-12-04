@@ -19,6 +19,8 @@ You can, of course, build the project and install the app on your own.
 - `ios/` – the SwiftUI app. Open `ios/KoelPlayer.xcodeproj` in Xcode 26+. Building it needs a JDK; set `JAVA_HOME` or install Android Studio.
 - `android/` – the Jetpack Compose app. Build with `./gradlew :android:assembleDebug`.
 
+Koel uses flutter version 3.7.12, which can be obtained by cloning the [Flutter GitHub](https://github.com/flutter/flutter) and using `git checkout 3.7.12`. The flutter/bin folder will have the flutter binaries available. 
+
 ## License
 
 MIT.
