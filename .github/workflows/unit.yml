@@ -10,6 +10,11 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Boot simulator
+        run: |
+          SIMULATOR_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIMULATOR_ID"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,9 +26,16 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts') }}
           restore-keys: konan-${{ runner.os }}-
       - run: ./gradlew :shared:iosSimulatorArm64Test
+      - id: framework
+        uses: actions/cache@v4
+        with:
+          path: shared/build/xcode-frameworks
+          key: shared-framework-${{ hashFiles('shared/src/**', '**/*.gradle.kts', 'gradle/libs.versions.toml') }}
+      - name: Mark the cached framework as current
+        if: steps.framework.outputs.cache-hit == 'true'
+        run: find shared/build/xcode-frameworks -name '*.stamp' -exec touch {} +
       - name: Swift tests
         run: |
-          SIMULATOR_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcodebuild test -project ios/KoelPlayer.xcodeproj -scheme KoelPlayer \
             -destination "id=$SIMULATOR_ID" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             -skip-testing:KoelPlayerUITests
