@@ -26,7 +26,7 @@ jobs:
           SIMULATOR_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcodebuild test -project ios/KoelPlayer.xcodeproj -scheme KoelPlayer \
             -destination "id=$SIMULATOR_ID" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-            ${{ github.event_name == 'pull_request' && '-skip-testing:KoelPlayerUITests' || '' }}
+            -skip-testing:KoelPlayerUITests
   native-android:
     runs-on: ubuntu-latest
     steps:
