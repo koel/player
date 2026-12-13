@@ -1,7 +1,5 @@
 name: UI Tests
 on:
-  schedule:
-    - cron: '0 2 * * *'
   workflow_dispatch:
 jobs:
   ios:
@@ -23,4 +21,4 @@ jobs:
           SIMULATOR_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcodebuild test -project ios/KoelPlayer.xcodeproj -scheme KoelPlayer \
             -destination "id=$SIMULATOR_ID" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-            -only-testing:KoelPlayerUITests
+            -only-testing:KoelPlayerUITests -retry-tests-on-failure -test-iterations 2

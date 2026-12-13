@@ -25,8 +25,9 @@ final class TwoFactorUITests: XCTestCase {
         XCTAssertTrue(codeField.waitForExistence(timeout: 15), "The two-factor screen never appeared")
         dismissSavePasswordPrompt(app)
 
-        codeField.tap()
-        codeField.typeText("123456")
+        let codeFieldFocused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: codeField)
+        XCTAssertEqual(XCTWaiter().wait(for: [codeFieldFocused], timeout: 5), .completed, "The code field never took focus")
+        app.typeText("123456")
 
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 30), "Six digits never logged in")
         XCTAssertEqual(server.twoFactorCode, "123456")
