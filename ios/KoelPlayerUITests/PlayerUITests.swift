@@ -715,8 +715,11 @@ final class PlayerUITests: XCTestCase {
 
     private func openTheQueue() {
         openNowPlaying()
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
-            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        let heading = app.staticTexts["Queued"]
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        let lift = min(heading.frame.minY - app.frame.height * 0.2, app.frame.height * 0.75)
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -lift)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        XCTAssertTrue(heading.waitForExistence(timeout: 5), "The queue heading scrolled out of sight")
     }
 
     /// A queue row fully on screen, below the "Queued" heading and clear of the home indicator.
