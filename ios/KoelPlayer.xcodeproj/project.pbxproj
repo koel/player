@@ -332,7 +332,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\nframework=\"shared/build/xcode-frameworks/$CONFIGURATION/$SDK_NAME/Shared.framework\"\nstamp=\"$DERIVED_FILE_DIR/shared-framework.stamp\"\nif [ -d \"$framework\" ] && [ -f \"$stamp\" ] && [ -z \"$(find shared/src shared/build.gradle.kts build.gradle.kts settings.gradle.kts gradle/libs.versions.toml -newer \"$stamp\" -print -quit)\" ]; then\n  echo \"Shared framework is up to date\"\n  exit 0\nfi\nexport JAVA_HOME=\"${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode || exit 1\nmkdir -p \"$DERIVED_FILE_DIR\"\ntouch \"$stamp\"\n";
+			shellScript = "cd \"$SRCROOT/..\"\nframework=\"shared/build/xcode-frameworks/$CONFIGURATION/$SDK_NAME/Shared.framework\"\nstamp=\"$framework.stamp\"\nif [ -d \"$framework\" ] && [ -f \"$stamp\" ] && [ -z \"$(find shared/src shared/build.gradle.kts build.gradle.kts settings.gradle.kts gradle/libs.versions.toml -newer \"$stamp\" -print -quit)\" ]; then\n  echo \"Shared framework is up to date\"\n  exit 0\nfi\nexport JAVA_HOME=\"${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode || exit 1\ntouch \"$stamp\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
